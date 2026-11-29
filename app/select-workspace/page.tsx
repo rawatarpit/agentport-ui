@@ -33,8 +33,8 @@ export default async function SelectWorkspacePage({
         >
           <p className="text-[13px] leading-relaxed text-bone-dim" role="alert">
             Finish signup first. If you expected an invitation, ask the business
-            owner to add this account — access comes from a membership, never
-            from guessing a tenant id.
+            owner to add this account. Access comes from a membership, never from
+            guessing a tenant id.
           </p>
         </AuthShell>
       </main>

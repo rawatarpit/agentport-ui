@@ -2,7 +2,7 @@ import Link from 'next/link'
 
 const LINKS = [
   { href: '/ledger', label: 'Ledger', note: 'Read-only activity records.' },
-  { href: '/capabilities', label: 'Capabilities', note: 'Draft editor — saving never deploys.' },
+  { href: '/capabilities', label: 'Capabilities', note: 'Draft editor. Saving never deploys.' },
   { href: '/approvals', label: 'Approvals', note: 'Visible context only. Decisions happen in the hosted approval path.' },
 ] as const
 

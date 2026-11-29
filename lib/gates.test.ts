@@ -488,7 +488,7 @@ describe('intelligence v2 structural guards', () => {
     const workflow = readFileSync(join(root, 'components/intel/workflow-list.tsx'), 'utf8')
     const links = readFileSync(join(root, 'components/intel/operate-links.tsx'), 'utf8')
     expect(workflow).not.toMatch(/\bfetch\s*\(|\bonSubmit\b|<form\b|onClick=\{/)
-    expect(workflow).toContain('template only — not executable')
+    expect(workflow).toContain('template only, not executable')
     expect(workflow).toContain('unverified capability')
     expect(workflow).toContain('Not executable without explicit merchant review and approval in the real system.')
     expect(links).not.toMatch(/\/rules|\/go-live/)

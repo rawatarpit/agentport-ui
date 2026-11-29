@@ -133,7 +133,7 @@ describe('homepage positioning stays honest', () => {
     const visibility = sectionById(homeSource(), 'visibility')
     expect(visibility).toMatch(/row-level security/i)
     expect(visibility).toMatch(/your own tenant/i)
-    expect(visibility).toMatch(/no push, the answer is unknown — not zero/i)
+    expect(visibility).toMatch(/no push, the answer is unknown, not zero/i)
   })
 
   it('does not present invented figures or testimonials as facts', () => {
@@ -149,7 +149,7 @@ describe('homepage positioning stays honest', () => {
   it('keeps planned capabilities out of the available-now surfaces', () => {
     const home = homeSource()
     const visibility = sectionById(home, 'visibility')
-    const plannedAt = visibility.indexOf('Planned — not available today')
+    const plannedAt = visibility.indexOf('Planned, not available today')
     expect(plannedAt).toBeGreaterThan(-1)
     const availableAt = [...visibility.matchAll(/Available now/g)].map((match) => match.index ?? -1)
     expect(availableAt.length).toBeGreaterThan(0)
@@ -181,8 +181,8 @@ describe('homepage approvals stay in the hosted path', () => {
   it('keeps the custody ladder and the never-persisted list', () => {
     const home = homeSource()
     const trust = sectionById(home, 'trust')
-    expect(trust).toMatch(/Shared tier — payloads in transit/i)
-    expect(trust).toMatch(/Enterprise tier — aggregates only/i)
+    expect(trust).toMatch(/Shared tier[\s\S]{0,240}Payloads are in transit/i)
+    expect(trust).toMatch(/Enterprise tier[\s\S]{0,240}aggregates only/i)
     expect(trust).toMatch(/Never persisted in either tier: CVV, passwords, API keys, raw credentials/i)
     expect(home).toMatch(/does not replace your authentication or your security infrastructure/i)
   })
@@ -191,8 +191,8 @@ describe('homepage approvals stay in the hosted path', () => {
 describe('homepage illustrative surfaces are labelled and bounded', () => {
   it('labels decision and activity panels as illustrative', () => {
     const home = homeSource()
-    expect(home).toMatch(/aria-label="Example policy decisions — illustrative values"/)
-    expect(home).toMatch(/Illustrative — not your data/)
+    expect(home).toMatch(/aria-label="Example policy decisions with illustrative values"/)
+    expect(home).toMatch(/Illustrative, not your data/)
     expect(home).toMatch(/An illustrative activity record/)
     expect(home).toMatch(/>\s*Illustrative\s*</)
   })

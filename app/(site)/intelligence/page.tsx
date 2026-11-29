@@ -7,23 +7,23 @@ import { profileFromParams } from '@/lib/intelligence/types'
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://agentport.relayforge.in'),
-  title: 'Industry intelligence — five lenses for an AI-era industry question',
+  title: 'Industry intelligence: five evidence lenses for AI-era decisions',
   description:
-    'Frame an industry question across five evidence lenses. Gaps render unknown, and no AI traffic or search visibility measurement is claimed.',
+    'A sourced brief for AI-era business decisions. Public sources are dated, gaps stay unknown, and no traffic estimate is produced.',
   alternates: { canonical: '/intelligence' },
   openGraph: {
-    title: 'Industry intelligence — five lenses for an AI-era industry question',
+    title: 'Industry intelligence: five evidence lenses for AI-era decisions',
     description:
-      'Frame an industry question across five evidence lenses. Gaps render unknown, and no AI traffic or search visibility measurement is claimed.',
+      'A sourced brief for AI-era business decisions. Public sources are dated, gaps stay unknown, and no traffic estimate is produced.',
     type: 'website',
     siteName: 'AgentPort',
     url: 'https://agentport.relayforge.in/intelligence',
   },
   twitter: {
     card: 'summary',
-    title: 'Industry intelligence — five lenses for an AI-era industry question',
+    title: 'Industry intelligence: five evidence lenses for AI-era decisions',
     description:
-      'Frame an industry question across five evidence lenses. Gaps render unknown, and no AI traffic or search visibility measurement is claimed.',
+      'A sourced brief for AI-era business decisions. Public sources are dated, gaps stay unknown, and no traffic estimate is produced.',
   },
 }
 
@@ -73,9 +73,7 @@ export default function IntelligencePage({ searchParams }: { searchParams: Searc
           </h1>
           <p className="prose-bone max-w-[68ch] text-[14px]">
             Three questions turn your market, business context and agent goal into a decision brief. The report
-            separates what your answers support, what public sources prove and what stays unknown.
-          </p>
-          <p className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-bone-faint">
+            separates what your answers support, what public sources prove and what stays unknown.{' '}
             No AI traffic or search visibility measurement exists here; opening the report executes nothing.
           </p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[11px]">

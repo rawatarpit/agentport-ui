@@ -22,8 +22,8 @@ export function AnswerJourney() {
       </p>
       <p className="mt-1.5 text-bone-faint">
         Geography selects a country row from a World Bank dataset on our server; company name is matched locally against the SEC
-        ticker list, and leaving it blank makes the public preview skip the SEC lookup. Industry — or
-        products/services only when industry is blank — is the GitHub public repository search term. Website,
+        ticker list, and leaving it blank makes the public preview skip the SEC lookup. Industry, or
+        products/services when industry is blank, is the GitHub public repository search term. Website,
         objective, business model and customer segment are not sent to those three providers. This preview saves
         no profile or report rows; it records an allowlisted event name, the page pathname with no query string,
         and ids. After signup, carried

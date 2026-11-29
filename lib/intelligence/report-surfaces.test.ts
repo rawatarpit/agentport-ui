@@ -43,7 +43,7 @@ describe('workflow templates are interpretation only', () => {
   it('labels every template unverified and not executable', () => {
     expect(workflow).toContain('interpretation · low confidence')
     expect(workflow).toContain('unverified capability')
-    expect(workflow).toContain('template only — not executable')
+    expect(workflow).toContain('template only, not executable')
   })
 
   it('states every required negation on the template', () => {

@@ -263,7 +263,7 @@ export function IntelForm({ initialProfile }: { initialProfile?: ResearchProfile
                   ))}
                 </datalist>
                 <p className="field-help">
-                  Your industry — or products/services only when this is blank — is the GitHub public repository
+                  Your industry, or products/services when this is blank, is the GitHub public repository
                   search term. Do not put secrets in these fields.
                 </p>
               </div>
@@ -411,7 +411,7 @@ export function IntelForm({ initialProfile }: { initialProfile?: ResearchProfile
               </dl>
               <AnswerJourney />
               <p className="font-mono text-[11px] leading-relaxed text-bone-faint">
-                Public providers are used when available. Any section without a source stays unknown — no invented numbers.
+                Public providers are used when available. A section without a source stays unknown. No numbers are invented.
               </p>
             </div>
 

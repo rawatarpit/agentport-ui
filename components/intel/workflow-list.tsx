@@ -20,7 +20,7 @@ export function WorkflowList({ workflows }: { workflows: AgentWorkflow[] }) {
             <div className="flex flex-wrap gap-2 font-mono text-[10px] uppercase tracking-[0.1em] text-bone-faint">
               <span className="rounded border border-ink-line px-2 py-1">interpretation · low confidence</span>
               <span className="rounded border border-ink-line px-2 py-1">unverified capability</span>
-              <span className="rounded border border-amber/40 bg-amber/10 px-2 py-1 text-amber">template only — not executable</span>
+              <span className="rounded border border-amber/40 bg-amber/10 px-2 py-1 text-amber">template only, not executable</span>
             </div>
           </div>
 

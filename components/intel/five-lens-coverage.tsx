@@ -102,23 +102,23 @@ export function FiveLensCoverage({ report }: { report?: ResearchReport | null })
         </p>
         <ul className="mt-3 grid gap-2 text-[12px] leading-relaxed text-bone-dim sm:grid-cols-2">
           <li>
-            <span className="font-mono text-[10.5px] text-bone">Source</span> — a resolvable, non-sample
+            <span className="font-mono text-[10.5px] text-bone">Source</span>: a resolvable, non-sample
             record; never a plausible-looking citation.
           </li>
           <li>
-            <span className="font-mono text-[10.5px] text-bone">Publication / reporting date</span> — the
+            <span className="font-mono text-[10.5px] text-bone">Publication / reporting date</span>: the
             source date or reporting period actually supplied.
           </li>
           <li>
-            <span className="font-mono text-[10.5px] text-bone">Geography</span> — the geography queried by
+            <span className="font-mono text-[10.5px] text-bone">Geography</span>: the geography queried by
             that source, not the visitor&apos;s declared market.
           </li>
           <li>
-            <span className="font-mono text-[10.5px] text-bone">Definition</span> — what the row measures,
+            <span className="font-mono text-[10.5px] text-bone">Definition</span>: what the row measures,
             with denominator and category boundaries stated.
           </li>
           <li>
-            <span className="font-mono text-[10.5px] text-bone">Limitations</span> — what the row cannot
+            <span className="font-mono text-[10.5px] text-bone">Limitations</span>: what the row cannot
             prove, including gaps and non-comparable activity types.
           </li>
         </ul>

@@ -14,6 +14,11 @@ function source(relativePath: string): string {
   return readFileSync(join(ROOT, relativePath), 'utf8')
 }
 
+/** Comments are not rendered copy. This keeps the guard aimed at content. */
+function renderedSource(src: string): string {
+  return src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
+}
+
 function pageSource(page: PageKey): string {
   return source(PAGE_PATHS[page])
 }
@@ -144,6 +149,33 @@ describe('public conversion page structure', () => {
     expect(new Set(descriptions).size).toBe(Object.keys(PAGE_PATHS).length)
   })
 
+  it('uses plain punctuation in rendered public copy', () => {
+    const publicFiles = [
+      ...Object.values(PAGE_PATHS),
+      'app/(site)/layout.tsx',
+      'app/(site)/intelligence/report/page.tsx',
+      'app/(auth)/layout.tsx',
+      'app/(auth)/signup/page.tsx',
+      'app/(auth)/reset-password/page.tsx',
+      'app/not-found.tsx',
+      'app/select-workspace/page.tsx',
+      'components/site-nav.tsx',
+      'components/ui/jump-nav.tsx',
+      'components/landing/decision-demo.tsx',
+      'components/landing/section-view-tracker.tsx',
+      'components/landing/tracked-cta.tsx',
+      'components/intel/answer-journey.tsx',
+      'components/intel/five-lens-coverage.tsx',
+      'components/intel/intel-form.tsx',
+      'components/intel/operate-links.tsx',
+      'components/intel/report-view.tsx',
+      'components/intel/workflow-list.tsx',
+    ]
+    for (const file of publicFiles) {
+      expect(renderedSource(source(file)), file).not.toContain('—')
+    }
+  })
+
   it('keeps exactly the two public routes in the middleware allowlist', () => {
     const middleware = source('middleware.ts')
     for (const route of ['/home', '/intelligence']) {
@@ -166,11 +198,13 @@ describe('public conversion page structure', () => {
 
   it('homepage keeps the custody ladder, privacy projection and hosted approval boundary', () => {
     const src = source(PAGE_PATHS.home)
-    expect(src).toContain('Shared tier — payloads in transit')
-    expect(src).toContain('Enterprise tier — aggregates only')
+    expect(src).toContain('Shared tier')
+    expect(src).toContain('Payloads are in transit')
+    expect(src).toContain('Enterprise tier')
+    expect(src).toContain('aggregates only')
     expect(src).toContain('Never persisted in either tier: CVV, passwords, API keys, raw credentials.')
     expect(src).toContain('row-level security')
-    expect(src).toContain('unknown — not zero')
+    expect(src).toContain('unknown, not zero')
     expect(src).toContain('no browser approve button')
   })
 

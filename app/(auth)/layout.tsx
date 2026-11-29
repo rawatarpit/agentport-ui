@@ -18,7 +18,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             <ThemeToggle />
           </div>
           <p className="font-mono text-[11px] text-bone-faint">
-            Agent Port — governed agent access for business.
+            AgentPort: governed agent access for business.
           </p>
         </div>
       </footer>

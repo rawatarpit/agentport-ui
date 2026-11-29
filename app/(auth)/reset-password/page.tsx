@@ -68,7 +68,7 @@ export default function ResetPasswordPage() {
         body: JSON.stringify({ password }),
       })
       const body = (await res.json()) as { status: string; reason?: string }
-      if (body.status !== 'ok') throw new Error(body.reason ?? 'Could not update the password — try again.')
+      if (body.status !== 'ok') throw new Error(body.reason ?? 'Could not update the password. Try again.')
       router.push('/home')
       router.refresh()
     } catch (e) {

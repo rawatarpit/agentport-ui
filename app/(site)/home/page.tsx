@@ -7,23 +7,23 @@ import { JUMP_NAV_ITEMS, JumpNav } from '@/components/ui/jump-nav'
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://agentport.relayforge.in'),
-  title: 'AgentPort — Infrastructure for the AI agent economy',
+  title: 'AgentPort: Infrastructure for the AI Agent Economy',
   description:
-    'Understand how AI changes discovery, give compatible agents structured access to your operations, and keep permissions, approvals and proof in your hands.',
+    'AI agent infrastructure for business. Publish structured capabilities, apply rules through a hosted governor, and read decisions, reasons, and outcomes from your own rows.',
   alternates: { canonical: '/home' },
   openGraph: {
-    title: 'AgentPort — Infrastructure for the AI agent economy',
+    title: 'AgentPort: Infrastructure for the AI Agent Economy',
     description:
-      'Understand how AI changes discovery, give compatible agents structured access to your operations, and keep permissions, approvals and proof in your hands.',
+      'AI agent infrastructure for business. Publish structured capabilities, apply rules through a hosted governor, and read decisions, reasons, and outcomes from your own rows.',
     type: 'website',
     siteName: 'AgentPort',
     url: 'https://agentport.relayforge.in/home',
   },
   twitter: {
     card: 'summary',
-    title: 'AgentPort — Infrastructure for the AI agent economy',
+    title: 'AgentPort: Infrastructure for the AI Agent Economy',
     description:
-      'Structured access for compatible agents, governed by your rules — with decisions, reasons and outcomes you can read back.',
+      'AI agent infrastructure for business. Publish structured capabilities, apply rules through a hosted governor, and read decisions, reasons, and outcomes from your own rows.',
   },
 }
 
@@ -61,7 +61,7 @@ const LANDSCAPE_SIGNALS = [
   { verb: 'Research', body: 'Get a summary in plain language before visiting a site.' },
   { verb: 'Compare', body: 'Weigh a shortlist inside one conversation.' },
   { verb: 'Evaluate', body: 'Check fit, terms and policy before choosing.' },
-  { verb: 'Act', body: 'Ask the assistant to do it — not just describe it.' },
+  { verb: 'Act', body: 'Ask the assistant to take the next step, not just describe it.' },
 ] as const
 
 const PILLARS = [
@@ -103,7 +103,7 @@ const JOURNEY: ReadonlyArray<{
   {
     n: '01',
     title: 'Discover',
-    body: 'Frame the question with the industry preview. After signup, a website readiness assessment gives a session-only signal — not proof that agents can transact with you.',
+    body: 'Frame the question with the industry preview. After signup, a website readiness assessment gives a session-only signal, not proof that agents can transact with you.',
     status: 'live',
     label: 'preview live · assessment after signup',
   },
@@ -124,7 +124,7 @@ const JOURNEY: ReadonlyArray<{
   {
     n: '04',
     title: 'Monitor',
-    body: 'The governor writes the ledger row. The console reads only your own rows through row-level security. No push means unknown — never a healthy zero.',
+    body: 'The governor writes the ledger row. The console reads only your own rows through row-level security. No push means unknown, never a healthy zero.',
     status: 'connection',
     label: 'requires connection',
   },
@@ -188,9 +188,9 @@ export const CUSTOMER_TYPES = [
     body: 'A review gate in the hosted path. A browser session never stands in for that decision.',
   },
   {
-    label: 'What we never read',
-    title: 'What we never read',
-    body: 'Just-in-time API keys stay scoped and short-lived; raw credentials are never persisted.',
+    label: 'What we never store',
+    title: 'What we never store',
+    body: 'CVV, passwords, API keys and raw credentials are never persisted. Connected requests in the shared tier pass through our hosted worker.',
   },
 ] as const
 
@@ -297,7 +297,7 @@ export const FAQ = [
   },
   {
     q: 'What happens when an action is held?',
-    a: 'It stays pending and does not run until the required approval is recorded. Approval checks policy again at commit, and happens through the hosted path — not a browser button. A held request has not run.',
+    a: 'It stays pending and does not run until the required approval is recorded. Approval checks policy again at commit through the hosted path, not a browser button. A held request has not run.',
   },
   {
     q: 'Does an approval mean the action succeeded?',
@@ -317,7 +317,7 @@ export const FAQ = [
   },
   {
     q: 'What is planned but not available today?',
-    a: 'Longer retention, exports, alerting and multi-site views are planned, not shipped. They extend proof — never the columns or the readers.',
+    a: 'Longer retention, exports, alerting and multi-site views are planned, not shipped. They extend proof, never the columns or the readers.',
   },
   {
     q: "Who decides an agent's action?",
@@ -329,7 +329,7 @@ export const FAQ = [
   },
   {
     q: 'What happens if my site has not pushed?',
-    a: "When there's no push, the answer is unknown — not zero. Silence is never rendered as a healthy system.",
+    a: "When there's no push, the answer is unknown, not zero. Silence is never rendered as a healthy system.",
   },
   {
     q: "Does AgentPort see my customers' payment details?",
@@ -350,19 +350,18 @@ export default function HomePage() {
             <div className="flex flex-wrap items-center gap-3 font-mono text-[12px] uppercase tracking-[0.12em] text-bone-faint">
               <span className="h-1.5 w-1.5 rounded-full bg-bone-dim" aria-hidden="true" />
               Infrastructure for the AI agent economy
-              <span aria-hidden="true" className="h-px w-10 bg-ink-line" />
-              <span className="text-amber">Start with the rule you wish had existed</span>
             </div>
 
             <h1 className="mt-8 font-display text-[clamp(2.6rem,6vw,4.2rem)] font-semibold leading-[1.02] tracking-[-0.04em] text-bone">
               Customers are starting to arrive as AI agents.
-              <span className="mt-3 block text-bone-dim">Give them a way in — on your terms.</span>
+              <span className="mt-3 block text-bone-dim">Publish the operations compatible agents may use.</span>
             </h1>
 
             <p className="prose-bone mt-7 max-w-[58ch]">
               AgentPort is infrastructure for businesses in the AI agent economy. Compatible agents can
-              discover what you offer and request specific operations; your rules decide what runs, and each
-              governed decision is recorded with its reason and outcome.
+              discover what you offer and request specific operations. Your rules decide what runs, and each
+              governed decision is recorded with its reason and outcome. AgentPort governs the operations you
+              connect and route through the governor. It does not cover every interaction on your site.
             </p>
 
             <div className="mt-9 flex flex-wrap items-center gap-3">
@@ -413,11 +412,6 @@ export default function HomePage() {
               <li aria-hidden="true" className="text-ink-line">/</li>
               <li>Unknown never green</li>
             </ul>
-
-            <p className="mt-4 max-w-[56ch] font-mono text-[11px] leading-relaxed text-bone-faint">
-              Enforcement covers only the operations you connect to AgentPort —
-              not every interaction on your site.
-            </p>
           </div>
 
           <DecisionPreview />
@@ -458,7 +452,7 @@ export default function HomePage() {
               <p className="label">Sector evidence</p>
               <p className="mt-4 text-[14px] leading-relaxed text-bone-dim">
                 AI search visibility and AI-generated traffic are not measured. Our industry preview
-                builds a report from public providers — World Bank, SEC EDGAR and GitHub public search — with
+                builds a report from public providers (World Bank, SEC EDGAR and GitHub public search), with
                 a source on each figure. Anything without evidence stays unknown.
               </p>
             </div>
@@ -497,13 +491,13 @@ export default function HomePage() {
               <p className="mt-4 text-[14px] leading-relaxed text-bone-dim">
                 A compatible agent can request <code className="font-mono text-[12px] text-bone">searchProducts</code>{' '}
                 or <code className="font-mono text-[12px] text-bone">createOrder</code> by name. Publishing is
-                advisory — it grants no permission and guarantees no discovery.
+                advisory. It grants no permission and guarantees no discovery.
               </p>
             </div>
           </div>
 
           <p className="mt-8 max-w-[72ch] text-[14px] leading-relaxed text-bone-dim">
-            Preparing does not force adoption. It means the terms are yours when compatible agents arrive —
+            Preparing does not force adoption. It means the terms are yours when compatible agents arrive,
             not a promise of being listed in every assistant.
           </p>
         </section>
@@ -513,8 +507,8 @@ export default function HomePage() {
           <SectionHead
             index="03"
             eyebrow="Introducing AgentPort"
-            title="One path. Three jobs around it."
-            lede="AgentPort gives a business a machine-readable description of what it offers, a governed route for agent requests, and a record of what happened. The three pillars are one story — not three separate products."
+            title="One governed path from question to proof."
+            lede="AgentPort gives a business a machine-readable description of what it offers, a governed route for agent requests, and a record of what happened. Discovery, access and control describe one path, not three products."
           />
 
           <div className="mt-14 grid gap-5 lg:grid-cols-3">
@@ -608,17 +602,9 @@ export default function HomePage() {
           <SectionHead
             index="05"
             eyebrow="Governance and control"
-            title="A quiet control room for the operations you connect."
+            title="Control the operations you connect."
             lede="Rules are checked in order: kill switch, refusals, ceilings, approval holds, then rate limits. A state-changing request is prepared with GET, shown as a draft, confirmed by a person, and sent once through the governed path."
           />
-
-          <div className="panel mt-10 flex flex-wrap items-center gap-x-10 gap-y-3 px-6 py-5">
-            <p className="label">The bounded check</p>
-            <p className="label">The hard line</p>
-            <p className="font-mono text-[11px] text-bone-faint">
-              No browser approve button · no action before a decision
-            </p>
-          </div>
 
           <div className="mt-12 grid gap-x-12 sm:grid-cols-2">
             {CONTROLS.map((control, i) => (
@@ -648,7 +634,7 @@ export default function HomePage() {
               <DecisionDemo />
             </div>
             <p className="mt-8 max-w-[72ch] text-[13px] leading-relaxed text-bone-dim">
-              Approvals are decided through the hosted path where the credential lives — the console shows the
+              Approvals are decided through the hosted path where the credential lives. The console shows the
               queue; it has no browser approve button. A held request has not run, and an allowed decision is
               not proof that the downstream call succeeded.
             </p>
@@ -672,13 +658,13 @@ export default function HomePage() {
               <p className="mt-4 text-[14px] leading-relaxed text-bone-dim">
                 Capability, agent, decision, reason, rule, approval, result and a per-row digest, read through
                 row-level security from your own tenant. Parameters, amounts, detail and error text are
-                omitted. With no push, the answer is unknown — not zero.
+                omitted. With no push, the answer is unknown, not zero.
               </p>
               <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.12em] text-bone-faint">
                 Omitted from the console view
               </p>
               <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.12em] text-bone-faint">
-                No push, the answer is unknown — not zero
+                No push, the answer is unknown, not zero
               </p>
               <p className="mt-2 font-mono text-[11px] text-bone-faint">Available now</p>
             </div>
@@ -700,9 +686,9 @@ export default function HomePage() {
           </div>
 
           <div className="mt-8 rounded-lg border border-dashed border-ink-line bg-ink/30 p-5 sm:p-6">
-            <p className="label">Planned — not available today</p>
+            <p className="label">Planned, not available today</p>
             <p className="mt-3 text-[13px] leading-relaxed text-bone-dim">
-              Longer retention, exports, alerting and multi-site views. They extend proof — never the columns
+              Longer retention, exports, alerting and multi-site views. They extend proof, never the columns
               or the readers. AI search visibility and AI-generated traffic are not measured.
             </p>
           </div>
@@ -715,20 +701,20 @@ export default function HomePage() {
           <SectionHead
             index="07"
             eyebrow="Trust and reliability"
-            title="The boundary is stated, not implied."
-            lede="AgentPort governs the operations you connect. It works alongside your application and API — it does not replace your authentication or your security infrastructure."
+            title="Know what AgentPort governs."
+            lede="AgentPort governs the operations you connect. It works alongside your application and API. It does not replace your authentication or your security infrastructure."
           />
 
           <div className="mt-14 grid gap-5 lg:grid-cols-2">
             <div className="panel p-6 sm:p-8">
-              <p className="label">Shared tier — payloads in transit</p>
+              <h3 className="font-display text-[20px] font-semibold tracking-[-0.02em] text-bone">Shared tier</h3>
               <p className="mt-4 text-[14px] leading-relaxed text-bone-dim">
-                Connected requests pass through our hosted worker by design. It is the governed hop: it
+                Payloads are in transit. Connected requests pass through our hosted worker by design. It
                 records the decision and pushes first-party analytics events.
               </p>
             </div>
             <div className="panel p-6 sm:p-8">
-              <p className="label">Enterprise tier — aggregates only</p>
+              <h3 className="font-display text-[20px] font-semibold tracking-[-0.02em] text-bone">Enterprise tier</h3>
               <p className="mt-4 text-[14px] leading-relaxed text-bone-dim">
                 Nothing about a call transits us. What we receive is aggregates only. Widening what exists
                 needs a custody review, not a UI change.
@@ -736,11 +722,8 @@ export default function HomePage() {
             </div>
           </div>
 
-          <p className="mt-6 rounded-[18px] border border-rust/30 bg-rust/5 px-5 py-4 font-mono text-[11px] leading-relaxed text-bone-dim">
+          <p className="mt-6 max-w-[72ch] text-[13px] leading-relaxed text-bone-dim">
             Never persisted in either tier: CVV, passwords, API keys, raw credentials.
-          </p>
-          <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.12em] text-bone-faint">
-            What we never read
           </p>
 
           <dl className="mt-14 grid gap-x-12 sm:grid-cols-2">
@@ -756,8 +739,7 @@ export default function HomePage() {
           </dl>
 
           <p className="mt-8 max-w-[72ch] font-mono text-[11px] leading-relaxed text-bone-faint">
-            No blanket security claim. The boundary is AgentPort’s governance path; the installed package
-            makes no decisions.
+            AgentPort’s boundary is its governance path. The installed package makes no decisions.
           </p>
 
 
@@ -773,10 +755,10 @@ export default function HomePage() {
                   Start with the public preview
                 </div>
                 <h2 className="mt-6 font-display text-[clamp(2rem,4vw,3rem)] font-semibold leading-[1.02] tracking-[-0.035em] text-bone">
-                  Bring the question. Leave with the evidence boundary.
+                  Start with sourced industry evidence.
                 </h2>
                 <p className="prose-bone mt-4">
-                  Open the industry preview to see what public sources can support — and where the answer is
+                  Open the industry preview to see what public sources support and where the answer is
                   unknown. Then create an account when you are ready to publish capabilities, set drafts, and
                   review decisions from your own rows.
                 </p>
@@ -879,14 +861,14 @@ function DecisionPreview() {
     <div
       className="rise rise-2 panel-strong overflow-hidden shadow-lift"
       role="group"
-      aria-label="Example policy decisions — illustrative values"
+      aria-label="Example policy decisions with illustrative values"
     >
       <div className="flex items-center justify-between gap-3 border-b border-ink-line px-5 py-4">
         <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-bone-faint">
           sample decisions
         </span>
         <span className="rounded-full border border-amber/30 bg-amber/5 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-amber">
-          Illustrative — not your data
+          Illustrative, not your data
         </span>
       </div>
 

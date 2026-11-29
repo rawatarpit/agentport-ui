@@ -5,22 +5,22 @@ import { LINKS, SiteNav } from '@/components/site-nav'
 export const metadata: Metadata = {
   metadataBase: new URL('https://agentport.relayforge.in'),
   title: {
-    default: 'AgentPort — infrastructure for the AI agent economy',
+    default: 'AgentPort: Infrastructure for the AI Agent Economy',
     template: '%s · AgentPort',
   },
   description:
-    'Understand how AI is changing your industry, make your business accessible to compatible agents, and control how those agents interact with your operations.',
+    'AI agent infrastructure for business. Publish structured capabilities, apply rules through a hosted governor, and read decisions, reasons, and outcomes from your own rows.',
   openGraph: {
     type: 'website',
     siteName: 'AgentPort',
-    title: 'AgentPort — infrastructure for the AI agent economy',
+    title: 'AgentPort: Infrastructure for the AI Agent Economy',
     description:
-      'Industry intelligence, structured access, and governed operations with decisions, reasons and outcomes you can read back.',
+      'Industry intelligence, structured access, and governed operations with decisions, reasons, and outcomes you can read back.',
     url: '/home',
   },
   twitter: {
     card: 'summary',
-    title: 'AgentPort — infrastructure for the AI agent economy',
+    title: 'AgentPort: Infrastructure for the AI Agent Economy',
     description:
       'Industry intelligence, structured access, and governed operations with proof attached.',
   },

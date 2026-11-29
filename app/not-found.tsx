@@ -14,9 +14,9 @@ export default function NotFound() {
           Nothing runs at this address
         </h1>
         <p className="prose-bone mt-3">
-          The page you followed does not exist. Nothing was executed, nothing
-          was written, and nothing is waiting on you — agent decisions live
-          behind the console, not at broken URLs.
+          The page you followed does not exist. Nothing was executed or written.
+          Nothing is waiting on you. Agent decisions live behind the console, not
+          at broken URLs.
         </p>
       </div>
       <Link href="/" className="btn w-full sm:w-auto">

@@ -78,7 +78,7 @@ export default function SignupPage() {
 
   if (sent) {
     return (
-      <AuthShell eyebrow="Agent Port · verify" title="Check your email" lede={`We sent a confirmation link to ${email}. Nothing is set up until you click it — an unconfirmed account owns nothing.`} footer={<Link className="text-bone underline underline-offset-4" href="/login">Back to sign in</Link>} >
+      <AuthShell eyebrow="Agent Port · verify" title="Check your email" lede={`We sent a confirmation link to ${email}. Nothing is set up until you click it. An unconfirmed account owns nothing.`} footer={<Link className="text-bone underline underline-offset-4" href="/login">Back to sign in</Link>} >
         <div />
       </AuthShell>
     )
