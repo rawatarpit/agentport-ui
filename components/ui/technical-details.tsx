@@ -17,9 +17,9 @@ export function TechnicalDetails({
 }) {
   return (
     <details className={`group mt-1.5 text-[10.5px] leading-relaxed text-bone-faint/70 ${className}`}>
-      <summary className="cursor-pointer select-none list-none font-mono text-[10px] uppercase tracking-[0.12em] text-bone-faint/60 transition-colors hover:text-bone-dim focus-visible:text-bone-dim [&::-webkit-details-marker]:hidden">
+      <summary className="cursor-pointer select-none list-none font-sans text-[11px] font-medium uppercase tracking-[0.12em] text-bone-faint/80 transition-colors duration-200 ease-quint hover:text-bone-dim focus-visible:text-bone-dim [&::-webkit-details-marker]:hidden">
         <span className="inline-flex items-center gap-1">
-          <span aria-hidden="true" className="inline-block transition-transform group-open:rotate-90">›</span>
+          <span aria-hidden="true" className="inline-block transition-transform duration-200 ease-quint group-open:rotate-90">›</span>
           {label}
         </span>
       </summary>

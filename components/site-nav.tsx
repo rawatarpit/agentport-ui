@@ -9,7 +9,7 @@ export const LINKS = [
 ] as const
 
 const LINK_CLASS =
-  'rounded-md px-2.5 py-2 font-mono text-[12px] text-bone-dim transition-colors hover:bg-ink/50 hover:text-bone focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-verdant/60'
+  'rounded-full px-3 py-2 font-sans text-[13px] font-medium text-bone-dim transition-[transform,background-color,color] duration-200 ease-quint hover:bg-surface-muted hover:text-bone active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70'
 
 /**
  * The one public header. Desktop shows every destination; the mobile sheet is
@@ -17,13 +17,13 @@ const LINK_CLASS =
  */
 export function SiteNav() {
   return (
-    <header className="sticky top-0 z-40 border-b border-ink-line/60 bg-ink/85 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-ink-line/60 bg-ink/90 backdrop-blur-xl">
       <div className="mx-auto flex w-full max-w-[1200px] items-center justify-between gap-3 px-5 py-3 sm:px-8">
         <Link href="/home" aria-label="AgentPort home" className="shrink-0">
           <AgentPortLogo size={28} />
         </Link>
 
-        <nav aria-label="Main navigation" className="hidden items-center gap-0.5 lg:flex">
+        <nav aria-label="Main navigation" className="hidden items-center gap-1 lg:flex">
           {LINKS.map((link) => (
             <Link key={link.href} href={link.href} className={LINK_CLASS}>
               {link.label}
@@ -54,7 +54,7 @@ export function SiteNav() {
             </summary>
             <nav
               aria-label="Mobile navigation"
-              className="absolute right-0 top-full mt-2 w-[min(18rem,calc(100vw-2.5rem))] rounded-lg border border-ink-line bg-ink-soft p-2 shadow-xl"
+              className="absolute right-0 top-full mt-2 w-[min(18rem,calc(100vw-2.5rem))] rounded-[22px] border border-ink-line bg-ink-soft p-2 shadow-card"
             >
               <ul className="space-y-0.5">
                 {LINKS.map((link) => (
@@ -75,7 +75,7 @@ export function SiteNav() {
                   </Link>
                 </li>
                 <li>
-                  <Link href="/intelligence" className={`${LINK_CLASS} block text-verdant`}>
+                    <Link href="/intelligence" className={`${LINK_CLASS} block text-ring`}>
                     Open the preview
                   </Link>
                 </li>

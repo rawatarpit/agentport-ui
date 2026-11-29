@@ -90,22 +90,22 @@ export default async function OverviewPage() {
   const publishedTone = state.liveArtifactUnknown ? 'unknown' : state.liveArtifact ? 'ready' : 'draft'
   const holdValue = holdsRead.failed ? 'unknown' : String(holdsRead.rows.length)
   const holdTone = holdsRead.failed || holdsRead.rows.length === 0 ? 'unknown' : 'blocked'
-  const pushValue = decisionsRead.failed || decisionsRead.rows.length === 0 ? 'unknown' : when(decisionsRead.rows[0].at)
+  const pushValue = when(home?.last_push_at)
   const pushTone = 'unknown'
-  const pushNote = decisionsRead.failed
-    ? 'The ledger could not be read. Unknown, not zero.'
-    : decisionsRead.rows.length === 0
-      ? home?.last_push_at
+  const pushNote = !home?.last_push_at
+    ? 'No push heard yet — unknown, not healthy.'
+    : decisionsRead.failed
+      ? 'A runtime push was heard; the ledger could not be read.'
+      : decisionsRead.rows.length === 0
         ? 'A runtime push was heard; no decision is in the newest ledger window yet.'
-        : 'No push heard yet — unknown, not healthy.'
-      : 'From the durable ledger. An empty window is unknown, not zero.'
+        : 'Runtime push is advisory; ledger decisions stay a separate fact.'
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-9">
       <PageHeader
         eyebrow="Overview"
         title={state.businessName}
-        description="What is live, what is still a draft, and what is waiting on you. Nothing here enforces anything — the hosted governor decides, and the ledger is the record."
+        description="Applied config, open drafts and held requests — shown separately. Nothing here enforces anything; the hosted governor decides and the ledger is the record."
         actions={
           <>
             <Link href="/ledger" className="btn">Read the ledger</Link>
@@ -124,7 +124,7 @@ export default async function OverviewPage() {
               ? 'The applied config read failed.'
               : state.liveArtifact
                 ? 'Applied config is not proof the governor serves it.'
-                : 'A saved draft is not live. Publish from go-live.',
+                : 'A saved draft is not Applied. Publish from go-live.',
           },
           {
             term: 'Waiting on you',
@@ -133,11 +133,11 @@ export default async function OverviewPage() {
             note: holdsRead.failed
               ? 'The approval queue could not be read. Unknown, not zero.'
               : holdsRead.rows.length === 0
-                ? 'No held requests in the latest 200 decisions. An empty window is not proof nothing will be held.'
+                ? 'No held requests in the latest 200 decisions. An empty window is unknown, not zero. It is not proof nothing will be held.'
                 : 'Held requests in the latest 200 decisions. None of these have run.',
           },
           {
-            term: 'Last agent activity',
+            term: 'Last push',
             value: pushValue,
             tone: pushTone,
             note: pushNote,
@@ -162,13 +162,13 @@ export default async function OverviewPage() {
       />
 
       {next ? (
-        <div className="panel-strong flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="panel-strong flex flex-col gap-4 p-5 shadow-card transition-colors duration-200 ease-quint sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
             <p className="label">Next honest step</p>
-            <p className="mt-1 font-display text-[17px] font-semibold text-bone">
+            <p className="mt-1 font-display text-[18px] font-semibold leading-tight tracking-[-0.025em] text-bone">
               {next.number} · {next.title}
             </p>
-            <p className="mt-1 text-[13px] leading-relaxed text-bone-dim">{next.summary}</p>
+            <p className="prose-bone mt-1">{next.summary}</p>
           </div>
           <Link href={NEXT_HREF[next.id]} className="btn btn-primary shrink-0">
             {next.actionLabel}
@@ -192,7 +192,7 @@ export default async function OverviewPage() {
       {state.steps && state.steps.length > 0 ? (
         <Section
           title="Onboarding journey"
-          description="Where you are in the journey from setup to live. Each step links to the page where you do the work."
+          description="Where you are from setup through publish and verification. Each step links to where the work happens."
         >
           <StepRail
             steps={state.steps.map((s) => ({
@@ -205,7 +205,7 @@ export default async function OverviewPage() {
 
       <SectionIndex
         title="Go deeper"
-        description="The four reads behind this page, kept separate on purpose."
+        description="Four separate reads, kept separate on purpose. None stands in for another."
         items={[
           { href: '/proof', label: 'Proof', hint: 'Applied, served, pushed and recorded facts' },
           { href: '/ledger', label: 'Ledger', hint: 'Full decision record' },
@@ -214,10 +214,10 @@ export default async function OverviewPage() {
         ]}
       />
 
-      <div className="panel p-5">
+      <div className="panel-muted p-6">
         <p className="label">The one rule this page follows</p>
-        <p className="mt-2 text-[13px] leading-relaxed text-bone-dim">
-          A draft is never live, a held request is never executed, and a missing row is{' '}
+        <p className="prose-bone mt-2 max-w-[80ch]">
+          A draft stays a draft until it is Applied, a held request is never executed here, and a missing row is{' '}
           <span className="text-bone">unknown</span> — never a healthy zero. The governor decides;
           this page only shows what the ledger can prove.
         </p>

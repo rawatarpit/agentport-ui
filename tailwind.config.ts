@@ -22,13 +22,30 @@ const config: Config = {
       colors: {
         ink: { DEFAULT: rgb('--ink'), soft: rgb('--ink-soft'), line: rgb('--ink-line') },
         bone: { DEFAULT: rgb('--bone'), dim: rgb('--bone-dim'), faint: rgb('--bone-faint') },
+        surface: { muted: rgb('--surface-muted') },
         verdant: { DEFAULT: rgb('--verdant'), soft: rgb('--verdant-soft') },
         amber: { DEFAULT: rgb('--amber') },
         rust: { DEFAULT: rgb('--rust') },
+        error: { DEFAULT: rgb('--error') },
+        positive: { DEFAULT: rgb('--verdant') },
+        negative: { DEFAULT: rgb('--error') },
+        warning: { DEFAULT: rgb('--amber') },
+        accent: { DEFAULT: rgb('--accent') },
+        ring: { DEFAULT: rgb('--ring') },
       },
       fontFamily: {
-        display: ['var(--font-display)', 'Georgia', 'serif'],
+        display: ['var(--font-display)', 'system-ui', 'sans-serif'],
         mono: ['var(--font-mono)', 'ui-monospace', 'monospace'],
+      },
+      borderRadius: {
+        panel: 'var(--radius)',
+      },
+      boxShadow: {
+        card: 'var(--shadow-card)',
+        lift: 'var(--shadow-lift)',
+      },
+      transitionTimingFunction: {
+        quint: 'var(--ease-out-quint)',
       },
     },
   },

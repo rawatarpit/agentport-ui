@@ -11,8 +11,8 @@ import { Select } from '@/components/ui/select'
  * Rules editor — rebuilt as an Excel-like grid.
  *
  * Every row is a mapped capability. Every column is a setting.
- * Click any cell to edit. Nothing is live until you publish from Go-live.
- * No JSON, no code — just rows and columns like Excel.
+ * Click any cell to edit — the result is a draft until it is Applied from
+ * go-live. No JSON, no code — just rows and columns like Excel.
  */
 
 type CapabilityDraft = {
@@ -69,8 +69,11 @@ export function RulesEditor() {
       )
       .then(([capsBody, rulesBody]) => {
         if (!live) return
-        const caps: CapabilityDraft[] =
-          capsBody.draft?.extra?.filter((c: any) => c && typeof c.name === 'string') ?? []
+        const extra: unknown[] = Array.isArray(capsBody.draft?.extra) ? capsBody.draft.extra : []
+        const caps: CapabilityDraft[] = extra.filter(
+          (c): c is CapabilityDraft =>
+            typeof c === 'object' && c !== null && typeof (c as CapabilityDraft).name === 'string',
+        )
         const rulesBodyParsed = rulesBody.draft as {
           askAboveMinor?: number
           neverAboveMinor?: number
@@ -180,7 +183,7 @@ export function RulesEditor() {
   const generated = useMemo(() => {
     if (!ready) return null
     const lines: string[] = []
-    lines.push(`// Draft — reviewable, not live. Publish to turn it on.`)
+    lines.push(`// Draft — reviewable, not Applied. Publish to apply it.`)
 
     if (ask !== null) lines.push(`maxOrderValue: { minor: ${ask}, currency: 'INR' },          // ask you first above ₹${drafts.amount.askAbove}`)
     if (never !== null) lines.push(`absoluteMaxOrderValue: { minor: ${never}, currency: 'INR' }, // always say no above ₹${drafts.amount.neverAbove}`)
@@ -203,27 +206,27 @@ export function RulesEditor() {
   return (
     <div className="space-y-4">
       {/* Header */}
-      <div className="panel flex flex-wrap items-center justify-between gap-3 p-4">
+      <div className="panel-strong flex flex-wrap items-center justify-between gap-3 p-5 shadow-card transition-colors duration-200 ease-quint">
         <div>
           <p className="label">Rules per mapped capability</p>
-          <p className="mt-1 text-[13px] text-bone-dim">
-            Click any cell to edit. Click a rule to change it. Nothing is live until you publish.
+          <p className="prose-bone mt-1">
+            Click any cell to edit. Click a rule to change it. Edits stay draft until you Apply from go-live.
           </p>
           {drafts.capabilities.length === 0 ? (
             <p className="mt-1 text-[12px] text-bone-faint">
               No mapped capabilities yet.{' '}
-              <Link href="/map" className="text-bone underline underline-offset-2 hover:underline-offset-4">
+              <Link href="/map" className="link">
                 Map routes first
               </Link>
               , then come back here.
             </p>
           ) : null}
         </div>
-        <Badge tone="idle">not published yet</Badge>
+        <Badge tone="idle">draft only</Badge>
       </div>
 
       {/* Excel-style grid */}
-      <div className="panel overflow-hidden">
+      <div className="panel-strong overflow-hidden shadow-card">
         {drafts.capabilities.length === 0 ? (
           <EmptyState
             title="No mapped capabilities yet"
@@ -234,7 +237,7 @@ export function RulesEditor() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-[13px]">
               <thead>
-                <tr className="border-b border-ink-line bg-ink/20">
+                <tr className="border-b border-ink-line bg-ink/40">
                   <th key="cap" className="label px-4 py-3 font-normal">
                     Capability
                   </th>
@@ -257,7 +260,7 @@ export function RulesEditor() {
                   const current = drafts.rules.find((r) => r.capability === cap.name)?.rule ?? 'allow'
                   const isEditing = editingCell?.capability === cap.name && editingCell.field === 'rule'
                   return (
-                    <tr key={cap.name} className="border-b border-ink-line/60 hover:bg-ink/5 last:border-0">
+                    <tr key={cap.name} className="border-b border-ink-line/60 transition-colors duration-200 ease-quint hover:bg-surface-muted/60 last:border-0">
                       <td className="px-4 py-3 font-mono text-[12px] text-bone">
                         {cap.name}
                       </td>
@@ -290,7 +293,7 @@ export function RulesEditor() {
                           <button
                             type="button"
                             onClick={() => setEditingCell({ capability: cap.name, field: 'rule' })}
-                            className="flex items-center justify-between w-full px-3 py-2 rounded border border-ink-line bg-transparent text-[12px] text-bone hover:bg-ink/30 transition-colors"
+                            className="flex w-full items-center justify-between rounded-[18px] border border-ink-line bg-ink/40 px-3 py-2 text-[12px] text-bone transition-colors duration-200 ease-quint hover:bg-surface-muted"
                           >
                             <span>{current === 'allow' ? 'Allow freely' : current === 'hold' ? 'Hold for approval' : 'Refuse outright'}</span>
                             <span className="text-bone-faint">↓</span>
@@ -307,7 +310,7 @@ export function RulesEditor() {
       </div>
 
       {/* Amount limits */}
-      <div className="panel p-6">
+      <div className="panel-strong p-6 shadow-card transition-colors duration-200 ease-quint">
         <div className="flex items-center justify-between gap-3">
           <div>
             <p className="label">Amount limits (optional)</p>
@@ -324,7 +327,7 @@ export function RulesEditor() {
             <div className="mt-2 flex items-center gap-2">
               <input
                 id="rules-ask"
-                className="w-40 border border-ink-line bg-transparent px-3 py-2 font-mono text-xl text-bone outline-none focus:border-verdant focus-visible:ring-2 focus-visible:ring-verdant/60"
+                className="input w-40 font-mono text-[17px] tabular"
                 value={drafts.amount.askAbove}
                 inputMode="decimal"
                 onChange={(e) => setAmount('askAbove', e.target.value)}
@@ -341,7 +344,7 @@ export function RulesEditor() {
             <div className="mt-2 flex items-center gap-2">
               <input
                 id="rules-never"
-                className="w-40 border border-ink-line bg-transparent px-3 py-2 font-mono text-xl text-bone outline-none focus:border-verdant focus-visible:ring-2 focus-visible:ring-verdant/60"
+                className="input w-40 font-mono text-[17px] tabular"
                 value={drafts.amount.neverAbove}
                 inputMode="decimal"
                 onChange={(e) => setAmount('neverAbove', e.target.value)}
@@ -358,7 +361,7 @@ export function RulesEditor() {
             <div className="mt-2 flex items-center gap-2">
               <input
                 id="rules-bulk"
-                className="w-40 border border-ink-line bg-transparent px-3 py-2 font-mono text-xl text-bone outline-none focus:border-verdant focus-visible:ring-2 focus-visible:ring-verdant/60"
+                className="input w-40 font-mono text-[17px] tabular"
                 value={drafts.amount.bulkUnits}
                 inputMode="numeric"
                 onChange={(e) => setAmount('bulkUnits', e.target.value)}
@@ -380,23 +383,23 @@ export function RulesEditor() {
         </div>
       )}
 
-      <div className="panel p-6">
+      <div className="panel-strong p-6 shadow-card transition-colors duration-200 ease-quint">
         <div className="flex items-center justify-between gap-3">
           <div>
             <p className="label">Generated code — reviewable</p>
             <p className="mt-1 text-[12px] text-bone-faint">
-              This is what gets published. Review it before you save.
+              This is the draft you would Apply. Review it before you save.
             </p>
           </div>
         </div>
-        <pre tabIndex={0} aria-label="Generated configuration preview" className="mt-3 overflow-x-auto border border-ink-line bg-ink/40 p-4 font-mono text-[12px] leading-relaxed text-bone-dim">
+        <pre tabIndex={0} aria-label="Generated configuration preview" className="mt-3 overflow-x-auto rounded-[20px] border border-ink-line bg-ink/40 p-4 font-mono text-[12px] leading-relaxed text-bone-dim">
           {generated ?? 'Fix the problems above to see the output.'}
         </pre>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <button type="button" className="btn btn-primary" disabled={!ready || saving} onClick={save}>
             {saving ? 'Saving…' : savedAt && savedAt !== 'saved draft loaded' ? 'Saved as draft' : 'Save as draft'}
           </button>
-          <span className="font-mono text-[11px] text-bone-faint">saving never turns anything on — publishing does</span>
+          <span className="font-mono text-[11px] text-bone-faint">saving writes a draft — Apply from go-live separately</span>
           {saveError ? (
             <span className="text-[13px] text-rust" role="alert">{saveError}</span>
           ) : null}

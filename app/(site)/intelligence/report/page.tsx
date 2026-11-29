@@ -3,6 +3,7 @@ import { AnswerJourney } from '@/components/intel/answer-journey'
 import { FiveLensCoverage, ReportViewTracker } from '@/components/intel/five-lens-coverage'
 import { ReportView } from '@/components/intel/report-view'
 import { RequestCoverage } from '@/components/intel/report-coverage'
+import { TrackedCta } from '@/components/landing/tracked-cta'
 import { buildSampleReport } from '@/lib/intelligence/sample'
 import { buildSourcedReport } from '@/lib/intelligence/research-report'
 import { profileFromParams } from '@/lib/intelligence/types'
@@ -57,8 +58,43 @@ export default async function ReportPage({ searchParams }: { searchParams: Searc
   const report = searchParams.sample === '1' ? buildSampleReport(profile) : await buildSourcedReport(profile)
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-12">
       <ReportViewTracker />
+      <section className="panel-strong p-7 shadow-card sm:p-10" aria-labelledby="review-boundary-heading">
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="h-px w-8 bg-amber/70" aria-hidden="true" />
+          <p className="label">Proof boundary</p>
+        </div>
+        <h2
+          id="review-boundary-heading"
+          className="mt-5 font-display text-[clamp(1.8rem,3.4vw,2.5rem)] font-semibold leading-[1.05] tracking-[-0.03em] text-bone"
+        >
+          A real review begins with a live site
+        </h2>
+        <p className="mt-4 max-w-[72ch] font-display text-[18px] leading-relaxed text-bone-dim">
+          No plausible result is shown from text alone.
+        </p>
+        <div className="mt-7 flex flex-wrap gap-3">
+          <TrackedCta href="/intelligence" event="report_open_preview" className="btn px-4 py-2.5">
+            Open intelligence preview
+          </TrackedCta>
+          <TrackedCta href="/capabilities" event="report_review_rules" className="btn px-4 py-2.5">
+            Review draft rules
+          </TrackedCta>
+          <TrackedCta
+            href={dashboardHref}
+            event="report_open_dashboard"
+            aria-label={dashboardLabel}
+            className="btn btn-primary px-4 py-2.5"
+          >
+            {dashboardLabel}
+          </TrackedCta>
+        </div>
+        <p className="mt-6 max-w-[80ch] font-mono text-[11px] leading-relaxed text-bone-faint">
+          This preview reads public sources and your stated answers. Nothing here is enabled, published, or
+          executed from this page.
+        </p>
+      </section>
       <ReportView
         report={report}
         sampleLabel="FICTIONAL SAMPLE"

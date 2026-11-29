@@ -48,11 +48,11 @@ export function DecisionDemo() {
     DEMO_SCENARIOS.find((scenario) => scenario.capability === selected) ?? DEMO_SCENARIOS[0]
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[0.92fr_1.08fr]">
-      <div className="panel overflow-hidden">
-        <div className="flex items-center justify-between gap-3 border-b border-ink-line px-4 py-3">
+    <div className="grid items-start gap-5 lg:grid-cols-[0.92fr_1.08fr]">
+      <div className="panel overflow-hidden shadow-card">
+        <div className="flex items-center justify-between gap-3 border-b border-ink-line px-5 py-4">
           <span className="label">Sample requests</span>
-          <span className="rounded-full border border-ink-line px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-bone-faint">
+          <span className="rounded-full border border-amber/30 bg-amber/5 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-amber">
             Illustrative
           </span>
         </div>
@@ -71,14 +71,14 @@ export function DecisionDemo() {
                     track({ event_type: 'product_demo_interaction' })
                     setSelected(scenario.capability)
                   }}
-                  className={`flex w-full items-center gap-3 px-4 py-3.5 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-verdant/60 ${
-                    active ? 'bg-verdant/5' : 'hover:bg-ink/40'
+                  className={`flex w-full items-center gap-3 px-5 py-4 text-left outline-none transition-colors duration-200 ease-quint focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/60 ${
+                    active ? 'bg-surface-muted' : 'hover:bg-surface-muted/60'
                   }`}
                 >
                   <span
                     aria-hidden="true"
                     className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                      active ? 'bg-verdant' : 'bg-ink-line'
+                        active ? 'bg-bone' : 'bg-ink-line'
                     }`}
                   />
                   <span className="min-w-0 flex-1">
@@ -96,14 +96,14 @@ export function DecisionDemo() {
           })}
         </ul>
 
-        <p className="border-t border-ink-line bg-ink/40 px-4 py-3 text-[11px] leading-relaxed text-bone-faint">
+        <p className="border-t border-ink-line bg-ink/40 px-5 py-4 text-[11px] leading-relaxed text-bone-faint">
           A sample policy, not a live merchant environment. Amounts and rules are
           examples only.
         </p>
       </div>
 
-      <div className="panel overflow-hidden" aria-live="polite">
-        <div className="flex items-center justify-between gap-3 border-b border-ink-line px-4 py-3">
+      <div className="panel-strong overflow-hidden" aria-live="polite">
+        <div className="flex items-center justify-between gap-3 border-b border-ink-line px-5 py-4">
           <span className="label">Decision</span>
           <Badge tone={DECISION_TONE[result.decision]}>{result.decision}</Badge>
         </div>

@@ -12,7 +12,7 @@ export type RailStep = {
 
 const DOT: Record<StepState, string> = {
   done: 'border-verdant bg-verdant text-ink',
-  current: 'border-verdant bg-ink text-verdant',
+  current: 'border-ring bg-ring/[0.08] text-ring',
   blocked: 'border-rust bg-rust/10 text-rust',
   todo: 'border-ink-line bg-ink text-bone-faint',
 }
@@ -40,10 +40,10 @@ export function StepRail({ steps }: { steps: RailStep[] }) {
             <a
               href={s.href ?? `#${s.id}`}
               aria-current={s.state === 'current' ? 'step' : undefined}
-              className={`flex items-start gap-3 rounded-lg border px-3 py-3 transition-colors ${
+              className={`flex items-start gap-3 rounded-[20px] border px-3 py-3 transition-[transform,background-color,border-color] duration-200 ease-quint active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70 ${
                 s.state === 'current'
-                  ? 'border-verdant/40 bg-verdant/[0.06]'
-                  : 'border-transparent hover:border-ink-line hover:bg-ink/40'
+                  ? 'border-ring/40 bg-ring/[0.06]'
+                  : 'border-transparent hover:border-ink-line hover:bg-surface-muted/60'
               }`}
             >
               <span
@@ -55,7 +55,7 @@ export function StepRail({ steps }: { steps: RailStep[] }) {
               <span className="min-w-0">
                 <span className="flex items-center gap-2">
                   <span className="text-[13px] leading-snug text-bone">{s.title}</span>
-                  <span className="font-mono text-[9px] uppercase tracking-[0.12em] text-bone-faint">
+                  <span className="font-sans text-[10px] font-medium uppercase tracking-[0.12em] text-bone-faint">
                     {LABEL[s.state]}
                   </span>
                 </span>

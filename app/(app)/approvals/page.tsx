@@ -58,13 +58,13 @@ export default async function ApprovalsPage() {
     failed = true
   }
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <PageHeader
         eyebrow="The human gate"
         title="Waiting on you"
-        description="Writes an agent wanted but policy would not authorise unattended. None of these have run. A held request is a request authorised to wait, not one that already executed."
+        description="Writes an agent wanted but policy would not authorise unattended. Shown read-only: none of these have run. A held request is a request authorised to wait, not one that already executed."
         actions={
-          <Link href="/go-live#rules" className="btn">
+          <Link href="/go-live#rules" className="btn btn-secondary">
             Review the rules
           </Link>
         }
@@ -77,12 +77,16 @@ export default async function ApprovalsPage() {
       </div>
 
       {failed ? (
-        <p className="text-[13px] text-rust" role="alert">
-          The queue could not be read. Nothing is lost — try reloading.
-        </p>
+        <div className="panel border-rust/30 bg-rust/[0.05] p-5" role="alert">
+          <p className="label text-rust">Queue read failed</p>
+          <p className="prose-bone mt-2">The queue could not be read. Unknown, not zero — try reloading.</p>
+        </div>
       ) : holds.length === 0 ? (
-        <div className="panel p-8 text-center">
-          <p className="text-bone-dim">Nothing is waiting. Every authorised write has been decided.</p>
+        <div className="panel-strong p-8 text-center shadow-card">
+          <p className="label">Held queue</p>
+          <p className="prose-bone mx-auto mt-2 max-w-[62ch]">
+            Nothing held in the latest 200 rows. A successful empty window is not proof nothing will ever be held.
+          </p>
         </div>
       ) : (
         <ul className="space-y-3">
@@ -95,18 +99,20 @@ export default async function ApprovalsPage() {
                   ? 'warn'
                   : 'neutral'
             return (
-            <li key={p.requestId} className="panel p-5">
+            <li key={p.requestId} className="panel-strong p-5 shadow-card transition-colors duration-200 ease-quint">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="font-mono text-[12px] text-bone">{p.capability}</span>
                     <Badge tone="held">held, not executed</Badge>
                   </div>
-                  <p className="mt-2 text-[14px] text-bone-dim">Held for approval — awaiting a human decision.</p>
+                  <p className="mt-2 font-display text-[17px] font-semibold leading-tight tracking-[-0.02em] text-bone-dim">
+                    Held for approval — awaiting a human decision.
+                  </p>
                 </div>
               </div>
 
-              <dl className="mt-4 grid gap-x-8 gap-y-1 border-t border-ink-line/60 pt-4 text-[13px] sm:grid-cols-3">
+              <dl className="mt-4 grid gap-x-8 gap-y-1 border-t border-ink-line pt-4 text-[13px] sm:grid-cols-3">
                 <div>
                   <dt className="label">Agent</dt>
                   <dd className="mt-1 text-[12px] text-bone-dim">
@@ -139,7 +145,7 @@ export default async function ApprovalsPage() {
                 <Link href={`/approvals/confirm/${encodeURIComponent(p.requestId)}`} className="btn btn-secondary">
                   Review request
                 </Link>
-                <span className="self-center font-mono text-[11px] text-bone-faint">
+                <span className="self-center font-mono text-[11px] leading-relaxed text-bone-faint">
                   {DECISION_OWNER} Opening the reference is not approval.
                 </span>
               </div>

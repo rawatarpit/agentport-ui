@@ -67,15 +67,15 @@ export default async function ProofPage() {
   const drafts = goLive.drafts
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-9">
       <PageHeader
         eyebrow="Prove"
         title="Proof"
-        description="Four separate facts: what is applied, what the governor serves, what the runtime last pushed, and what the ledger recorded. This page reads those facts; it does not decide, approve, publish, or execute anything."
+        description="Four separate facts: applied config, served manifest, runtime push and recorded decisions. This page reads them; it does not decide, approve, publish or execute anything."
         actions={
           <>
             <Link href="/go-live" className="btn btn-primary">Go live</Link>
-            <Link href="/ledger" className="btn">Full ledger</Link>
+            <Link href="/ledger" className="btn btn-secondary">Full ledger</Link>
           </>
         }
       />
@@ -98,9 +98,9 @@ export default async function ProofPage() {
       />
 
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="panel p-5">
+        <div className="panel-strong p-5 shadow-card transition-colors duration-200 ease-quint">
           <p className="label">Applied config</p>
-          <p className="mt-2 font-display text-[22px] text-bone">
+          <p className="mt-2 font-display text-[24px] font-semibold leading-tight tracking-[-0.035em] tabular text-bone">
             {appliedProof.state === 'live'
               ? `v${appliedProof.version}`
               : appliedProof.state === 'none'
@@ -115,16 +115,16 @@ export default async function ProofPage() {
                 : `Activated ${formatProofTime(appliedProof.publishedAt)}.`}
           </p>
         </div>
-        <div className="panel p-5">
+        <div className="panel-strong p-5 shadow-card transition-colors duration-200 ease-quint">
           <p className="label">Served manifest</p>
-          <p className="mt-2 font-display text-[22px] text-bone">unchecked until you ask</p>
+          <p className="mt-2 font-display text-[22px] font-semibold leading-tight tracking-[-0.035em] text-bone">unchecked until you ask</p>
           <p className="mt-1 text-[12px] leading-relaxed text-bone-faint">
             A live fetch is the only way to answer this; a stored row cannot answer it.
           </p>
         </div>
-        <div className="panel p-5">
+        <div className="panel-strong p-5 shadow-card transition-colors duration-200 ease-quint">
           <p className="label">Live push</p>
-          <p className="mt-2 font-display text-[22px] text-bone">
+          <p className="mt-2 font-display text-[24px] font-semibold leading-tight tracking-[-0.035em] text-bone">
             {enforcing.status === 'live' ? 'live' : 'unknown'}
           </p>
           <p className="mt-1 text-[12px] leading-relaxed text-bone-faint">
@@ -133,9 +133,9 @@ export default async function ProofPage() {
               : enforcing.reason}
           </p>
         </div>
-        <div className="panel p-5">
+        <div className="panel-strong p-5 shadow-card transition-colors duration-200 ease-quint">
           <p className="label">Held, not executed</p>
-          <p className="mt-2 font-display text-[22px] text-bone">
+          <p className="mt-2 font-display text-[24px] font-semibold leading-tight tracking-[-0.035em] tabular text-bone">
             {holdsRead.failed ? 'unknown' : holdsRead.rows.length}
           </p>
           <p className="mt-1 text-[12px] leading-relaxed text-bone-faint">
@@ -144,11 +144,11 @@ export default async function ProofPage() {
         </div>
       </section>
 
-      <section id="applied-config" className="scroll-mt-24 panel space-y-4 p-5 sm:p-6">
+      <section id="applied-config" className="scroll-mt-24 panel-strong space-y-4 p-5 shadow-card transition-colors duration-200 ease-quint sm:p-6">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div>
             <p className="label">Applied config</p>
-            <h2 className="mt-2 font-display text-[20px] leading-tight text-bone">Saved version, not served proof</h2>
+            <h2 className="mt-2 font-display text-[21px] font-semibold leading-tight tracking-[-0.025em] text-bone">Saved version, not served proof</h2>
           </div>
           <StatusPill
             tone={appliedProof.state === 'live' ? 'ready' : appliedProof.state === 'none' ? 'draft' : 'unknown'}
@@ -156,19 +156,19 @@ export default async function ProofPage() {
             {appliedProof.state}
           </StatusPill>
         </div>
-        <p className="max-w-[85ch] text-[13px] leading-relaxed text-bone-dim">
+        <p className="prose-bone max-w-[85ch]">
           This is the newest applied config row for this workspace. It is what the governor is expected to serve,
           not what it actually served. No policy body is shown on this page.
         </p>
         {appliedProof.state === 'live' ? (
           <div className="grid gap-3 sm:grid-cols-2">
-            <div className="rounded-lg border border-ink-line p-4">
-              <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-bone-faint">Version</p>
-              <p className="mt-1 text-[14px] text-bone">{appliedProof.version}</p>
+            <div className="rounded-[20px] border border-ink-line bg-ink/40 p-4">
+              <p className="label">Version</p>
+              <p className="mt-1 font-display text-[18px] font-semibold tracking-[-0.02em] text-bone">{appliedProof.version}</p>
             </div>
-            <div className="rounded-lg border border-ink-line p-4">
-              <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-bone-faint">Activated</p>
-              <p className="mt-1 text-[14px] text-bone">{formatProofTime(appliedProof.publishedAt)}</p>
+            <div className="rounded-[20px] border border-ink-line bg-ink/40 p-4">
+              <p className="label">Activated</p>
+              <p className="mt-1 font-mono text-[12px] text-bone">{formatProofTime(appliedProof.publishedAt)}</p>
             </div>
           </div>
         ) : null}
@@ -181,11 +181,11 @@ export default async function ProofPage() {
         expectedTenantId={tenantId}
       />
 
-      <section id="drafts" className="scroll-mt-24 panel space-y-4 p-5 sm:p-6">
+      <section id="drafts" className="scroll-mt-24 panel space-y-4 p-5 transition-colors duration-200 ease-quint sm:p-6">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div>
             <p className="label">Drafts</p>
-            <h2 className="mt-2 font-display text-[20px] leading-tight text-bone">Saved work is not live</h2>
+            <h2 className="mt-2 font-display text-[21px] font-semibold leading-tight tracking-[-0.025em] text-bone">Saved work is not Applied</h2>
           </div>
           <StatusPill tone="draft">draft</StatusPill>
         </div>
@@ -207,12 +207,12 @@ export default async function ProofPage() {
         </div>
       </section>
 
-      <section id="live-push" className="scroll-mt-24 panel space-y-4 p-5 sm:p-6">
+      <section id="live-push" className="scroll-mt-24 panel space-y-4 p-5 transition-colors duration-200 ease-quint sm:p-6">
         <div>
           <p className="label">Live push</p>
-          <h2 className="mt-2 font-display text-[20px] leading-tight text-bone">Runtime heartbeat</h2>
+          <h2 className="mt-2 font-display text-[21px] font-semibold leading-tight tracking-[-0.025em] text-bone">Runtime heartbeat</h2>
         </div>
-        <p className="max-w-[85ch] text-[13px] leading-relaxed text-bone-dim">
+        <p className="prose-bone max-w-[85ch]">
           A fresh push proves the runtime reported a config fingerprint. It does not prove an individual action ran.
           An absent or stale push renders unknown.
         </p>
@@ -229,7 +229,7 @@ export default async function ProofPage() {
       <section id="recorded-decisions" className="scroll-mt-24 space-y-4">
         <div>
           <p className="label">Recorded decisions</p>
-          <h2 className="font-display text-[22px] leading-tight text-bone">Decision and outcome are separate facts</h2>
+          <h2 className="font-display text-[23px] font-semibold leading-tight tracking-[-0.025em] text-bone">Decision and outcome are separate facts</h2>
         </div>
         {decisionsRead.failed ? (
           <Callout tone="danger" title="Ledger read failed">
@@ -241,8 +241,8 @@ export default async function ProofPage() {
             body="No rows were returned in the latest 200 ledger entries. That is an empty window, not proof that no agent ever acted."
           />
         ) : (
-          <div className="panel overflow-x-auto">
-            <table className="w-full min-w-[720px] text-left">
+          <div className="panel-strong overflow-x-auto shadow-card">
+            <table className="table min-w-[720px]">
               <thead className="border-b border-ink-line font-mono text-[10px] uppercase tracking-[0.08em] text-bone-faint">
                 <tr>
                   <th className="px-3 py-2 font-normal">When</th>
@@ -289,7 +289,7 @@ export default async function ProofPage() {
       <section id="held-requests" className="scroll-mt-24 space-y-4">
         <div>
           <p className="label">Held requests</p>
-          <h2 className="font-display text-[22px] leading-tight text-bone">held, not executed</h2>
+          <h2 className="font-display text-[23px] font-semibold leading-tight tracking-[-0.025em] text-bone">held, not executed</h2>
         </div>
         {holdsRead.failed ? (
           <Callout tone="danger" title="Hold queue read failed">
@@ -303,7 +303,7 @@ export default async function ProofPage() {
         ) : (
           <div className="space-y-3">
             {holdsRead.rows.map((entry) => (
-              <div key={entry.requestId} className="panel p-4 sm:p-5">
+              <div key={entry.requestId} className="panel-strong p-4 shadow-card transition-colors duration-200 ease-quint sm:p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="font-mono text-[12px] text-bone">{entry.capability}</p>
                   <StatusPill tone={entry.expiredHold ? 'blocked' : 'draft'}>
@@ -327,12 +327,12 @@ export default async function ProofPage() {
         <Link href="/approvals" className="link font-mono text-[11px]">Open the approval queue →</Link>
       </section>
 
-      <div className="panel p-5">
+      <div className="panel-muted p-6">
         <p className="label">What this page cannot prove</p>
-        <p className="mt-2 text-[13px] leading-relaxed text-bone-dim">
+        <p className="prose-bone mt-2 max-w-[80ch]">
           No amount, line item, customer detail, raw parameter or error text is read or rendered. No public research
-          figure is presented as private merchant activity. The Governor and the hosted ledger remain the source of
-          truth; this page is convenience only.
+          figure is presented as private merchant activity. The hosted governor and the hosted ledger remain the
+          source of truth; this page is convenience only.
         </p>
       </div>
     </div>

@@ -21,12 +21,14 @@ export function AuthShell({
   return (
     <div className="mx-auto flex w-full max-w-md flex-col items-stretch gap-6 py-10">
       <div className="flex flex-col items-center gap-3 text-center">
-        <span className="flex h-11 w-11 items-center justify-center rounded-lg border border-verdant/40 bg-verdant/10 font-display text-xl text-verdant">
+        <span className="flex h-12 w-12 items-center justify-center rounded-[18px] border border-accent/40 bg-accent/10 font-display text-xl font-semibold tracking-[-0.05em] text-bone">
           A
         </span>
         <div>
           <p className="label">{eyebrow}</p>
-          <h2 className="mt-2 font-display text-3xl text-bone">{title}</h2>
+          <h1 className="mt-2 font-display text-[34px] font-semibold leading-[1.08] tracking-[-0.05em] text-bone">
+            {title}
+          </h1>
           {lede ? <p className="prose-bone mt-2 text-[14px]">{lede}</p> : null}
         </div>
       </div>
@@ -38,7 +40,10 @@ export function AuthShell({
 
 export function FieldError({ children }: { children: ReactNode }) {
   return (
-    <p className="rounded-md border border-rust/40 bg-rust/10 px-3 py-2 text-[13px] leading-relaxed text-bone" role="alert">
+    <p
+      className="rounded-[18px] border border-error/40 bg-error/[0.08] px-4 py-3 text-[13px] leading-relaxed text-bone"
+      role="alert"
+    >
       {children}
     </p>
   )

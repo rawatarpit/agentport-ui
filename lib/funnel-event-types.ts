@@ -41,6 +41,16 @@ export const FUNNEL_EVENT_TYPES = [
   'pilot_form_started',
   'pilot_form_submitted',
   'pilot_form_submission_failed',
+  // Landing CTAs emit only an allowlisted name and pathname; no answer text or
+  // visitor-supplied context travels with them.
+  'hero_open_preview',
+  'sticky_open_preview',
+  'landing_start',
+  'faq_primary',
+  'intelligence_continue',
+  'report_open_preview',
+  'report_review_rules',
+  'report_open_dashboard',
 ] as const
 
 export type FunnelEventType = (typeof FUNNEL_EVENT_TYPES)[number]

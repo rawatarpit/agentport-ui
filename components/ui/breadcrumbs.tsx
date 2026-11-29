@@ -22,8 +22,11 @@ export function Breadcrumbs() {
   const label = dynamicLabel(path) ?? item?.label ?? section.label
 
   return (
-    <nav aria-label="Breadcrumb" className="mb-4 flex flex-wrap items-center gap-2 font-mono text-[10.5px] text-bone-faint">
-      <Link href="/" className="hover:text-bone">Overview</Link>
+    <nav
+      aria-label="Breadcrumb"
+      className="mb-5 flex flex-wrap items-center gap-2 font-sans text-[11px] font-medium uppercase tracking-[0.12em] text-bone-faint"
+    >
+      <Link href="/" className="transition-colors duration-200 ease-quint hover:text-bone">Overview</Link>
       <span aria-hidden="true">/</span>
       <span>{section.label}</span>
       <span aria-hidden="true">/</span>

@@ -76,7 +76,7 @@ const ACQUISITION_COPY: Record<FunnelEventType, MetricCopy> = {
   },
   configuration_applied: {
     label: 'Configuration applied',
-    description: 'Applied config version is live and served by the governor.',
+    description: 'Applied config version recorded; the governor serves it on its next poll. Application is not proof of served config.',
   },
   installation_completed: {
     label: 'Installation completed',
@@ -163,6 +163,38 @@ const ACQUISITION_COPY: Record<FunnelEventType, MetricCopy> = {
   pilot_form_submission_failed: {
     label: 'Pilot submission failures (historical)',
     description: 'Failures recorded before the public pilot path was removed; no new events are emitted.',
+  },
+  hero_open_preview: {
+    label: 'Hero preview clicks',
+    description: 'Clicks on the hero link to the industry preview; no answer text is stored.',
+  },
+  sticky_open_preview: {
+    label: 'Sticky preview clicks',
+    description: 'Clicks on the sticky link to the industry preview; no answer text is stored.',
+  },
+  landing_start: {
+    label: 'Landing start clicks',
+    description: 'Clicks on the lower landing page preview call to action.',
+  },
+  faq_primary: {
+    label: 'FAQ preview clicks',
+    description: 'Clicks on the FAQ call to action leading to the industry preview.',
+  },
+  intelligence_continue: {
+    label: 'Intelligence start clicks',
+    description: 'Clicks that move from the intelligence cover into the guided questions.',
+  },
+  report_open_preview: {
+    label: 'Report preview returns',
+    description: 'Clicks returning from the report to the intelligence preview.',
+  },
+  report_review_rules: {
+    label: 'Report rules clicks',
+    description: 'Clicks from a report to the draft rules editor; drafts remain unapplied.',
+  },
+  report_open_dashboard: {
+    label: 'Report dashboard clicks',
+    description: 'Clicks from a report toward the signed-in destination resolved by the server.',
   },
 }
 
@@ -370,7 +402,7 @@ export default async function FunnelPage() {
           Conversion percentages are intentionally not shown. A percentage
           requires a verified denominator (e.g. &quot;of visitors who viewed
           intelligence, how many signed up?&quot;), and the definitions are still
-          being validated against live data.
+          being validated against stored rows.
         </p>
       </div>
     </div>

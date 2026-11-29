@@ -10,10 +10,10 @@ import { Badge } from '@/components/stat'
  * here rather than owning a second publish flow.
  *
  * Shows the plain-language summary of what applying would enact next to the
- * live version. On approval the dashboard writes one append-only config row
+ * applied version. On approval the dashboard writes one append-only config row
  * and advances the runtime pointer. There is no artifact to sign: the hosted
- * governor reads the applied config on its next registry poll. Nothing here
- * is live until that poll succeeds.
+ * governor reads the applied config on its next registry poll. A stored row is
+ * not proof the governor serves it.
  */
 
 type Status = {
@@ -166,12 +166,12 @@ export function GolivePanel() {
   const canPublish = s !== null
 
   return (
-    <div className="panel space-y-4 p-6">
+    <div className="panel-strong space-y-4 p-6 shadow-card transition-colors duration-200 ease-quint">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="label">Publish</p>
         {s?.live ? (
           <span className="font-mono text-[11px] text-bone-faint">
-            live version {s.live.version}
+            Applied version {s.live.version}
           </span>
         ) : err ? (
           <Badge tone="idle">unknown</Badge>
@@ -191,8 +191,8 @@ export function GolivePanel() {
           <p className="text-[13px] text-bone-faint">Reading publish state…</p>
         )
       ) : !s.businessName ? (
-        <p className="text-[13px] leading-relaxed text-bone-dim">
-          No account yet — create one on the <a className="text-bone underline" href="/setup">setup screen</a>, then come back. Publishing always happens as your business.
+        <p className="prose-bone">
+          No account yet — create one on the <a className="link" href="/setup">setup screen</a>, then come back. Publishing always happens as your business.
         </p>
       ) : s.draft ? (
         <>
@@ -213,7 +213,7 @@ export function GolivePanel() {
             >
               {busy ? (phase ?? 'Working…') : 'Approve & apply'}
             </button>
-            <button type="button" className="btn" disabled={busy} onClick={downloadFile}>
+            <button type="button" className="btn btn-secondary" disabled={busy} onClick={downloadFile}>
               {busy ? 'Preparing…' : 'Download install package'}
             </button>
             <span className="font-mono text-[11px] text-bone-faint">
@@ -222,7 +222,7 @@ export function GolivePanel() {
           </div>
           <p className="font-mono text-[11px] leading-relaxed text-bone-faint">
             Applying writes one append-only config version and advances the runtime pointer. The hosted
-            governor reads it on its next registry poll. Until then, nothing changes.
+            governor reads it on its next registry poll. Until then, this is an Applied row, not served proof.
           </p>
           <p className="font-mono text-[11px] leading-relaxed text-bone-faint">
             The discovery files your site serves refresh from the governor: `publish.mjs` runs from

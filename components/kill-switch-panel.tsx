@@ -10,20 +10,20 @@ import { Badge } from '@/components/stat'
  */
 export function KillSwitchPanel() {
   return (
-    <div className="panel space-y-3 p-6">
+    <div className="panel-strong space-y-3 p-6 shadow-card transition-colors duration-200 ease-quint">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="label">Emergency stop</p>
         <Badge tone="idle">hosted governor</Badge>
       </div>
-      <p className="text-[13px] leading-relaxed text-bone-dim">
+      <p className="prose-bone">
         The stop is evaluated first by the hosted governor. It is command-only:
-        this console can show the state, but it cannot flip the switch from a
-        browser session.
+        this console renders no switch state and cannot flip one from a browser
+        session.
       </p>
-      <pre className="overflow-x-auto border border-ink-line bg-ink/60 p-3 font-mono text-[12px] text-bone-dim">
+      <pre className="overflow-x-auto rounded-[20px] border border-ink-line bg-ink/40 p-4 font-mono text-[12px] text-bone-dim">
         agent-port kill engage
       </pre>
-      <p className="text-[13px] leading-relaxed text-bone-dim">
+      <p className="prose-bone">
         Releasing requires typing your business name. The switch survives restarts
         and cannot be cleared by a publish, a rollback, or this dashboard.
       </p>

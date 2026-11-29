@@ -20,7 +20,7 @@ export const dynamic = 'force-dynamic'
  *
  * Everything here is read from the same durable rows the hosted worker reads:
  * site profile, saved drafts, approved inventory, GitHub installs, PR records,
- * and the live artifact. A saved draft never renders as live, and the final
+ * and the applied config. A saved draft never renders as Applied, and the final
  * step is a real fetch against the governor — not a badge we granted ourselves.
  *
  * The old page was a four-step client wizard with a hardcoded table and a
@@ -75,23 +75,23 @@ export default async function GoLivePage() {
       : 'no draft open'
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <PageHeader
         eyebrow="Go live"
         title={
           state.liveArtifactUnknown
-            ? 'Check what is live'
+            ? 'Check the applied config'
             : state.published
-              ? 'Review what is live'
+              ? 'Review the applied config'
               : 'Put your agent to work'
         }
-        description="Seven steps, one order. A draft stays a draft until you publish it, and a publish stays a claim until the governor serves it. Nothing on this page enforces anything itself."
+        description="Seven steps, one order. A draft stays a draft until you Apply it, and an Applied config stays a claim until the governor serves it. Nothing on this page enforces anything itself."
         actions={
           <>
-            <Link href="/map" className="btn">
+            <Link href="/map" className="btn btn-secondary">
               Map routes
             </Link>
-            <Link href="/rules" className="btn">
+            <Link href="/rules" className="btn btn-secondary">
               Set rules
             </Link>
           </>
@@ -108,7 +108,7 @@ export default async function GoLivePage() {
             <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
               <div>
                 <p className="label">01</p>
-                <h2 className="font-display text-[18px] font-semibold text-bone">Set your site address</h2>
+                <h2 className="font-display text-[20px] font-semibold leading-tight tracking-[-0.025em] text-bone">Set your site address</h2>
                 <p className="mt-1 text-[13px] leading-relaxed text-bone-dim">
                   The public address agents call. It is not this dashboard.
                 </p>
@@ -129,7 +129,7 @@ export default async function GoLivePage() {
             <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
               <div>
                 <p className="label">02</p>
-                <h2 className="font-display text-[18px] font-semibold text-bone">Map what agents can call</h2>
+                <h2 className="font-display text-[20px] font-semibold leading-tight tracking-[-0.025em] text-bone">Map what agents can call</h2>
                 <p className="mt-1 text-[13px] leading-relaxed text-bone-dim">
                   Only mapped routes are executable. The catalogue alone is not a runtime.
                 </p>
@@ -138,7 +138,7 @@ export default async function GoLivePage() {
                 {state.draftMapped} in draft
               </Badge>
             </div>
-              <div className="panel flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="panel-strong flex flex-col gap-4 p-5 shadow-card transition-colors duration-200 ease-quint sm:flex-row sm:items-center sm:justify-between">
                 <div className="text-[13px] leading-relaxed text-bone-dim">
                   {inventoryCount === null ? (
                     <p className="text-rust" role="alert">
@@ -181,7 +181,7 @@ export default async function GoLivePage() {
             <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
               <div>
                 <p className="label">03</p>
-                <h2 className="font-display text-[18px] font-semibold text-bone">Set the lines</h2>
+                <h2 className="font-display text-[20px] font-semibold leading-tight tracking-[-0.025em] text-bone">Set the lines</h2>
                 <p className="mt-1 text-[13px] leading-relaxed text-bone-dim">
                   What runs, what waits for you, and what is always no.
                 </p>
@@ -209,7 +209,7 @@ export default async function GoLivePage() {
           <section id="github" className="scroll-mt-24">
             <div className="mb-3">
               <p className="label">04</p>
-              <h2 className="font-display text-[18px] font-semibold text-bone">Connect the site repository</h2>
+              <h2 className="font-display text-[20px] font-semibold leading-tight tracking-[-0.025em] text-bone">Connect the site repository</h2>
               <p className="mt-1 text-[13px] leading-relaxed text-bone-dim">
                 Selected repositories only. We verify the installation with GitHub before showing it
                 as connected.
@@ -222,7 +222,7 @@ export default async function GoLivePage() {
             <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
               <div>
                 <p className="label">05</p>
-                <h2 className="font-display text-[18px] font-semibold text-bone">Open the install PR</h2>
+                <h2 className="font-display text-[20px] font-semibold leading-tight tracking-[-0.025em] text-bone">Open the install PR</h2>
                 <p className="mt-1 text-[13px] leading-relaxed text-bone-dim">
                   The PR adds the discovery files your site serves. It is review, not enforcement.
                 </p>
@@ -236,7 +236,7 @@ export default async function GoLivePage() {
                 title="No install PR recorded yet"
                 body="Connect GitHub in step 04 and open the PR there. It adds the discovery files your site serves; enforcement updates still flow through the publish channel."
                 action={
-                  <a href="#github" className="btn">
+                  <a href="#github" className="btn btn-secondary">
                     Go to GitHub
                   </a>
                 }
@@ -246,7 +246,7 @@ export default async function GoLivePage() {
                 {state.pullRequests.map((pr) => (
                   <li
                     key={`${pr.repo}-${pr.number}`}
-                    className="panel flex flex-wrap items-center justify-between gap-3 p-4"
+                    className="panel-strong flex flex-wrap items-center justify-between gap-3 p-4 shadow-card transition-colors duration-200 ease-quint"
                   >
                     <div className="min-w-0">
                       <p className="font-mono text-[12px] text-bone">
@@ -256,7 +256,7 @@ export default async function GoLivePage() {
                         pull request · branch {pr.branch} · recorded {pr.recordedAt.slice(0, 10)}
                       </p>
                     </div>
-                    <a href={pr.url} target="_blank" rel="noreferrer" className="btn btn-sm">
+                    <a href={pr.url} target="_blank" rel="noreferrer" className="btn btn-sm btn-secondary">
                       Open PR
                     </a>
                   </li>
@@ -269,7 +269,7 @@ export default async function GoLivePage() {
             <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
               <div>
                 <p className="label">06</p>
-                <h2 className="font-display text-[18px] font-semibold text-bone">Publish and activate</h2>
+                <h2 className="font-display text-[20px] font-semibold leading-tight tracking-[-0.025em] text-bone">Publish and activate</h2>
                 <p className="mt-1 text-[13px] leading-relaxed text-bone-dim">
                   Apply records exactly this policy and capability set; the hosted governor loads it on its
                   next poll. No GitHub? Download the installer in this step — it uses the same compiler.
@@ -279,7 +279,7 @@ export default async function GoLivePage() {
                 {state.liveArtifactUnknown
                   ? 'unknown'
                   : state.published
-                    ? `live v${state.liveArtifact?.version}`
+                    ? `Applied v${state.liveArtifact?.version}`
                     : 'not published'}
               </Badge>
             </div>
@@ -289,9 +289,9 @@ export default async function GoLivePage() {
           <section id="verify" className="scroll-mt-24">
             <div className="mb-3">
               <p className="label">07</p>
-              <h2 className="font-display text-[18px] font-semibold text-bone">Verify discovery</h2>
-              <p className="mt-1 text-[13px] leading-relaxed text-bone-dim">
-                A saved config row proves you applied something. Only a live 200 from the governor
+              <h2 className="font-display text-[20px] font-semibold leading-tight tracking-[-0.025em] text-bone">Verify discovery</h2>
+              <p className="prose-bone mt-1">
+                A saved config row proves you applied something. Only a fresh 200 from the governor
                 proves it is being served.
               </p>
             </div>

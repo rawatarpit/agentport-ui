@@ -33,11 +33,11 @@ export function ProofServedManifest({
   const comparison = compareAppliedAndServed(applied, served)
 
   return (
-    <section id="served-manifest" className="scroll-mt-24 panel space-y-4 p-5 sm:p-6">
+    <section id="served-manifest" className="scroll-mt-24 panel-strong space-y-4 p-5 shadow-card transition-colors duration-200 ease-quint sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
           <p className="label">Served manifest</p>
-          <h2 className="mt-2 font-display text-[20px] leading-tight text-bone">
+          <h2 className="mt-2 font-display text-[21px] font-semibold leading-tight tracking-[-0.025em] text-bone">
             What the governor answered for this workspace
           </h2>
         </div>
@@ -52,25 +52,25 @@ export function ProofServedManifest({
         </StatusPill>
       </div>
 
-      <p className="max-w-[85ch] text-[13px] leading-relaxed text-bone-dim">{comparison.reason}</p>
+      <p className="prose-bone max-w-[85ch]">{comparison.reason}</p>
       <p className="font-mono text-[11px] leading-relaxed text-bone-faint">
         A manifest answer is advisory. It does not execute a capability, approve a hold, or write a ledger row.
       </p>
 
       {served.status === 'ok' ? (
         <dl className="grid gap-3 sm:grid-cols-3">
-          <div className="rounded-lg border border-ink-line p-3">
-            <dt className="font-mono text-[10px] uppercase tracking-[0.1em] text-bone-faint">Served version</dt>
+          <div className="rounded-[20px] border border-ink-line bg-ink/40 p-3">
+            <dt className="label">Served version</dt>
             <dd className="mt-1 break-all text-[13px] text-bone">{served.version ?? 'unknown'}</dd>
           </div>
-          <div className="rounded-lg border border-ink-line p-3">
-            <dt className="font-mono text-[10px] uppercase tracking-[0.1em] text-bone-faint">Capabilities</dt>
-            <dd className="mt-1 text-[13px] text-bone">
+          <div className="rounded-[20px] border border-ink-line bg-ink/40 p-3">
+            <dt className="label">Capabilities</dt>
+            <dd className="mt-1 tabular text-[13px] text-bone">
               {served.capabilityCount === null ? 'unknown' : served.capabilityCount}
             </dd>
           </div>
-          <div className="rounded-lg border border-ink-line p-3">
-            <dt className="font-mono text-[10px] uppercase tracking-[0.1em] text-bone-faint">Generated</dt>
+          <div className="rounded-[20px] border border-ink-line bg-ink/40 p-3">
+            <dt className="label">Generated</dt>
             <dd className="mt-1 break-all text-[13px] text-bone">{served.generatedAt ?? 'unknown'}</dd>
           </div>
         </dl>

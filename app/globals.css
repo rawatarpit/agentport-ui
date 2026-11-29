@@ -2,71 +2,64 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * One neutral scale for the whole product. `ink` is always surface, `bone` is
+ * always text; the console no longer gets a second, navy palette. Saying the
+ * words "surface" and "text" in token names keeps theme flips mechanical.
+ */
 :root {
-  --font-display: 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --font-display: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
 
-  /* Light theme: paper, ink text, same semantic hues deepened for contrast. */
-  --ink: 250 247 242;
+  --ink: 255 255 255;
   --ink-soft: 255 255 255;
-  --ink-line: 222 214 200;
-  --bone: 24 22 18;
-  --bone-dim: 74 68 58;
-  --bone-faint: 139 130 116;
-  --verdant: 33 122 72;
-  --verdant-soft: 27 100 60;
-  --amber: 158 108 24;
-  --rust: 158 66 44;
+  --ink-line: 220 220 220;
+  --surface-muted: 235 235 235;
+
+  --bone: 4 4 4;
+  --bone-dim: 74 74 74;
+  --bone-faint: 122 122 122;
+
+  --verdant: 15 122 79;
+  --verdant-soft: 11 94 61;
+  --amber: 194 65 12;
+  --rust: 192 54 44;
+  --error: 180 35 24;
+  --accent: 255 154 77;
+  --ring: 43 78 166;
+
+  --radius: 22px;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.05), 0 18px 40px -24px rgb(0 0 0 / 0.32);
+  --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.05), 0 24px 48px -24px rgb(0 0 0 / 0.4);
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .dark {
-  --ink: 15 14 12;
-  --ink-soft: 23 21 15;
-  --ink-line: 38 35 25;
-  --bone: 239 236 230;
-  --bone-dim: 195 186 171;
-  --bone-faint: 143 134 122;
-  --verdant: 47 156 104;
-  --verdant-soft: 30 127 79;
-  --amber: 192 138 46;
-  --rust: 180 85 58;
+  --ink: 14 15 20;
+  --ink-soft: 24 26 33;
+  --ink-line: 53 56 66;
+  --surface-muted: 32 34 43;
+
+  --bone: 244 245 248;
+  --bone-dim: 183 187 197;
+  --bone-faint: 133 139 152;
+
+  --verdant: 74 222 128;
+  --verdant-soft: 34 170 96;
+  --amber: 251 146 60;
+  --rust: 248 113 113;
+  --error: 248 113 113;
+  --accent: 255 154 77;
+  --ring: 118 146 235;
 }
 
-/*
- * Console theme: neutral, data-first surfaces for the signed-in product.
- * The marketing site keeps the warm paper palette; the console shifts to the
- * cool, high-contrast language analytics tools use. `--font-display` becomes
- * sans-serif inside the console so headings and numbers stop competing with
- * the data.
- */
+/* The console shares the public scale; only its typography is denser. */
 .console {
   --font-display: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --ink: 248 250 252;
-  --ink-soft: 255 255 255;
-  --ink-line: 226 232 240;
-  --bone: 15 23 42;
-  --bone-dim: 51 65 85;
-  --bone-faint: 100 116 139;
-  --verdant: 22 163 74;
-  --verdant-soft: 21 128 61;
-  --amber: 217 119 6;
-  --rust: 220 38 38;
   background: rgb(var(--ink));
   color: rgb(var(--bone));
 }
 
-.dark .console {
-  --ink: 9 12 18;
-  --ink-soft: 17 24 39;
-  --ink-line: 31 41 55;
-  --bone: 241 245 249;
-  --bone-dim: 203 213 225;
-  --bone-faint: 148 163 184;
-  --verdant: 34 197 94;
-  --verdant-soft: 22 163 74;
-  --amber: 245 158 11;
-  --rust: 248 113 113;
-}
 html,
 body {
   background: rgb(var(--ink));
@@ -83,43 +76,49 @@ html {
 }
 
 input[type='checkbox'] {
-  accent-color: rgb(var(--verdant));
+  accent-color: rgb(var(--ring));
 }
 
-/* Quiet depth behind everything: a faint top glow, never a gradient wash. */
+/* A faint neutral lift at the top edge, never a coloured gradient wash. */
 body {
-  background-image: radial-gradient(1200px 320px at 50% -120px, rgba(120, 200, 150, 0.06), transparent 70%);
+  background-image: radial-gradient(1200px 320px at 50% -140px, rgb(var(--bone) / 0.025), transparent 70%);
 }
 
 ::selection {
-  background: rgba(120, 200, 150, 0.25);
+  background: rgb(var(--accent) / 0.28);
+  color: rgb(var(--bone));
 }
 
-/* Keyboard focus is a first-class state, not a removed outline. Buttons and
-   inputs opt into their own ring in the components layer; everything else
-   (links, table rows with tabindex, native controls) gets this baseline. */
+/* Keyboard focus is a first-class state. Controls opt into a stronger ring in
+   the components layer; this is the baseline for links and native controls. */
 @layer base {
   :focus-visible {
-    outline: 2px solid rgb(var(--verdant) / 0.7);
+    outline: 2px solid rgb(var(--ring) / 0.85);
     outline-offset: 2px;
   }
 }
 
 @layer components {
   .panel {
-    @apply rounded-lg border border-ink-line bg-ink-soft;
+    @apply rounded-panel border border-ink-line bg-ink-soft;
+    box-shadow: 0 1px 0 rgb(var(--bone) / 0.02) inset;
   }
-  /* The card a decision lives in. Slightly stronger than .panel so a page
-     can keep quiet chrome around the thing the merchant must read. */
+
+  /* The card a decision lives in. A second shadow layer separates it from
+     the quieter panels around it without a heavier border. */
   .panel-strong {
-    @apply rounded-lg border border-ink-line bg-ink-soft shadow-[0_1px_0_rgb(var(--bone)/0.03)_inset];
+    @apply rounded-[26px] border border-ink-line bg-ink-soft;
+    box-shadow: var(--shadow-card);
   }
+
   .panel-muted {
-    @apply rounded-lg border border-ink-line/70 bg-ink/30;
+    @apply rounded-panel border border-ink-line/70 bg-surface-muted;
   }
+
   .label {
-    @apply font-mono text-[11px] uppercase tracking-[0.14em] text-bone-faint;
+    @apply font-sans text-[12px] font-semibold uppercase tracking-[0.12em] text-bone-faint;
   }
+
   /* Dense data tables: one rhythm for headers, rows and cells, so the ledger
      and the overview stop drifting apart class by class. */
   .table {
@@ -129,58 +128,52 @@ body {
     @apply border-b border-ink-line;
   }
   .table tbody tr {
-    @apply border-b border-ink-line/60 transition-colors last:border-0 hover:bg-ink/40;
+    @apply border-b border-ink-line/60 transition-colors duration-200 ease-quint last:border-0 hover:bg-surface-muted/70;
   }
   .table th {
-    @apply px-4 py-3 font-mono text-[10.5px] font-normal uppercase tracking-[0.12em] text-bone-faint;
+    @apply px-4 py-3 font-sans text-[11px] font-semibold uppercase tracking-[0.12em] text-bone-faint;
   }
   .table td {
     @apply px-4 py-3 align-top;
   }
   .console .table th {
-    @apply font-sans font-medium tracking-[0.08em];
+    @apply font-sans font-semibold tracking-[0.12em];
   }
   .prose-bone {
-    @apply text-[15px] leading-[1.7] text-bone-dim;
+    @apply text-[14px] leading-[1.65] text-bone-dim;
   }
   .link {
-    @apply underline decoration-ink-line underline-offset-4 transition-colors hover:text-bone hover:decoration-verdant;
+    @apply underline decoration-ink-line underline-offset-4 transition-colors duration-200 ease-quint
+      hover:text-bone hover:decoration-ring focus-visible:outline-none focus-visible:ring-2
+      focus-visible:ring-ring/60;
   }
+
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-md border border-ink-line px-4 py-2
-      font-mono text-[12px] text-bone-dim transition-colors hover:border-verdant
-      hover:text-bone focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-verdant/60
-      relative overflow-hidden;
-  }
-  /* Custom ripple: expands from the press point and fades out. */
-  .btn::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    transform: scale(0);
-    border-radius: 50%;
-    background: rgb(var(--bone) / 0.10);
-    opacity: 0.7;
-    pointer-events: none;
-    transition: transform 0.45s ease-out, opacity 0.45s ease-out;
-  }
-  .btn:active::after {
-    transform: scale(2.6);
-    opacity: 0;
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-ink-line bg-ink-soft
+      px-4 py-2 font-sans text-[13px] font-medium text-bone-dim
+      transition-[transform,background-color,border-color,color,box-shadow] duration-200 ease-quint
+      hover:border-bone-faint/60 hover:bg-surface-muted hover:text-bone active:scale-[0.98]
+      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70
+      focus-visible:ring-offset-2 focus-visible:ring-offset-ink;
   }
   .btn-sm {
-    @apply px-3 py-1.5 text-[11px];
+    @apply px-3.5 py-1.5 text-[12px];
   }
   .btn-quiet {
-    @apply border-transparent text-bone-faint hover:border-ink-line hover:bg-ink/40 hover:text-bone;
+    @apply border-transparent bg-transparent text-bone-faint hover:border-transparent hover:bg-surface-muted hover:text-bone;
+  }
+  .btn-secondary {
+    @apply border-ink-line bg-ink-soft text-bone shadow-[0_1px_0_rgb(var(--bone)/0.03)_inset]
+      hover:border-bone-faint/60 hover:bg-surface-muted;
   }
   .btn-primary {
-    @apply border-verdant/70 bg-verdant text-ink shadow-[0_1px_0_rgba(255,255,255,0.08)_inset]
-      hover:border-verdant hover:bg-verdant-soft hover:text-ink;
+    @apply border-bone bg-bone text-ink shadow-[0_1px_0_rgb(var(--ink)/0.25)_inset]
+      hover:border-bone-dim hover:bg-bone-dim hover:text-ink;
   }
   .btn-danger {
-    @apply border-rust/50 text-rust hover:bg-rust/10;
+    @apply border-error/40 bg-error/[0.06] text-error hover:bg-error/15 hover:text-error;
   }
+
   /* The one input style. Every form field in the product uses it, so a
      merchant learns what "type here" looks like exactly once. */
   .field-label {
@@ -190,45 +183,21 @@ body {
     @apply mt-1 text-[12px] leading-relaxed text-bone-faint;
   }
   .input {
-    @apply w-full rounded-md border border-ink-line bg-ink/60 px-3 py-2.5 text-[14px]
-      text-bone placeholder:text-bone-faint/60 outline-none transition-colors
-      focus:border-verdant focus:bg-ink-soft focus-visible:ring-2 focus-visible:ring-verdant/60;
+    @apply w-full rounded-[18px] border border-ink-line bg-ink-soft px-4 py-2.5 text-[14px]
+      text-bone placeholder:text-bone-faint/70 outline-none transition-[border-color,background-color,box-shadow]
+      duration-200 ease-quint focus:border-ring focus:ring-2 focus:ring-ring/35
+      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60;
   }
   /* Typeform-style question flow: the answer is the loudest thing on screen. */
   .tf-input {
-    @apply w-full rounded-xl border border-ink-line bg-ink/50 px-4 py-3.5 text-[17px]
-      text-bone placeholder:text-bone-faint/60 outline-none transition-colors
-      focus:border-verdant focus:bg-ink-soft focus-visible:ring-2 focus-visible:ring-verdant/60;
+    @apply w-full rounded-[24px] border border-ink-line bg-ink-soft px-4 py-3.5 text-[17px]
+      text-bone placeholder:text-bone-faint/70 outline-none transition-[border-color,background-color,box-shadow]
+      duration-200 ease-quint focus:border-ring focus:ring-2 focus:ring-ring/35
+      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60;
   }
   /* Auth shell: one centered column, generous air, brand on top. */
   .auth-card {
     @apply panel w-full max-w-md space-y-5 p-8;
-  }
-
-  /* GA/Umami-style console surfaces: white cards, softer borders, denser labels. */
-  .console .panel {
-    @apply rounded-xl border border-ink-line bg-ink-soft shadow-[0_1px_2px_rgba(15,23,42,0.04)];
-  }
-  .console .panel-strong {
-    @apply rounded-xl border border-ink-line bg-ink-soft shadow-[0_1px_2px_rgba(15,23,42,0.04)];
-  }
-  .console .panel-muted {
-    @apply rounded-xl border border-ink-line/70 bg-ink/40;
-  }
-  .console .label {
-    @apply font-sans text-[11px] font-medium uppercase tracking-[0.08em] text-bone-faint;
-  }
-  .console .btn {
-    @apply rounded-lg border-ink-line bg-ink-soft;
-  }
-  .console .btn-primary {
-    @apply border-verdant bg-verdant text-white hover:bg-verdant-soft hover:text-white;
-  }
-  .console .btn-quiet {
-    @apply bg-transparent;
-  }
-  .console .input {
-    @apply rounded-lg border-ink-line bg-ink-soft;
   }
 }
 
@@ -254,10 +223,18 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   *,
   *::before,
   *::after {
     transition: none !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  :where(a, button, summary, [role='button']):active {
+    transform: none !important;
   }
 }
 

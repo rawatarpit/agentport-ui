@@ -84,14 +84,19 @@ export function DiscoveryCheck({
   }
 
   return (
-    <div className="panel-strong space-y-4 p-5">
+    <div className="panel-strong space-y-4 p-5 shadow-card transition-colors duration-200 ease-quint">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="label">Canonical discovery</p>
-          <p className="mt-1 text-[13px] leading-relaxed text-bone-dim">
+          <p className="prose-bone mt-1">
             The address an agent reads. It must be served by the hosted governor, not by
             the static files on your site.
           </p>
+          {result === null ? (
+            <p className="mt-1 font-mono text-[11px] text-bone-faint">
+              no check has run yet — nothing here has been checked
+            </p>
+          ) : null}
         </div>
         <StatusPill tone={state === 'live' ? 'live' : state === 'blocked' ? 'blocked' : 'draft'}>
           {state === 'live' ? 'Serving' : state === 'blocked' ? 'Not serving' : 'Unchecked'}
@@ -101,7 +106,7 @@ export function DiscoveryCheck({
       {canonicalUrl ? (
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
-            <p className="break-all rounded-md border border-ink-line bg-ink/50 px-3 py-2 font-mono text-[11.5px] text-bone-dim">
+            <p className="break-all rounded-[18px] border border-ink-line bg-ink/40 px-3 py-2 font-mono text-[11.5px] text-bone-dim">
               {maskTenantPath(canonicalUrl)}
             </p>
             <button
@@ -148,7 +153,7 @@ export function DiscoveryCheck({
       </div>
 
       {result?.status === 'ok' ? (
-        <div className="rounded-md border border-verdant/30 bg-verdant/[0.06] p-3" role="status">
+        <div className="rounded-[20px] border border-verdant/30 bg-verdant/[0.06] p-4" role="status">
           <p className="text-[13px] text-verdant">
             The governor answered {result.httpStatus} with a manifest.
           </p>
@@ -163,7 +168,7 @@ export function DiscoveryCheck({
       ) : null}
 
       {result?.status === 'error' ? (
-        <div className="rounded-md border border-rust/40 bg-rust/[0.07] p-3" role="alert">
+        <div className="rounded-[20px] border border-rust/40 bg-rust/[0.07] p-4" role="alert">
           <p className="text-[13px] text-rust">
             {result.httpStatus ? `HTTP ${result.httpStatus}: ` : ''}
             {result.reason}

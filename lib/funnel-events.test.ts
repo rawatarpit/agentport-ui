@@ -43,6 +43,14 @@ const REQUIRED_EVENTS = [
   'pilot_form_started',
   'pilot_form_submitted',
   'pilot_form_submission_failed',
+  'hero_open_preview',
+  'sticky_open_preview',
+  'landing_start',
+  'faq_primary',
+  'intelligence_continue',
+  'report_open_preview',
+  'report_review_rules',
+  'report_open_dashboard',
 ] as const
 
 const fetchMock = vi.fn(
@@ -56,7 +64,7 @@ afterEach(() => {
 
 describe('canonical funnel event names', () => {
   it('carries exactly the reviewed names once in the shared allowlist', () => {
-    expect(FUNNEL_EVENT_TYPES).toHaveLength(34)
+    expect(FUNNEL_EVENT_TYPES).toHaveLength(42)
     expect(new Set(FUNNEL_EVENT_TYPES).size).toBe(FUNNEL_EVENT_TYPES.length)
     expect([...FUNNEL_EVENT_TYPES].sort()).toEqual([...REQUIRED_EVENTS].sort())
   })

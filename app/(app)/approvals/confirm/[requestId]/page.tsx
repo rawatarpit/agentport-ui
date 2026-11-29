@@ -126,7 +126,7 @@ export default async function ConfirmPage({
   const canOfferCommand = view.state === 'pending'
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <PageHeader
         eyebrow="The human gate"
         title="Confirmation reference"
@@ -144,9 +144,10 @@ export default async function ConfirmPage({
         }
       />
 
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="panel-strong flex flex-wrap items-start justify-between gap-3 p-5 shadow-card transition-colors duration-200 ease-quint sm:p-6">
         <div>
-          <h2 className="font-display text-[20px] leading-tight text-bone">
+          <p className="label">Held request</p>
+          <h2 className="mt-2 font-display text-[22px] font-semibold leading-tight tracking-[-0.025em] text-bone">
             {subject.capability}
           </h2>
           <Badge tone={state.tone}>{state.label}</Badge>
@@ -178,9 +179,9 @@ export default async function ConfirmPage({
         </p>
       </Callout>
 
-      <section className="panel p-5 sm:p-7 space-y-4">
+      <section className="panel-strong space-y-4 p-5 shadow-card transition-colors duration-200 ease-quint sm:p-7">
         <h3 className="label">Request details</h3>
-        <dl className="grid gap-x-8 gap-y-1 border-t border-ink-line/60 pt-4 text-[13px] sm:grid-cols-3">
+        <dl className="grid gap-x-8 gap-y-1 border-t border-ink-line pt-4 text-[13px] sm:grid-cols-3">
           <div>
             <dt className="label">Capability</dt>
             <dd className="mt-1 font-mono text-[12px] text-bone-dim">{subject.capability}</dd>
@@ -216,9 +217,9 @@ export default async function ConfirmPage({
         </dl>
       </section>
 
-      <section className="panel p-5 sm:p-7 space-y-4">
+      <section className="panel-strong space-y-4 p-5 shadow-card transition-colors duration-200 ease-quint sm:p-7">
         <h3 className="label">Requesting agent</h3>
-        <dl className="grid gap-x-8 gap-y-1 border-t border-ink-line/60 pt-4 text-[13px] sm:grid-cols-3">
+        <dl className="grid gap-x-8 gap-y-1 border-t border-ink-line pt-4 text-[13px] sm:grid-cols-3">
           <div>
             <dt className="label">Agent label</dt>
             <dd className="mt-1 text-[12px] text-bone-dim">
@@ -249,9 +250,9 @@ export default async function ConfirmPage({
         </p>
       </section>
 
-      <section className="panel p-5 sm:p-7 space-y-4">
+      <section className="panel-strong space-y-4 p-5 shadow-card transition-colors duration-200 ease-quint sm:p-7">
         <h3 className="label">Action details</h3>
-        <dl className="grid gap-x-8 gap-y-1 border-t border-ink-line/60 pt-4 text-[13px] sm:grid-cols-3">
+        <dl className="grid gap-x-8 gap-y-1 border-t border-ink-line pt-4 text-[13px] sm:grid-cols-3">
           <div>
             <dt className="label">Business purpose</dt>
             <dd className="mt-1 text-[12px] text-bone-dim">
@@ -275,12 +276,12 @@ export default async function ConfirmPage({
         </dl>
       </section>
 
-      <section className="panel p-5 sm:p-7 space-y-3">
+      <section className="panel-strong space-y-3 p-5 shadow-card transition-colors duration-200 ease-quint sm:p-7">
         <h3 className="label">Merchant-side decision</h3>
         {canOfferCommand ? (
           <>
             <div className="flex flex-wrap items-center gap-3">
-              <div className="border border-ink-line rounded-xl p-3 font-mono text-[12px] text-bone break-all">
+              <div className="rounded-[20px] border border-ink-line bg-ink/40 p-3 font-mono text-[12px] text-bone break-all">
                 {command}
               </div>
               <CopyButton text={command} />

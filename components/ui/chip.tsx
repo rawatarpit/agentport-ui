@@ -7,7 +7,7 @@ const TONES: Record<ChipTone, string> = {
   good: 'border-verdant/40 bg-verdant/10 text-verdant',
   warn: 'border-amber/40 bg-amber/10 text-amber',
   bad: 'border-rust/40 bg-rust/10 text-rust',
-  info: 'border-ink-line bg-ink-soft text-bone-dim',
+  info: 'border-ring/30 bg-ring/[0.07] text-ring',
 }
 
 /**
@@ -29,7 +29,7 @@ export function Chip({
   return (
     <span
       title={title}
-      className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 font-mono text-[10.5px] leading-none ${TONES[tone]}`}
+      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 font-sans text-[10px] font-medium uppercase leading-none tracking-[0.12em] ${TONES[tone]}`}
     >
       {children}
       {title ? <span className="sr-only">{title}</span> : null}

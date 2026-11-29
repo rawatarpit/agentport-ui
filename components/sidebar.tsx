@@ -31,21 +31,21 @@ export function Sidebar({
         href={href}
         title={hint}
         aria-current={active ? 'page' : undefined}
-        className={`group relative flex items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors ${
+        className={`group relative flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-[13px] font-medium transition-[transform,background-color,color] duration-200 ease-quint active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70 ${
           active
-            ? 'bg-verdant/10 text-bone before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:rounded-full before:bg-verdant'
-            : 'text-bone-dim hover:bg-ink-soft hover:text-bone'
+            ? 'bg-surface-muted text-bone before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full before:bg-accent'
+            : 'text-bone-dim hover:bg-surface-muted/70 hover:text-bone'
         }`}
       >
         <span className="min-w-0 truncate">{label}</span>
         {href === '/go-live' && published === false ? (
-          <span className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-amber">setup</span>
+          <span className="font-sans text-[10px] font-medium uppercase tracking-[0.12em] text-bone-faint">not applied</span>
         ) : null}
         {href === '/go-live' && published === true ? (
-          <span aria-hidden="true" className="text-[11px] text-verdant">✓</span>
+          <span className="font-sans text-[10px] font-medium uppercase tracking-[0.12em] text-ring">applied</span>
         ) : null}
         {href === '/go-live' && published === null ? (
-          <span className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-bone-faint">?</span>
+          <span className="font-sans text-[10px] font-medium uppercase tracking-[0.12em] text-bone-faint">unknown</span>
         ) : null}
       </Link>
     )
@@ -56,10 +56,12 @@ export function Sidebar({
       <Link href="/" className="flex items-center gap-3">
         <AgentPortLogo size={36} markOnly />
         <span>
-          <span className="block font-mono text-[11px] uppercase tracking-[0.18em] text-verdant">
+          <span className="block font-sans text-[11px] font-semibold uppercase tracking-[0.12em] text-ring">
             Agent Port
           </span>
-          <span className="block font-display text-xl leading-tight text-bone">Console</span>
+          <span className="block font-display text-xl font-semibold leading-tight tracking-[-0.05em] text-bone">
+            Console
+          </span>
         </span>
       </Link>
 
@@ -68,12 +70,12 @@ export function Sidebar({
           <details
             key={group.id}
             open={group.id === currentSection}
-            className="rounded-lg border border-transparent open:border-ink-line/70 open:bg-ink/20"
+            className="rounded-[18px] border border-transparent open:border-ink-line/70 open:bg-surface-muted/40"
           >
             <summary className="cursor-pointer list-none px-2.5 py-2 [&::-webkit-details-marker]:hidden">
               <span className="flex items-center justify-between gap-2">
                 <span className="label">{group.label}</span>
-                <span className="font-mono text-[10px] text-bone-faint">{group.items.length}</span>
+                <span className="font-mono text-[10px] tabular text-bone-faint">{group.items.length}</span>
               </span>
               <span className="mt-1 block text-[11px] leading-snug text-bone-faint/70">{group.description}</span>
             </summary>
@@ -94,7 +96,9 @@ export function Sidebar({
             {published === null ? (
               <StatusPill tone="unknown">Unknown</StatusPill>
             ) : (
-              <StatusPill tone={published ? 'live' : 'draft'}>{published ? 'Live' : 'Not live'}</StatusPill>
+              <StatusPill tone={published ? 'ready' : 'neutral'}>
+                {published ? 'Applied' : 'Not applied'}
+              </StatusPill>
             )}
           </div>
         </div>
@@ -104,7 +108,7 @@ export function Sidebar({
 
   return (
     <>
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-ink-line bg-ink-soft/60 px-3 py-6 md:flex">
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-ink-line bg-surface-muted/30 px-3 py-6 md:flex">
         {body()}
       </aside>
       <div className="border-b border-ink-line px-5 py-4 md:hidden">

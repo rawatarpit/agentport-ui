@@ -81,7 +81,7 @@ describe('information architecture is clear without weakening truth', () => {
   it('keeps empty or failed overview reads neutral and honest', () => {
     expect(overview).toContain("const holdTone = holdsRead.failed || holdsRead.rows.length === 0 ? 'unknown' : 'blocked'")
     expect(overview).toContain("const pushTone = 'unknown'")
-    expect(overview).toContain("const pushValue = decisionsRead.failed || decisionsRead.rows.length === 0 ? 'unknown'")
+    expect(overview).toContain('const pushValue = when(home?.last_push_at)')
     expect(overview).toContain('No push heard yet — unknown, not healthy.')
     expect(overview).toContain('The approval queue could not be read. Unknown, not zero.')
     expect(overview).toContain('Applied config is not proof the governor serves it.')

@@ -86,13 +86,13 @@ export default async function LedgerPage({
   const visible = filterEntries(entries, filter)
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <PageHeader
         eyebrow="Prove"
         title="Agent activity ledger"
-        description="Every call an agent has made, including the ones that were refused. A refusal you cannot explain is a control the agent will route around, so denials are recorded with the rule that fired. A name marked declared was supplied by the caller, not verified by us."
+        description="An append-only record of decisions, including refusals and their rules. A refusal you cannot explain is a control the agent will route around. A name marked declared was supplied by the caller, not verified by us."
         actions={
-          <Link href="/analytics" className="btn">
+          <Link href="/analytics" className="btn btn-secondary">
             Read analytics
           </Link>
         }
@@ -115,7 +115,7 @@ export default async function LedgerPage({
                 </>
               }
               action={
-                <Link href="/connect" className="btn">
+                <Link href="/connect" className="btn btn-secondary">
                   Connect an agent
                 </Link>
               }
@@ -161,7 +161,7 @@ export default async function LedgerPage({
                 <span className="font-medium text-bone">source unknown</span> rather than guessing.
               </Callout>
 
-              <form method="get" className="panel flex flex-col gap-3 p-3 sm:flex-row sm:items-end">
+              <form method="get" className="panel-strong flex flex-col gap-3 p-4 shadow-card transition-colors duration-200 ease-quint sm:flex-row sm:items-end">
                 <div className="min-w-0 flex-1">
                   <label htmlFor="ledger-q" className="field-label">
                     Search
@@ -211,7 +211,7 @@ export default async function LedgerPage({
                     Filter
                   </button>
                   {isFiltering(filter) ? (
-                    <Link href="/ledger" className="btn">
+                    <Link href="/ledger" className="btn btn-secondary">
                       Clear
                     </Link>
                   ) : null}
@@ -234,7 +234,7 @@ export default async function LedgerPage({
                     </>
                   }
                   action={
-                    <Link href="/ledger" className="btn">
+                    <Link href="/ledger" className="btn btn-secondary">
                       Clear the filter
                     </Link>
                   }
@@ -248,7 +248,7 @@ export default async function LedgerPage({
                     owner looks first, so the table stays desktop-only and the
                     cards carry the same fields.
                   */}
-                  <div className="panel hidden overflow-x-auto md:block">
+                  <div className="panel-strong hidden overflow-x-auto shadow-card md:block">
                     <table className="table min-w-[1080px]">
                       <caption className="sr-only">
                         Agent calls with attribution, decisions, reasons, rules, approvals and outcomes
@@ -364,7 +364,7 @@ export default async function LedgerPage({
                     {visible.map((e) => {
                       const agent = agentAttribution(e)
                       return (
-                        <li key={`${e.tenantId}:${e.requestId}`} className="panel space-y-3 p-4">
+                        <li key={`${e.tenantId}:${e.requestId}`} className="panel-strong space-y-3 p-4 shadow-card transition-colors duration-200 ease-quint">
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <span className="font-mono text-[13px] text-bone">{e.capability}</span>
                             <Badge tone={tone(e)}>{decisionLabel(e.decision)}</Badge>
@@ -438,12 +438,12 @@ export default async function LedgerPage({
             </>
           )}
 
-          <div className="space-y-2 border-t border-ink-line pt-4">
-            <p className="font-mono text-[11px] text-bone-faint">
+          <div className="panel-muted space-y-2 p-5">
+            <p className="font-mono text-[11px] leading-relaxed text-bone-faint">
               Member-scoped reads — identity, decision, reason, rule, outcome and digest. Amounts, parameters and
               evaluated figures are not projected: the console renders the decision, not the merchant request.
             </p>
-            <p className="font-mono text-[11px] text-bone-faint">
+            <p className="font-mono text-[11px] leading-relaxed text-bone-faint">
               Entries are append-only, and there is no edit or delete path, because an audit trail that can be
               changed is not an audit trail.
             </p>

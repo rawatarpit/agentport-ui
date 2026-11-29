@@ -263,8 +263,8 @@ export function Select({
         disabled={disabled}
         onClick={() => (open ? close(false) : openMenu())}
         onKeyDown={onKeyDown}
-        className={`flex w-full items-center justify-between gap-2 border border-ink-line bg-ink/60 text-left text-bone outline-none transition-colors focus:border-verdant focus:bg-ink-soft focus-visible:ring-2 focus-visible:ring-verdant/60 disabled:cursor-not-allowed disabled:opacity-50 ${
-          size === 'lg' ? 'rounded-xl px-4 py-3.5 text-[16px]' : 'rounded-md px-3 py-2.5 text-[14px]'
+        className={`flex w-full items-center justify-between gap-2 rounded-[18px] border border-ink-line bg-ink-soft font-sans text-left text-bone outline-none transition-[transform,border-color,background-color,box-shadow] duration-200 ease-quint active:scale-[0.98] focus:border-ring focus:ring-2 focus:ring-ring/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 disabled:cursor-not-allowed disabled:opacity-50 ${
+          size === 'lg' ? 'rounded-[24px] px-4 py-3.5 text-[16px]' : 'px-4 py-2.5 text-[14px]'
         }`}
       >
         <span className={`truncate ${selected ? '' : 'text-bone-faint/70'}`}>{display}</span>
@@ -302,7 +302,7 @@ export function Select({
                 width: position.width,
                 maxHeight: position.maxHeight,
               }}
-              className="z-[60] overflow-auto rounded-lg border border-ink-line bg-ink-soft p-1 shadow-xl"
+              className="z-[60] overflow-auto rounded-[22px] border border-ink-line bg-ink-soft p-1.5 shadow-card"
             >
               {options.length === 0 ? (
                 <li role="option" aria-selected={false} aria-disabled="true" className="px-2.5 py-2 text-[12px] text-bone-faint">
@@ -325,9 +325,9 @@ export function Select({
                       onClick={() => {
                         if (!option.disabled) commit(option.value)
                       }}
-                      className={`flex cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-2 text-[13px] ${
-                        index === active ? 'bg-ink/70' : ''
-                      } ${isSelected ? 'text-verdant' : 'text-bone'} ${
+                      className={`flex cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-[13px] transition-colors duration-200 ease-quint ${
+                        index === active ? 'bg-surface-muted' : ''
+                      } ${isSelected ? 'text-ring' : 'text-bone'} ${
                         option.disabled ? 'cursor-not-allowed opacity-40' : ''
                       }`}
                     >

@@ -61,15 +61,17 @@ export function Topbar({
   }
 
   return (
-    <div className="sticky top-0 z-30 flex min-h-14 items-center justify-between gap-3 border-b border-ink-line bg-ink/85 py-2.5 backdrop-blur">
+    <div className="sticky top-0 z-30 flex min-h-14 items-center justify-between gap-3 border-b border-ink-line bg-ink/90 py-2.5 backdrop-blur-xl">
       <div className="flex min-w-0 items-center gap-2.5">
         <span className="shrink-0 md:hidden">
           <AgentPortLogo size={28} markOnly />
         </span>
         <div className="min-w-0">
-          <p className="truncate text-[13px] text-bone">
+          <p className="truncate text-[13px] font-medium text-bone">
             {businessName}
-            <span className="ml-2 font-mono text-[10px] uppercase tracking-[0.12em] text-bone-faint">{role}</span>
+            <span className="ml-2 font-sans text-[10.5px] font-semibold uppercase tracking-[0.12em] text-bone-faint">
+              {role}
+            </span>
           </p>
           <p className="truncate font-mono text-[10.5px] text-bone-faint">
             {email ?? 'not signed in'}
@@ -82,10 +84,12 @@ export function Topbar({
           {published === null ? (
             <StatusPill tone="unknown">Unknown</StatusPill>
           ) : (
-            <StatusPill tone={published ? 'live' : 'draft'}>{published ? 'Live' : 'Setup'}</StatusPill>
+            <StatusPill tone={published ? 'ready' : 'neutral'}>
+              {published ? 'Applied' : 'Not applied'}
+            </StatusPill>
           )}
         </span>
-        <span className="hidden sm:inline-flex font-mono text-[10px]">
+        <span className="hidden font-sans text-[11px] font-medium sm:inline-flex">
           {githubConnected === null ? null : githubConnected ? (
             <span className="text-verdant">GitHub connected</span>
           ) : (
