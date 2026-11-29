@@ -60,37 +60,30 @@ export default async function ReportPage({ searchParams }: { searchParams: Searc
   return (
     <div className="space-y-12">
       <ReportViewTracker />
-      <section className="panel-strong p-7 shadow-card sm:p-10" aria-labelledby="review-boundary-heading">
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="h-px w-8 bg-amber/70" aria-hidden="true" />
-          <p className="label">Proof boundary</p>
+      <section className="panel p-5 sm:p-6" aria-labelledby="review-boundary-heading">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+          <div>
+            <p className="label">Proof boundary</p>
+            <h2 id="review-boundary-heading" className="mt-2 font-display text-[22px] leading-tight text-bone">
+              A real review begins with a live site
+            </h2>
+          </div>
+          <p className="font-display text-[16px] leading-relaxed text-bone-dim">
+            No plausible result is shown from text alone.
+          </p>
         </div>
-        <h2
-          id="review-boundary-heading"
-          className="mt-5 font-display text-[clamp(1.8rem,3.4vw,2.5rem)] font-semibold leading-[1.05] tracking-[-0.03em] text-bone"
-        >
-          A real review begins with a live site
-        </h2>
-        <p className="mt-4 max-w-[72ch] font-display text-[18px] leading-relaxed text-bone-dim">
-          No plausible result is shown from text alone.
-        </p>
-        <div className="mt-7 flex flex-wrap gap-3">
-          <TrackedCta href="/intelligence" event="report_open_preview" className="btn px-4 py-2.5">
+        <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 font-mono text-[11px]">
+          <TrackedCta href="/intelligence" event="report_open_preview" className="link">
             Open intelligence preview
           </TrackedCta>
-          <TrackedCta href="/capabilities" event="report_review_rules" className="btn px-4 py-2.5">
+          <TrackedCta href="/capabilities" event="report_review_rules" className="link">
             Review draft rules
           </TrackedCta>
-          <TrackedCta
-            href={dashboardHref}
-            event="report_open_dashboard"
-            aria-label={dashboardLabel}
-            className="btn btn-primary px-4 py-2.5"
-          >
+          <TrackedCta href={dashboardHref} event="report_open_dashboard" aria-label={dashboardLabel} className="link">
             {dashboardLabel}
           </TrackedCta>
         </div>
-        <p className="mt-6 max-w-[80ch] font-mono text-[11px] leading-relaxed text-bone-faint">
+        <p className="mt-3 max-w-[80ch] font-mono text-[11px] leading-relaxed text-bone-faint">
           This preview reads public sources and your stated answers. Nothing here is enabled, published, or
           executed from this page.
         </p>

@@ -29,19 +29,13 @@ const customerSegmentOptions: SelectOption[] = [
 ]
 
 const STEPS = [
-  'What industry are you in?',
-  'What is your company called?',
-  'Where is your website?',
-  'Where do you operate?',
-  'What do you sell?',
+  'What market is this decision about?',
+  'What business context should the brief include?',
   'What should agents help with?',
-  'Which business model fits?',
-  'Who are your customers?',
-  'Ready to build your preview?',
 ] as const
 
 /**
- * One question per screen, Typeform-style.
+ * Three grouped screens, one decision at a time.
  *
  * Every named input stays mounted in a hidden wrapper. Unmounting an inactive
  * step would lose uncontrolled answers; disabling it would suppress the custom
@@ -152,10 +146,15 @@ export function IntelForm({ initialProfile }: { initialProfile?: ResearchProfile
     setStep((current) => Math.max(current - 1, 0))
   }
 
-  const jumpTo = (index: number) => {
+  const jumpTo = (index: number, focusId?: string) => {
     setError(null)
     setDirection(index < step ? 'back' : 'forward')
     setStep(Math.max(0, Math.min(index, STEPS.length - 1)))
+    // A grouped screen has more than one answer. Focus the exact field after
+    // React unhides its wrapper; the normal step effect would pick the first.
+    if (focusId) {
+      requestAnimationFrame(() => document.getElementById(focusId)?.focus())
+    }
   }
 
   const handleFormKeyDown = (event: React.KeyboardEvent<HTMLFormElement>) => {
@@ -172,14 +171,14 @@ export function IntelForm({ initialProfile }: { initialProfile?: ResearchProfile
   const isLast = step === STEPS.length - 1
 
   const summary = [
-    { term: 'Industry', value: industry || 'Not provided', step: 0 },
-    { term: 'Company', value: companyName || 'Not provided', step: 1 },
-    { term: 'Website', value: website || 'Not provided', step: 2 },
-    { term: 'Geography', value: geography || 'Not provided', step: 3 },
-    { term: 'Products / services', value: productsServices || 'Not provided', step: 4 },
-    { term: 'Agent goals', value: objective || 'Not provided', step: 5 },
-    { term: 'Business model', value: businessModel || 'Not provided', step: 6 },
-    { term: 'Customer segment', value: customerSegment || 'Not provided', step: 7 },
+    { term: 'Industry', value: industry || 'Not provided', step: 0, focusId: 'industry' },
+    { term: 'Geography', value: geography || 'Not provided', step: 0, focusId: 'geography' },
+    { term: 'Products / services', value: productsServices || 'Not provided', step: 0, focusId: 'products-services' },
+    { term: 'Company', value: companyName || 'Not provided', step: 1, focusId: 'company-name' },
+    { term: 'Website', value: website || 'Not provided', step: 1, focusId: 'website' },
+    { term: 'Business model', value: businessModel || 'Not provided', step: 1, focusId: 'business-model' },
+    { term: 'Customer segment', value: customerSegment || 'Not provided', step: 1, focusId: 'customer-segment' },
+    { term: 'Agent goals', value: objective || 'Not provided', step: 2, focusId: 'objective' },
   ]
 
   return (
@@ -303,7 +302,7 @@ export function IntelForm({ initialProfile }: { initialProfile?: ResearchProfile
               </p>
             </div>
 
-            <div data-step={2} hidden={step !== 2} className={`max-w-2xl ${step === 2 ? stepAnim : ''}`}>
+            <div data-step={1} hidden={step !== 1} className={`max-w-2xl ${step === 1 ? stepAnim : ''}`}>
               <label htmlFor="website" className="field-label">Website</label>
               <input
                 id="website"
@@ -320,7 +319,7 @@ export function IntelForm({ initialProfile }: { initialProfile?: ResearchProfile
               <p className="field-help">Used only to interpret the preview and, after signup, in your own saved profile.</p>
             </div>
 
-            <div data-step={3} hidden={step !== 3} className={`max-w-2xl ${step === 3 ? stepAnim : ''}`}>
+            <div data-step={0} hidden={step !== 0} className={`max-w-2xl ${step === 0 ? stepAnim : ''}`}>
               <label htmlFor="geography" className="field-label">Geography / country</label>
               <input
                 id="geography"
@@ -339,7 +338,7 @@ export function IntelForm({ initialProfile }: { initialProfile?: ResearchProfile
               </p>
             </div>
 
-            <div data-step={4} hidden={step !== 4} className={`max-w-2xl ${step === 4 ? stepAnim : ''}`}>
+            <div data-step={0} hidden={step !== 0} className={`max-w-2xl ${step === 0 ? stepAnim : ''}`}>
               <label htmlFor="products-services" className="field-label">Products / services</label>
               <input
                 id="products-services"
@@ -354,7 +353,7 @@ export function IntelForm({ initialProfile }: { initialProfile?: ResearchProfile
               <p className="field-help">A short list is enough. If industry is blank, this becomes the public search term.</p>
             </div>
 
-            <div data-step={5} hidden={step !== 5} className={`max-w-2xl ${step === 5 ? stepAnim : ''}`}>
+            <div data-step={2} hidden={step !== 2} className={`max-w-2xl ${step === 2 ? stepAnim : ''}`}>
               <label htmlFor="objective" className="field-label">What would you like agents to help with?</label>
               <textarea
                 id="objective"
@@ -369,7 +368,7 @@ export function IntelForm({ initialProfile }: { initialProfile?: ResearchProfile
               <p className="field-help">Separate several aims with commas. They become interpretation inputs, not evidence.</p>
             </div>
 
-            <div data-step={6} hidden={step !== 6} className={`max-w-2xl ${step === 6 ? stepAnim : ''}`}>
+            <div data-step={1} hidden={step !== 1} className={`max-w-2xl ${step === 1 ? stepAnim : ''}`}>
               <label htmlFor="business-model" className="field-label">Business model</label>
               <Select
                 id="business-model"
@@ -381,7 +380,7 @@ export function IntelForm({ initialProfile }: { initialProfile?: ResearchProfile
               />
             </div>
 
-            <div data-step={7} hidden={step !== 7} className={`max-w-2xl ${step === 7 ? stepAnim : ''}`}>
+            <div data-step={1} hidden={step !== 1} className={`max-w-2xl ${step === 1 ? stepAnim : ''}`}>
               <label htmlFor="customer-segment" className="field-label">Customer segment</label>
               <Select
                 id="customer-segment"
@@ -393,7 +392,7 @@ export function IntelForm({ initialProfile }: { initialProfile?: ResearchProfile
               />
             </div>
 
-            <div data-step={8} hidden={step !== 8} className={`space-y-5 ${step === 8 ? stepAnim : ''}`}>
+            <div data-step={2} hidden={step !== 2} className={`space-y-5 ${step === 2 ? stepAnim : ''}`}>
               <dl className="grid gap-3 sm:grid-cols-2">
                 {summary.map((item) => (
                   <div key={item.term} className="rounded-xl border border-ink-line bg-ink/30 p-4">
@@ -401,7 +400,7 @@ export function IntelForm({ initialProfile }: { initialProfile?: ResearchProfile
                     <dd className="mt-1 break-words text-[13px] text-bone">{item.value}</dd>
                     <button
                       type="button"
-                      onClick={() => jumpTo(item.step)}
+                      onClick={() => jumpTo(item.step, item.focusId)}
                       aria-label={`Edit ${item.term}`}
                       className="mt-2 font-mono text-[10.5px] text-verdant underline-offset-4 hover:underline"
                     >
@@ -432,7 +431,7 @@ export function IntelForm({ initialProfile }: { initialProfile?: ResearchProfile
         <div className="flex items-center gap-3">
           {isLast ? (
             <button key="submit" type="submit" className="btn btn-primary px-6 py-2.5" disabled={submitting}>
-              {submitting ? 'Opening your report…' : 'Generate preview'}
+              {submitting ? 'Opening your report…' : 'Build the brief'}
             </button>
           ) : (
             <>

@@ -5,13 +5,13 @@
 export type FormPhase = 'Context' | 'Intent' | 'Review'
 
 export function formPhase(step: number): FormPhase {
-  return step <= 3 ? 'Context' : step <= 7 ? 'Intent' : 'Review'
+  return step === 0 ? 'Context' : step === 1 ? 'Intent' : 'Review'
 }
 
 export function FormPhaseRail({ step, total }: { step: number; total: number }) {
   const phase = formPhase(step)
-  const phaseStep = phase === 'Context' ? step + 1 : phase === 'Intent' ? step - 3 : total - step
-  const phaseTotal = phase === 'Context' ? 4 : phase === 'Intent' ? 4 : 1
+  const phaseStep = 1
+  const phaseTotal = 1
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 text-[10.5px] uppercase tracking-[0.12em]">

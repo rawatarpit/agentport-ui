@@ -200,7 +200,9 @@ describe('five lens component and pages stay read-only', () => {
 
   it('carries required honest acquisition copy and categories', () => {
     const landing = source(landingPath)
-    expect(landing).toContain('Understand how AI is changing your industry.')
+    expect(landing).toContain('Scope one decision. Read one honest brief.')
+    expect(landing).not.toContain('Start with one decision')
+    expect(landing).not.toContain('Nine questions')
     for (const category of [
       'ecommerce/retail',
       'manufacturing',
@@ -218,7 +220,8 @@ describe('five lens component and pages stay read-only', () => {
     expect(landing).toContain('id="preview-form"')
     expect(landing).toContain('AI traffic and search visibility are not measured by this preview')
     expect(landing).toContain('id="preview-form"')
-    expect(landing).toContain('Start your preview')
+    expect(landing).toContain('Start the three questions')
+    expect(landing).toContain('3 questions · no account needed · nothing executes')
     expect(landing).not.toContain('/pilot')
     expect(landing).toContain("canonical: '/intelligence'")
     expect(landing).toContain('openGraph:')

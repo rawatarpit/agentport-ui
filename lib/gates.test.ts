@@ -368,7 +368,7 @@ describe('research answers survive the handoff into setup', () => {
 
   for (const key of [
     'industry', 'subIndustry', 'country', 'geography', 'companyName', 'website',
-    'productsServices', 'businessModel', 'customerSegment', 'setupIndustry', 'setupSector',
+    'productsServices', 'objective', 'businessModel', 'customerSegment', 'setupIndustry', 'setupSector',
   ]) {
     it(`carries ${key} from preview through signup`, () => {
       expect(report).toContain(`params.set('${key}'`)

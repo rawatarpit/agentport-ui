@@ -97,7 +97,8 @@ describe('information architecture is clear without weakening truth', () => {
     expect(phase).toContain('Context')
     expect(phase).toContain('Intent')
     expect(phase).toContain('Review')
-    expect(phase).toContain("phase === 'Intent' ? 4")
+    expect(phase).toContain("return step === 0 ? 'Context' : step === 1 ? 'Intent' : 'Review'")
+    expect(phase).toContain('const phaseStep = 1')
     expect(form).not.toMatch(/progress\s*(?:bar|%)|\d+%/)
   })
 

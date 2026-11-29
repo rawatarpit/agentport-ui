@@ -42,6 +42,11 @@ describe('intelligence answer journey is stated at the point of disclosure', () 
     expect(form).not.toMatch(/progress\s*(?:bar|%)|\d+%/)
   })
 
+  it('uses exactly three grouped question screens', () => {
+    const steps = form.match(/const STEPS = \[([\s\S]*?)\] as const/)?.[1] ?? ''
+    expect([...steps.matchAll(/'[^']+'/g)]).toHaveLength(3)
+  })
+
   it('states the actual destinations without claiming no data leaves the browser', () => {
     expect(contains(journey, 'GET form puts your answers in the report URL')).toBe(true)
     expect(contains(journey, 'edit, revisit and signup links carry them too')).toBe(true)
@@ -92,8 +97,8 @@ describe('intelligence answer journey is stated at the point of disclosure', () 
 })
 
 describe('intelligence flow reads like a guided form, not a dashboard', () => {
-  it('opens with a cover that states the commitment before the first question', () => {
-    expect(intelligence).toContain('9 questions · no account needed · nothing executes')
+  it('opens with a compact commitment before the first question', () => {
+    expect(intelligence).toContain('3 questions · no account needed · nothing executes')
     expect(intelligence).toContain('id="preview-form"')
     // Supporting material follows the questions instead of standing in front of them.
     expect(intelligence.indexOf('id="preview-form"')).toBeLessThan(
@@ -101,7 +106,7 @@ describe('intelligence flow reads like a guided form, not a dashboard', () => {
     )
   })
 
-  it('advances one question at a time with direction-aware motion and a keyboard hint', () => {
+  it('advances one question group at a time with direction-aware motion and a keyboard hint', () => {
     expect(form).toContain("const [direction, setDirection] = useState<'forward' | 'back'>('forward')")
     expect(form).toContain("const stepAnim = direction === 'back' ? 'tf-step-back' : 'tf-step-forward'")
     expect(form).toContain('data-step={')
@@ -112,6 +117,7 @@ describe('intelligence flow reads like a guided form, not a dashboard', () => {
   it('keeps every answer field mounted so the GET URL carries the full profile', () => {
     for (const id of [
       'industry',
+      'sub-industry',
       'company-name',
       'website',
       'geography',
@@ -127,12 +133,19 @@ describe('intelligence flow reads like a guided form, not a dashboard', () => {
 
   it('turns the last step into a review with per-answer edit jumps', () => {
     expect(form).toContain('aria-label={`Edit ${item.term}`}')
-    expect(form).toContain('onClick={() => jumpTo(item.step)}')
+    expect(form).toContain('onClick={() => jumpTo(item.step, item.focusId)}')
     expect(form).toContain('<AnswerJourney />')
   })
 })
 
 describe('report arrival shows request-time evidence coverage', () => {
+  it('keeps the compact proof boundary ahead of the report with no write control', () => {
+    expect(report).toContain('<section className="panel p-5 sm:p-6" aria-labelledby="review-boundary-heading">')
+    expect(report).toContain('A real review begins with a live site')
+    expect(report).toContain('No plausible result is shown from text alone.')
+    expect(report.indexOf('aria-labelledby="review-boundary-heading"')).toBeLessThan(report.indexOf('<ReportView\n'))
+  })
+
   it('derives coverage from the rendered report, not a second request', () => {
     expect(report).toContain('<RequestCoverage report={report} />')
     expect(coverage).toContain('export function RequestCoverage')

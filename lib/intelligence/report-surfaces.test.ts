@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import type { ReportSection, ReportSectionId } from '@/lib/intelligence/types'
+import { emptyProfile, type ReportSection, type ReportSectionId } from '@/lib/intelligence/types'
 import { REPORT_GROUPS, sectionsForGroup } from '@/components/intel/report-groups'
+import { buildReport } from './report'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const workflow = readFileSync(join(root, 'components/intel/workflow-list.tsx'), 'utf8')
@@ -15,6 +16,14 @@ const engineStatus = readFileSync(join(root, 'components/intel/engine-status-pan
 const profileSummary = readFileSync(join(root, 'components/intel/profile-summary.tsx'), 'utf8')
 const savedPage = readFileSync(join(root, 'app/(app)/insights/saved/[id]/page.tsx'), 'utf8')
 const reportPage = readFileSync(join(root, 'app/(site)/intelligence/report/page.tsx'), 'utf8')
+
+function decisionBriefSource(): string {
+  const start = reportView.indexOf('function DecisionBrief(')
+  const end = reportView.indexOf('\n}\n', start)
+  expect(start).toBeGreaterThan(-1)
+  expect(end).toBeGreaterThan(start)
+  return reportView.slice(start, end)
+}
 
 const SECTION_IDS: ReportSectionId[] = [
   'executive',
@@ -177,5 +186,41 @@ describe('public report actions stay truthful and read-only', () => {
     expect(reportView).toContain('if (trackGenerated && !isSample)')
     expect(reportPage).toContain('trackGenerated')
     expect(savedPage).not.toContain('trackGenerated')
+  })
+})
+
+describe('decision brief leads with answer-ranked honesty', () => {
+  it('ranks from the report opportunity and prints the caveat, not a demand claim', () => {
+    const report = buildReport({ ...emptyProfile(), industry: 'Retail', objectives: ['answer product questions'] })
+    const candidate = report.opportunities[0]
+    expect(candidate?.provenance).toBe('interpretation')
+    expect(candidate?.evidence).toMatch(/submitted profile/)
+    expect(report.rankingMethod.caveat).toMatch(/not measured demand/)
+
+    const brief = decisionBriefSource()
+    expect(brief).toContain('const candidate = report.opportunities[0] ?? null')
+    expect(brief).toContain('ranked from answers · not demand')
+    expect(brief).toContain('{candidate.title}')
+    expect(brief).toContain('{candidate.recommendedAction}')
+    expect(brief).toContain('{report.rankingMethod.caveat}')
+  })
+
+  it('renders absent counts as none and names no candidate when none was produced', () => {
+    const brief = decisionBriefSource()
+    expect(brief).toContain("publicSources === 0 ? 'none' : String(publicSources)")
+    expect(brief).toContain("unknowns === 0 ? 'none' : String(unknowns)")
+    expect(brief).toContain('No candidate capability was produced')
+  })
+
+  it('leads the report body ahead of evidence coverage', () => {
+    expect(reportView).toContain('<DecisionBrief report={report} />')
+    expect(reportView.indexOf('<DecisionBrief')).toBeLessThan(reportView.indexOf('aria-label="Evidence coverage"'))
+  })
+
+  it('offers no write, enforce or approve action in the brief', () => {
+    const brief = decisionBriefSource()
+    expect(brief).not.toMatch(/<button\b|<form\b|\bfetch\s*\(|\bonSubmit\b|\bonClick\s*=/)
+    expect(brief).not.toMatch(/\b(approve|approval|enforce|enabled?|publish(?:ed)?|execute(?:d)?|deploy(?:ed)?)\b/i)
+    expect(brief).not.toMatch(/process\.env|service_role|createClient/)
   })
 })
