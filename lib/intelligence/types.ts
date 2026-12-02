@@ -182,6 +182,54 @@ export type ResearchReport = {
   }
 }
 
+/** JSON-safe value accepted from the hosted report after strict sanitisation. */
+export type HostedReportValue =
+  | string
+  | number
+  | boolean
+  | null
+  | HostedReportValue[]
+  | { [key: string]: HostedReportValue }
+
+export type HostedReportSection = { id: string } & { [key: string]: HostedReportValue }
+
+/**
+ * Hosted reports keep their own nine-section shape. Mapping them into the
+ * legacy `ResearchReport` would drop evidence the hosted worker actually
+ * returned, so the two shapes stay distinct and the renderer branches on
+ * `kind`.
+ */
+export type HostedReport = {
+  kind: 'hosted-intelligence-report'
+  requestId: string
+  generatedAt: string | null
+  taxonomyVersion: string | null
+  profile: HostedReportValue | null
+  profileLabel: string | null
+  industry: string | null
+  geography: string | null
+  industrySections: HostedReportSection[] | null
+  legacySections: HostedReportSection[] | null
+  sources: HostedReportValue[]
+  evidence: HostedReportValue[]
+  observations: HostedReportValue[]
+  indicators: HostedReportValue[]
+  interpretations: HostedReportValue[]
+  limitations: HostedReportValue[]
+  coverage: HostedReportValue | null
+  quality: HostedReportValue | null
+  sourceInventory: HostedReportValue[]
+}
+
+export function isHostedReport(value: unknown): value is HostedReport {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    !Array.isArray(value) &&
+    (value as { kind?: unknown }).kind === 'hosted-intelligence-report'
+  )
+}
+
 export function emptyProfile(): ResearchProfile {
   return {
     industry: '',

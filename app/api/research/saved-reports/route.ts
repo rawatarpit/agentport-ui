@@ -36,7 +36,10 @@ export async function GET(req: NextRequest) {
 
   const rows = await listSavedReports(tenantId)
   if (!rows.ok) return NextResponse.json({ status: 'error', reason: 'Unable to load saved reports.' }, { status: 502 })
-  return NextResponse.json({ status: 'ok', reports: rows.value.map(({ id, profile, savedAt }) => ({ id, profile, savedAt })) })
+  return NextResponse.json({
+    status: 'ok',
+    reports: rows.value.map(({ id, profile, kind, savedAt }) => ({ id, profile, kind, savedAt })),
+  })
 }
 
 export async function POST(req: NextRequest) {

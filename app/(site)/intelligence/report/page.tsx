@@ -1,7 +1,9 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { AnswerJourney } from '@/components/intel/answer-journey'
 import { FiveLensCoverage, ReportViewTracker } from '@/components/intel/five-lens-coverage'
 import { ReportView } from '@/components/intel/report-view'
+import { HostedReportRunner } from '@/components/intel/hosted-report-runner'
 import { RequestCoverage } from '@/components/intel/report-coverage'
 import { TrackedCta } from '@/components/landing/tracked-cta'
 import { buildSampleReport } from '@/lib/intelligence/sample'
@@ -13,7 +15,7 @@ export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: 'Intelligence preview',
-  description: 'A research report built from connected public providers, or an explicitly flagged fictional sample.',
+  description: 'A hosted research brief, a report from connected public providers, or an explicitly flagged fictional sample.',
   alternates: { canonical: '/intelligence' },
   robots: { index: false, follow: false },
 }
@@ -23,6 +25,8 @@ type SearchParams = Record<string, string | string[] | undefined>
 function first(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value
 }
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
 export default async function ReportPage({ searchParams }: { searchParams: SearchParams }) {
   const params = new URLSearchParams()
@@ -34,6 +38,25 @@ export default async function ReportPage({ searchParams }: { searchParams: Searc
   const reportHref = query.length > 0 ? `/intelligence/report?${query}` : '/intelligence/report'
   const editHref = query.length > 0 ? `/intelligence?${query}` : '/intelligence'
   const profile = profileFromParams(params)
+  const hostedRequestId = first(searchParams.requestId)
+
+  if (hostedRequestId) {
+    if (!UUID.test(hostedRequestId)) {
+      return (
+        <div className="panel p-8 text-center">
+          <p className="text-bone">That research request id is not valid.</p>
+          <Link href="/intelligence" className="link mt-3 inline-block">
+            Start a new brief
+          </Link>
+        </div>
+      )
+    }
+    return (
+      <div className="mx-auto w-full max-w-[1100px] space-y-8 px-5 pb-24 pt-12 sm:px-8">
+        <HostedReportRunner requestId={hostedRequestId} />
+      </div>
+    )
+  }
 
   // The dashboard link is decided on the server from the session and selected
   // workspace. A public URL never carries a tenant id or a redirect target.

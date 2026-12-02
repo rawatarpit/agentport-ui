@@ -40,13 +40,31 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+function rustManifest(overrides: Record<string, unknown> = {}): Record<string, unknown> {
+  return {
+    version: '1.0',
+    capabilities: [],
+    baseUrl: 'https://governor.test/t/tenant-1',
+    governor: { url: 'https://governor.test/t/tenant-1' },
+    ...overrides,
+  }
+}
+
 describe('GET /api/discovery/check', () => {
-  it('records deployment_verified only after the manifest tenant matches', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => json({ tenantId: 'tenant-1' })))
+  it('accepts a Rust-shaped manifest with no tenantId when baseUrl matches the tenant worker URL', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => json(rustManifest())))
 
     const res = await GET()
+    const body = (await res.json()) as {
+      status: string
+      manifest?: { tenantId?: unknown; version?: unknown; capabilityCount?: unknown }
+    }
 
     expect(res.status).toBe(200)
+    expect(body.status).toBe('ok')
+    expect(body.manifest?.tenantId).toBe('tenant-1')
+    expect(body.manifest?.version).toBe('1.0')
+    expect(body.manifest?.capabilityCount).toBe(0)
     expect(h.trackServerEvent).toHaveBeenCalledWith({
       event_type: 'deployment_verified',
       user_id: 'user-1',
@@ -56,8 +74,19 @@ describe('GET /api/discovery/check', () => {
     })
   })
 
-  it('does not record deployment_verified for another tenant’s manifest', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => json({ tenantId: 'other-tenant', business: 'Other tenant' })))
+  it('rejects a manifest whose baseUrl/governor.url points at another tenant', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        json(
+          rustManifest({
+            baseUrl: 'https://governor.test/t/other-tenant',
+            governor: { url: 'https://governor.test/t/other-tenant' },
+            business: 'Other tenant',
+          }),
+        ),
+      ),
+    )
 
     const res = await GET()
     const body = (await res.json()) as { status: string; manifest?: unknown }
@@ -68,25 +97,47 @@ describe('GET /api/discovery/check', () => {
     expect(h.trackServerEvent).not.toHaveBeenCalled()
   })
 
-  it('returns only allowlisted tenant-bound manifest facts', async () => {
+  it('fails closed when the manifest has no tenant binding', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => json({ version: '1.0', capabilities: [] })))
+
+    const res = await GET()
+    const body = (await res.json()) as { status: string; manifest?: unknown }
+
+    expect(res.status).toBe(200)
+    expect(body.status).toBe('error')
+    expect(body.manifest).toBeUndefined()
+    expect(h.trackServerEvent).not.toHaveBeenCalled()
+  })
+
+  it('returns only allowlisted tenant-bound manifest facts and does not trust a served tenantId', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(async () =>
-        json({
-          tenantId: 'tenant-1',
-          version: 'v3',
-          business: 'My business',
-          capabilities: [{ name: 'searchProducts' }],
-          generatedAt: '2026-11-27T00:00:00Z',
-          policy: { secret: 'must-not-reach-the-browser' },
-        }),
+        json(
+          rustManifest({
+            version: 'v3',
+            capabilities: [{ name: 'searchProducts' }],
+            generatedAt: '2026-11-27T00:00:00Z',
+            business: 'My business',
+            policy: { secret: 'must-not-reach-the-browser' },
+            tenantId: 'spoofed',
+          }),
+        ),
       ),
     )
 
     const res = await GET()
     const body = (await res.json()) as {
       status: string
-      manifest: { version?: unknown; tenantId?: unknown; capabilityCount?: unknown; generatedAt?: unknown; business?: unknown; policy?: unknown; capabilities?: unknown }
+      manifest: {
+        version?: unknown
+        tenantId?: unknown
+        capabilityCount?: unknown
+        generatedAt?: unknown
+        business?: unknown
+        policy?: unknown
+        capabilities?: unknown
+      }
     }
 
     expect(body.status).toBe('ok')
@@ -100,11 +151,13 @@ describe('GET /api/discovery/check', () => {
   })
 
   it('renders an absent capability list as null, never zero', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => json({ tenantId: 'tenant-1', version: 'v3' })))
+    const { capabilities: _omit, ...manifest } = rustManifest({ version: 'v3' })
+    vi.stubGlobal('fetch', vi.fn(async () => json(manifest)))
 
     const res = await GET()
-    const body = (await res.json()) as { manifest: { capabilityCount?: unknown } }
+    const body = (await res.json()) as { status: string; manifest: { capabilityCount?: unknown } }
 
+    expect(body.status).toBe('ok')
     expect(body.manifest.capabilityCount).toBeNull()
   })
 })

@@ -9,15 +9,67 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { resolveRequestTenant } from '@/lib/tenant-server'
-import type { ResearchProfile, ResearchReport } from '@/lib/intelligence/types'
+import {
+  emptyProfile,
+  isHostedReport,
+  type HostedReport,
+  type ResearchProfile,
+  type ResearchReport,
+} from '@/lib/intelligence/types'
+
+export type SavedReportValue = ResearchReport | HostedReport
+export type SavedReportKind = 'hosted' | 'sourced' | 'unknown'
 
 export type SavedReportRow = {
   id: string
   tenantId: string
   profile: ResearchProfile
-  report: ResearchReport | null
+  report: SavedReportValue | null
+  kind: SavedReportKind
   savedAt: string
   updatedAt: string
+}
+
+/** A saved row's shape is a fact about the row, not a claim about liveness. */
+export function savedReportKind(report: SavedReportValue | null): SavedReportKind {
+  if (isHostedReport(report)) return 'hosted'
+  if (report && typeof report === 'object' && 'dataMode' in report) return 'sourced'
+  return 'unknown'
+}
+
+/**
+ * Keep a hosted snapshot renderable by a rollback deploy. The old renderer
+ * cannot interpret hosted sections, so give it an explicitly unresearched
+ * legacy shell with no figures. The hosted body still drives the current
+ * renderer because `isHostedReport` checks `kind` first.
+ */
+export function rollbackCompatibleSavedReport(report: HostedReport): SavedReportValue {
+  const industry = typeof report.industry === 'string' ? report.industry : ''
+  const geography = typeof report.geography === 'string' ? report.geography : null
+  const profile: ResearchProfile = {
+    ...emptyProfile(),
+    industry,
+    country: geography,
+    geography,
+    companyName: typeof report.profileLabel === 'string' ? report.profileLabel : null,
+  }
+  const compatible: Record<string, unknown> = {
+    ...report,
+    profile,
+    dataMode: 'unresearched',
+    honestyNote:
+      'This snapshot was saved by a newer hosted research surface. This renderer cannot display its figures, so none are shown.',
+    generatedAt: report.generatedAt,
+    sections: [],
+    opportunities: [],
+    workflows: [],
+    rankingMethod: {
+      weights: { demand: 0, impact: 0, feasibility: 0, timing: 0, evidence: 0 },
+      scale: 'not available',
+      caveat: 'The hosted evidence in this snapshot is not rendered by this version of the console.',
+    },
+  }
+  return compatible as SavedReportValue
 }
 
 export type SavedReportsResult<T> = { ok: true; value: T } | { ok: false; reason: string }
@@ -32,11 +84,13 @@ function rowToSavedReport(row: unknown): SavedReportRow | null {
     updated_at?: string | null
   }
   if (!r.id || !r.tenant_id || !r.profile || !r.saved_at) return null
+  const report = (r.report as SavedReportValue) ?? null
   return {
     id: r.id,
     tenantId: r.tenant_id,
     profile: r.profile as ResearchProfile,
-    report: (r.report as ResearchReport) ?? null,
+    report,
+    kind: savedReportKind(report),
     savedAt: r.saved_at,
     updatedAt: r.updated_at ?? r.saved_at,
   }
@@ -48,7 +102,7 @@ export async function listSavedReports(
   const db = createClient()
   const { data, error } = await db
     .from('saved_reports')
-    .select('id, tenant_id, profile, saved_at, updated_at')
+    .select('id, tenant_id, profile, report, saved_at, updated_at')
     .eq('tenant_id', tenantId)
     .order('saved_at', { ascending: false })
   if (error || !Array.isArray(data)) return { ok: false, reason: 'Unable to load saved reports.' }
@@ -76,7 +130,7 @@ export async function getSavedReport(
 
 export async function saveReport(
   tenantId: string,
-  input: { profile: ResearchProfile; report?: ResearchReport | null },
+  input: { profile: ResearchProfile; report?: SavedReportValue | null },
 ): Promise<SavedReportsResult<{ id: string }>> {
   const db = createClient()
   const { data, error } = await db

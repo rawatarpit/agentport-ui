@@ -36,6 +36,14 @@ export async function POST(
   if (!row.value) {
     return NextResponse.json({ status: 'error', reason: 'Saved report not found.' }, { status: 404 })
   }
+  // Only a known public-provider snapshot can be regenerated from public
+  // providers. Hosted and unrecognised shapes must never be silently converted.
+  if (row.value.kind !== 'sourced') {
+    return NextResponse.json(
+      { status: 'error', reason: 'This snapshot type cannot be refreshed from public providers.' },
+      { status: 400 },
+    )
+  }
 
   const regenerated = await buildSourcedReport(row.value.profile)
 

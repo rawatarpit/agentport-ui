@@ -2,7 +2,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { deleteSavedReport, getSavedReport, listSavedReports, saveReport } from './saved-reports'
+import {
+  deleteSavedReport,
+  getSavedReport,
+  listSavedReports,
+  rollbackCompatibleSavedReport,
+  saveReport,
+  savedReportKind,
+} from './saved-reports'
 
 type QueryCall = { table: string; operation: string; filters: Array<[string, string]>; insert: boolean }
 
@@ -74,7 +81,39 @@ describe('saved report reads stay inside the caller tenant', () => {
     expect(h.calls[2]?.filters).toContainEqual(['id', 'report-1'])
     expect(h.inserted[0]).toMatchObject({ tenant_id: 'tenant-1' })
     expect(src).toContain('createClient()')
-    expect(src).not.toMatch(/createAdminClient|service_role|SUPABASE_SERVICE_ROLE_KEY/)
+    expect(src).toContain(".select('id, tenant_id, profile, report, saved_at, updated_at')")
+    expect(src).not.toMatch(/createAdminClient|service_role|SUPABASE_SERVICE_ROLE_KEY|amount|cvv|password|api_key|card_number/)
+  })
+
+  it('classifies report shapes before deciding which renderer may reopen them', () => {
+    expect(savedReportKind(null)).toBe('unknown')
+    expect(savedReportKind({ kind: 'hosted-intelligence-report' } as never)).toBe('hosted')
+    expect(savedReportKind({ dataMode: 'sourced' } as never)).toBe('sourced')
+    expect(savedReportKind({ sections: [] } as never)).toBe('unknown')
+  })
+
+  it('keeps hosted snapshots renderable by a rollback deploy without inventing figures', () => {
+    const hosted = {
+      kind: 'hosted-intelligence-report',
+      requestId: '11111111-1111-4111-8111-111111111111',
+      industry: 'financial_services',
+      geography: 'india',
+      profileLabel: 'Merchant A',
+      generatedAt: null,
+      industrySections: [{ id: 'executive_summary', summary: 'Hosted evidence.' }],
+      sources: [{ id: 's1', title: 'RBI bulletin' }],
+    } as unknown as Parameters<typeof rollbackCompatibleSavedReport>[0]
+    const compatible = rollbackCompatibleSavedReport(hosted) as Record<string, unknown>
+    expect(savedReportKind(compatible as never)).toBe('hosted')
+    expect(compatible.kind).toBe('hosted-intelligence-report')
+    expect(compatible.dataMode).toBe('unresearched')
+    expect(compatible.industrySections).toEqual(hosted.industrySections)
+    expect(compatible.sources).toEqual(hosted.sources)
+    expect(compatible.generatedAt).toBeNull()
+    expect(compatible.sections).toEqual([])
+    expect(compatible.opportunities).toEqual([])
+    expect((compatible.profile as Record<string, unknown>).objectives).toEqual([])
+    expect(compatible.honestyNote).toContain('cannot display its figures')
   })
 
   it('reports a zero-row delete as not deleted instead of a success', async () => {

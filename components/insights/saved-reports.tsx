@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { Callout } from '@/components/ui/callout'
 import { EmptyState } from '@/components/ui/empty-state'
+import type { SavedReportKind } from '@/lib/research/saved-reports'
 import type { ResearchProfile } from '@/lib/intelligence/types'
 
 /**
@@ -53,11 +54,16 @@ const EMPTY_PROFILE: ResearchProfile = {
   objectives: [],
 }
 
+type SavedReportRowView = {
+  id: string
+  profile: ResearchProfile
+  kind: SavedReportKind
+  savedAt: string
+}
+
 export function SavedReports({ profile, tenantId }: { profile: ResearchProfile; tenantId: string | null }) {
-  const [reports, setReports] = useState<Array<{ id: string; profile: ResearchProfile; savedAt: string }>>(
-    []
-  )
-  const [selected, setSelected] = useState<{ id: string; profile: ResearchProfile; savedAt: string } | null>(null)
+  const [reports, setReports] = useState<SavedReportRowView[]>([])
+  const [selected, setSelected] = useState<SavedReportRowView | null>(null)
   const [ready, setReady] = useState(tenantId === null)
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
@@ -80,9 +86,11 @@ export function SavedReports({ profile, tenantId }: { profile: ResearchProfile; 
               row && typeof row === 'object' && typeof (row as { id?: unknown }).id === 'string',
           )
           .map(
-            (row: { id: string; profile?: unknown; savedAt?: unknown }) => ({
+            (row: { id: string; profile?: unknown; kind?: unknown; savedAt?: unknown }) => ({
               id: row.id,
               profile: isProfile(row.profile) ? (row.profile as ResearchProfile) : EMPTY_PROFILE,
+              kind:
+                row.kind === 'hosted' || row.kind === 'sourced' || row.kind === 'unknown' ? row.kind : 'unknown',
               savedAt: typeof row.savedAt === 'string' ? row.savedAt : '',
             }),
           ),
@@ -190,8 +198,9 @@ export function SavedReports({ profile, tenantId }: { profile: ResearchProfile; 
       <Callout tone="info" title="Saved to your workspace">
         These snapshots live in your AgentPort account under RLS, not only in
         this browser. Reopening shows the original stored snapshot — figures
-        are never silently regenerated. Use Refresh to generate a new version
-        while keeping the previous snapshot.
+        are never silently regenerated. Sourced snapshots can be refreshed into
+        a new version while keeping the previous one; hosted snapshots are
+        reopened as stored.
       </Callout>
 
       <section className="panel p-5 sm:p-7 space-y-4">
@@ -233,6 +242,13 @@ export function SavedReports({ profile, tenantId }: { profile: ResearchProfile; 
                     <h3 className="font-display text-[16px] leading-tight text-bone">
                       {given(report.profile.industry)}
                     </h3>
+                    <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.1em] text-bone-faint">
+                      {report.kind === 'hosted'
+                        ? 'Hosted research snapshot'
+                        : report.kind === 'sourced'
+                          ? 'Public-provider snapshot'
+                          : 'Snapshot type unknown'}
+                    </p>
                     <Detail label="Country" value={report.profile.country} />
                     <Detail label="Website" value={report.profile.website} />
                     <Detail label="Saved" value={formatSavedAt(report.savedAt)} />
@@ -241,13 +257,15 @@ export function SavedReports({ profile, tenantId }: { profile: ResearchProfile; 
                     <Link href={`/insights/saved/${report.id}`} className="btn btn-primary px-4 py-2.5">
                       Reopen report
                     </Link>
-                    <button
-                      disabled={refreshing === report.id || deleting === report.id}
-                      onClick={() => refresh(report.id)}
-                      className="btn btn-secondary px-4 py-2.5"
-                    >
-                      {refreshing === report.id ? 'Refreshing…' : 'Refresh'}
-                    </button>
+                    {report.kind === 'sourced' ? (
+                      <button
+                        disabled={refreshing === report.id || deleting === report.id}
+                        onClick={() => refresh(report.id)}
+                        className="btn btn-secondary px-4 py-2.5"
+                      >
+                        {refreshing === report.id ? 'Refreshing…' : 'Refresh'}
+                      </button>
+                    ) : null}
                     <button
                       disabled={deleting === report.id}
                       onClick={() => remove(report.id)}

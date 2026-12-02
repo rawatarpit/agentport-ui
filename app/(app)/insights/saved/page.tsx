@@ -14,7 +14,7 @@ export default async function SavedPage() {
       <PageHeader
         eyebrow="Intelligence"
         title="Saved snapshots"
-        description="Durable, tenant-scoped snapshots of your research profile. Saved in your workspace — reopen the original at any time, refresh into a new snapshot, or delete."
+        description="Durable, tenant-scoped snapshots of your research profile. Saved in your workspace — reopen the original at any time, refresh a sourced snapshot, or delete."
         actions={
           <Link href="/insights" className="btn">
             Back to insights

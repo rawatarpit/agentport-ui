@@ -59,9 +59,12 @@ describe('proof page stays a read-only truth surface', () => {
     expect(served).toContain('onResult={setResult}')
   })
 
-  it('binds served proof to the tenant and returns no foreign manifest', () => {
-    expect(manifest).toContain("servedTenantId !== tenant.active.tenantId")
-    expect(manifest).toMatch(/status: 'error'[\s\S]*?reason: 'The served manifest belongs to another work/)
+  it('binds served proof to the tenant worker URL and returns no foreign manifest', () => {
+    expect(manifest).not.toContain('servedTenantId !== tenant.active.tenantId')
+    expect(manifest).toContain('baseUrl')
+    expect(manifest).toContain('governor')
+    expect(manifest).toContain('worker.url')
+    expect(manifest).toMatch(/status: 'error'[\s\S]*?'The served manifest belongs to another work/)
     expect(manifest).not.toMatch(/return Response\.json\(\{ status: 'ok', url, httpStatus: res\.status, manifest \}\)/)
   })
 

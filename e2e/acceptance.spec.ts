@@ -20,11 +20,42 @@ async function expectLedgerReadable(page: import('@playwright/test').Page): Prom
   }
 }
 const needsReset = () => process.env.E2E_FIXTURE_RESET_CONTRACT !== 'delivered'
-const needsIntelligence = () => process.env.E2E_INTELLIGENCE_WORKER_CONTRACT !== 'delivered'
+const needsIntelligence = () => process.env.E2E_HOSTED_INTELLIGENCE_CONTRACT !== 'delivered'
+const needsHostedIsolation = () =>
+  process.env.E2E_HOSTED_ISOLATION_CONTRACT !== 'delivered' || !process.env.E2E_HOSTED_ISOLATION_REQUEST_ID
 const needsGitHub = () => !process.env.E2E_GITHUB_INSTALLATION_ID
+const needsSharedCustody = () => process.env.E2E_SHARED_CUSTODY_ENTITLEMENT !== 'delivered'
+
+async function chooseTaxonomy(page: import('@playwright/test').Page, id: 'brief-industry' | 'brief-geography') {
+  await page.locator(`#${id}`).click()
+  await page.locator(`#${id}-listbox [role="option"]`).nth(1).click()
+}
 
 function skipMissing(condition: boolean, code: string, detail: string): void {
   if (condition) test.skip(true, blockedReason(test.info().title, code, detail))
+}
+
+async function startHostedRequest(page: import('@playwright/test').Page): Promise<void> {
+  await page.goto('/intelligence')
+  await expect(page.locator('#brief-industry')).toBeEnabled()
+  await page.locator('#industry').fill('Specialty retail')
+  await page.locator('#geography').fill('India')
+  await chooseTaxonomy(page, 'brief-industry')
+  await chooseTaxonomy(page, 'brief-geography')
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await page.getByRole('button', { name: 'Run hosted research' }).click()
+  await expect(page).toHaveURL(/[?&]requestId=/)
+}
+
+/**
+ * Steps 04-07 must own the prospect cookie that authorised the request. Each
+ * step therefore creates its own real request in its own Playwright context;
+ * an env request id from someone else's browser cannot prove the journey.
+ */
+async function openCompletedHostedReport(page: import('@playwright/test').Page): Promise<void> {
+  await startHostedRequest(page)
+  await expect(page.getByText('Hosted industry research')).toBeVisible({ timeout: 120_000 })
 }
 
 test('01 prospect signup', async ({ page }) => {
@@ -39,66 +70,82 @@ test('01 prospect signup', async ({ page }) => {
 })
 
 test('02 business profile submission', async ({ page }) => {
-  test.info().annotations.push({ type: 'scope', description: 'Public GET form presence only; hosted profile submission is blocked.' })
+  test.info().annotations.push({ type: 'scope', description: 'Form is wired to the live hosted taxonomy; the request itself is created in step 03.' })
   skipMissing(
     needsIntelligence(),
-    BLOCKER_CODES.noIntelligenceWorker,
-    'No hosted Intelligence base URL, session/profile contract, or worker availability was delivered.',
+    BLOCKER_CODES.noHostedIntelligenceLive,
+    'No live hosted Intelligence taxonomy contract was supplied to this acceptance run.',
   )
   await page.goto('/intelligence')
-  await expect(page.locator('form')).toHaveAttribute('method', 'GET')
+  await expect(page.locator('#brief-industry')).toBeEnabled()
+  await expect(page.locator('#brief-geography')).toBeEnabled()
+  await expect(page.getByRole('button', { name: 'Run hosted research' })).toBeVisible()
 })
 
 test('03 research job creation', async ({ page }) => {
-  test.info().annotations.push({ type: 'scope', description: 'Preview control presence only; no research job is created by this step.' })
+  test.info().annotations.push({ type: 'scope', description: 'Creates a real hosted research request after a fixture reset is supplied.' })
   skipMissing(
-    needsIntelligence(),
-    BLOCKER_CODES.noIntelligenceWorker,
-    'No hosted prospect-reports or research-requests endpoint is available to this frontend.',
+    needsIntelligence() || needsReset(),
+    needsReset() ? BLOCKER_CODES.noFixtureReset : BLOCKER_CODES.noHostedIntelligenceLive,
+    'A live hosted research contract and a durable-row reset contract are both required before creating a real request.',
   )
-  await page.goto('/intelligence')
-  await expect(page.getByRole('button', { name: 'Continue' })).toBeVisible()
+  await startHostedRequest(page)
 })
 
 test('04 actual job status observation', async ({ page }) => {
-  test.info().annotations.push({ type: 'scope', description: 'Engine status surface presence only; no hosted job status is observed.' })
+  test.info().annotations.push({
+    type: 'scope',
+    description: 'Creates a real request in this browser context, then reads its status through the console job route.',
+  })
   skipMissing(
-    needsIntelligence(),
-    BLOCKER_CODES.noIntelligenceWorker,
-    'The queued/claimed/running/completed/failed/exhausted vocabulary exists as a skeleton, but no console route observes real jobs.',
+    needsIntelligence() || needsReset(),
+    needsReset() ? BLOCKER_CODES.noFixtureReset : BLOCKER_CODES.noHostedIntelligenceLive,
+    'A live hosted research contract and a durable-row reset contract are required before creating a real request.',
   )
-  await page.goto('/insights')
-  await expect(page.getByText('Research engine')).toBeVisible()
+  await startHostedRequest(page)
+  await expect(page.getByText(/Research is|Research status is unknown/)).toBeVisible()
 })
 
-test('05 completed persisted report retrieval', async ({ merchantPage }) => {
-  test.info().annotations.push({ type: 'scope', description: 'Saved-report surface presence only; the report shown is console-owned public-source data.' })
+test('05 completed persisted report retrieval', async ({ page }) => {
+  test.info().annotations.push({
+    type: 'scope',
+    description: 'Completes a real request in this browser context and renders its hosted report.',
+  })
   skipMissing(
-    needsIntelligence(),
-    BLOCKER_CODES.noIntelligenceWorker,
-    'No hosted persisted personalised report contract is available; saved reports here are console-owned public-source snapshots.',
+    needsIntelligence() || needsReset(),
+    needsReset() ? BLOCKER_CODES.noFixtureReset : BLOCKER_CODES.noHostedIntelligenceLive,
+    'A live hosted research contract and a durable-row reset contract are required; no console-owned stand-in is accepted.',
   )
-  await merchantPage.goto('/insights/saved')
-  await expect(merchantPage.getByRole('heading', { name: /saved report/i }).first()).toBeVisible()
+  await openCompletedHostedReport(page)
+  await expect(page.getByText('Hosted industry research')).toBeVisible()
 })
 
 test('06 evidence and source rendering', async ({ page }) => {
-  await page.goto('/intelligence/report?sample=1')
-  await expect(page.getByText('Every figure on this page is invented.')).toBeVisible()
   test.info().annotations.push({
     type: 'scope',
-    description: 'Public fictional sample only; not a persisted personalised report.',
+    description: 'Renders hosted evidence from a real report created in this browser context.',
   })
+  skipMissing(
+    needsIntelligence() || needsReset(),
+    needsReset() ? BLOCKER_CODES.noFixtureReset : BLOCKER_CODES.noHostedIntelligenceLive,
+    'A real completed hosted report is required; a fictional sample is not evidence of this step.',
+  )
+  await openCompletedHostedReport(page)
+  await expect(page.getByText('Executive summary')).toBeVisible()
+  await expect(page.getByText(/Evidence|Observations|Sources/).first()).toBeVisible()
 })
 
 test('07 installation handoff', async ({ page }) => {
-  test.info().annotations.push({ type: 'scope', description: 'Sample handoff link presence only; no persisted hosted report flow was available.' })
+  test.info().annotations.push({
+    type: 'scope',
+    description: 'Installation link is rendered from a real hosted report created in this browser context.',
+  })
   skipMissing(
-    process.env.E2E_INTELLIGENCE_WORKER_CONTRACT !== 'delivered',
-    BLOCKER_CODES.noIntelligenceWorker,
-    'Installation handoff from a persisted hosted report cannot be tested without a hosted report.',
+    needsIntelligence() || needsReset(),
+    needsReset() ? BLOCKER_CODES.noFixtureReset : BLOCKER_CODES.noHostedIntelligenceLive,
+    'A real completed hosted report is required before testing the installation handoff.',
   )
-  await page.goto('/intelligence/report?sample=1')
+  await openCompletedHostedReport(page)
   await expect(page.getByRole('link', { name: 'Continue to installation' })).toBeVisible()
 })
 
@@ -195,6 +242,77 @@ test('17 governor execution outcome', async ({ merchantPage }) => {
 test('18 audit record retrieval', async ({ merchantPage }) => {
   await merchantPage.goto('/ledger')
   await expectLedgerReadable(merchantPage)
+})
+
+test('hosted-intelligence-tenant-isolation', async ({ merchantPage }) => {
+  test.info().annotations.push({
+    type: 'scope',
+    description: 'A completed hosted request owned by another tenant must read as not found.',
+  })
+  skipMissing(
+    needsHostedIsolation() || needsSharedCustody(),
+    needsSharedCustody() ? BLOCKER_CODES.noSharedCustodyEntitlement : BLOCKER_CODES.noHostedIsolationProof,
+    'A verified shared custody entitlement, a delivered cross-tenant request id and isolation contract are required; no synthetic mismatch is accepted.',
+  )
+  const foreignRequestId = process.env.E2E_HOSTED_ISOLATION_REQUEST_ID as string
+  const res = await merchantPage.request.get(
+    `/api/intelligence/member/job?id=${encodeURIComponent(foreignRequestId)}`,
+  )
+  expect(res.status()).toBe(404)
+  expect(await res.json()).toEqual({ status: 'error', reason: 'The requested resource was not found.' })
+})
+
+test('member-hosted-research-unavailable', async ({ merchantPage }) => {
+  test.info().annotations.push({
+    type: 'scope',
+    description: 'Without a verified backend entitlement, signed-in research must be unavailable and send nothing.',
+  })
+  if (process.env.E2E_SHARED_CUSTODY_ENTITLEMENT === 'delivered') {
+    test.skip(true, 'E2E_SHARED_CUSTODY_ENTITLEMENT declared; authorised surface test applies.')
+  }
+  const memberRequests: string[] = []
+  merchantPage.on('request', (request) => {
+    if (new URL(request.url()).pathname.startsWith('/api/intelligence/member/')) {
+      memberRequests.push(request.url())
+    }
+  })
+  await merchantPage.goto('/insights')
+  await expect(
+    merchantPage.getByText('Signed-in hosted research is unavailable'),
+  ).toBeVisible()
+  await expect(merchantPage.getByRole('button', { name: 'Run hosted research' })).toHaveCount(0)
+  await merchantPage.waitForLoadState('networkidle')
+  expect(memberRequests).toEqual([])
+})
+
+test('member-hosted-research-surface', async ({ merchantPage }) => {
+  test.info().annotations.push({
+    type: 'scope',
+    description: 'A workspace with a verified backend shared-tier entitlement can reach the hosted research surface.',
+  })
+  skipMissing(
+    needsSharedCustody(),
+    BLOCKER_CODES.noSharedCustodyEntitlement,
+    'No verified shared custody entitlement was supplied; signed-in research must fail closed.',
+  )
+  await merchantPage.goto('/insights')
+  await expect(merchantPage.getByRole('heading', { name: 'Run hosted research' })).toBeVisible()
+  await expect(merchantPage.getByRole('button', { name: 'Run hosted research' })).toBeVisible()
+})
+
+test('chatgpt-mcp-end-user-call', async () => {
+  const contractDeclared = process.env.E2E_CHATGPT_MCP_CONTRACT === 'delivered'
+  test.info().annotations.push({
+    type: 'scope',
+    description: contractDeclared
+      ? 'Contract declared, but this repo cannot synthesize a ChatGPT client session; a real client invocation is still required.'
+      : 'No owner-configured ChatGPT contract was declared.',
+  })
+  skipMissing(
+    true,
+    BLOCKER_CODES.noChatGptMcp,
+    'No owner-configured ChatGPT remote MCP server, OAuth client, tool allowlist, or ChatGPT client account was supplied to this test run.',
+  )
 })
 
 test(step(6, 'sample-is-not-persisted'), async ({ page }) => {

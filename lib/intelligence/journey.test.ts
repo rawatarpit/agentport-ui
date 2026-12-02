@@ -83,9 +83,9 @@ describe('intelligence answer journey is stated at the point of disclosure', () 
 
   it('adds an honest submit state without a fake progress claim', () => {
     expect(form).toContain('const [submitting, setSubmitting] = useState(false)')
-    expect(form).toContain('onSubmit={() => setSubmitting(true)}')
+    expect(form).toContain('onSubmit={handleSubmit}')
     expect(form).toContain('aria-busy={submitting}')
-    expect(form).toContain('Opening your report…')
+    expect(form).toContain('Starting hosted research…')
     expect(form).not.toMatch(/progress\s*(?:bar|%)|\d+%/)
   })
 
@@ -98,7 +98,7 @@ describe('intelligence answer journey is stated at the point of disclosure', () 
 
 describe('intelligence flow reads like a guided form, not a dashboard', () => {
   it('opens with a compact commitment before the first question', () => {
-    expect(intelligence).toContain('3 questions · no account needed · nothing executes')
+    expect(intelligence).toContain('3 questions · no account needed · no capability executes')
     expect(intelligence).toContain('id="preview-form"')
     // Supporting material follows the questions instead of standing in front of them.
     expect(intelligence.indexOf('id="preview-form"')).toBeLessThan(

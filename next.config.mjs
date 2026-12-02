@@ -71,6 +71,7 @@ const nextConfig = {
         'NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY',
         'NEXT_PUBLIC_SUPABASE_ACCESS_TOKEN',
         'NEXT_PUBLIC_AGENTPORT_SIGNING_SECRET',
+        'NEXT_PUBLIC_AGENTPORT_PROSPECT_COOKIE_HMAC',
       ]
       for (const key of forbidden) {
         if (process.env[key] !== undefined) {

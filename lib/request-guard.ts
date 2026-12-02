@@ -53,6 +53,18 @@ export const RATE_LIMITS = {
   'tenant-metadata:write': { limit: 30, windowMs: 60_000 },
   'research:saved-reports:write': { limit: 30, windowMs: 60_000 },
   'intelligence:run': { limit: 10, windowMs: 60_000 },
+  'intelligence:public-research': { limit: 10, windowMs: 60_000 },
+  // Anonymous taxonomy reads fan out to the hosted worker just like writes.
+  'intelligence:public-taxonomy': { limit: 30, windowMs: 60_000 },
+  'intelligence:member-taxonomy': { limit: 60, windowMs: 60_000 },
+  'intelligence:public-session': { limit: 30, windowMs: 60_000 },
+  // Polling is client-driven, so it is metered like any other upstream fan-out.
+  // 120/min leaves room for a 2.5s poll without letting one tab hammer the worker.
+  'intelligence:public-job': { limit: 120, windowMs: 60_000 },
+  'intelligence:member-job': { limit: 120, windowMs: 60_000 },
+  'intelligence:member-research': { limit: 10, windowMs: 60_000 },
+  'intelligence:member-interpretation': { limit: 20, windowMs: 60_000 },
+  'intelligence:member-saved-report': { limit: 30, windowMs: 60_000 },
   'funnel:events': { limit: 120, windowMs: 60_000 },
 } as const satisfies Record<string, RateLimitOptions>
 

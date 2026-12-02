@@ -2,6 +2,8 @@ import { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { ReportView } from '@/components/intel/report-view'
+import { HostedReportView } from '@/components/intel/hosted-report-view'
+import { isHostedReport } from '@/lib/intelligence/types'
 import { getSavedReport } from '@/lib/research/saved-reports'
 import { resolveRequestTenant } from '@/lib/tenant-server'
 
@@ -57,11 +59,17 @@ export default async function SavedReportPage({
         </Link>
       </div>
 
-      {row.report ? (
+      {row.kind === 'hosted' && isHostedReport(row.report) ? (
+        <HostedReportView report={row.report} />
+      ) : row.kind === 'sourced' && row.report && !isHostedReport(row.report) ? (
         <ReportView report={row.report} sampleLabel="" />
       ) : (
         <div className="panel p-8 text-center">
-          <p className="text-bone-dim">This snapshot has no report body saved.</p>
+          <p className="text-bone-dim">
+            {row.report
+              ? 'This snapshot has an unrecognised report shape. It is not reopened as a different report type.'
+              : 'This snapshot has no report body saved.'}
+          </p>
         </div>
       )}
     </div>

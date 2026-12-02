@@ -57,19 +57,30 @@ export async function GET() {
     }
 
     const served =
-      typeof manifest === 'object' && manifest !== null
+      typeof manifest === 'object' && manifest !== null && !Array.isArray(manifest)
         ? (manifest as Record<string, unknown>)
         : null
-    const servedTenantId = served?.tenantId
 
-    // The route is the authority for the tenant binding. Returning a foreign
-    // manifest with status:'ok' would let a client paint another tenant's
-    // business as this tenant's serving proof; suppress the body as well as
-    // the telemetry event.
-    if (servedTenantId !== tenant.active.tenantId) {
+    // Rust governor manifests are tenant-bound by baseUrl/governor.url, not by
+    // a tenantId field. Trusting a served tenantId would let a foreign manifest
+    // self-assert tenancy.
+    const governorRecord =
+      typeof served?.governor === 'object' && served.governor !== null && !Array.isArray(served.governor)
+        ? (served.governor as Record<string, unknown>)
+        : null
+    const baseUrl = typeof served?.baseUrl === 'string' ? served.baseUrl : null
+    const governorUrl = typeof governorRecord?.url === 'string' ? governorRecord.url : null
+    const expected = worker.url
+    const hasBinding = baseUrl !== null || governorUrl !== null
+    const bindingMatches =
+      (baseUrl === null || baseUrl === expected) && (governorUrl === null || governorUrl === expected)
+
+    if (!hasBinding || !bindingMatches) {
       return Response.json({
         status: 'error',
-        reason: 'The served manifest belongs to another workspace. Nothing is proved for this tenant.',
+        reason: !hasBinding
+          ? 'The served manifest does not identify its tenant. Nothing is proved for this tenant.'
+          : 'The served manifest belongs to another workspace. Nothing is proved for this tenant.',
         url,
         httpStatus: res.status,
       })

@@ -87,7 +87,7 @@ describe('public report form uses the one custom dropdown', () => {
   it('replaces every native select with the shared custom Select', () => {
     expect(form).toMatch(/import \{ Select[^\n]*\} from '@\/components\/ui\/select'/)
     expect(form).not.toContain('<select')
-    expect([...form.matchAll(/<Select\b/g)]).toHaveLength(4)
+    expect([...form.matchAll(/<Select\b/g)]).toHaveLength(6)
   })
 
   it('keeps the reviewed empty-option labels explicit', () => {

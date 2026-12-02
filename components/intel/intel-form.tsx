@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { AnswerJourney } from '@/components/intel/answer-journey'
 import { FormPhaseRail, formPhase } from '@/components/intel/form-phase-rail'
 import { Select, type SelectOption } from '@/components/ui/select'
@@ -12,6 +13,12 @@ import {
   reviewedSelectValue,
 } from '@/lib/intelligence/sectors'
 import type { ResearchProfile } from '@/lib/intelligence/types'
+import {
+  isPublicHostedTaxonomy,
+  matchHostedGeographyId,
+  matchHostedIndustryId,
+  type PublicHostedTaxonomy,
+} from '@/lib/intelligence/hosted-public'
 
 const familyOptions: SelectOption[] = [
   { value: '', label: 'Choose a family, or type your own below' },
@@ -55,7 +62,11 @@ function familyForProfile(profile: ResearchProfile | undefined): string {
 }
 
 export function IntelForm({ initialProfile }: { initialProfile?: ResearchProfile }) {
+  const router = useRouter()
   const [submitting, setSubmitting] = useState(false)
+  const [taxonomy, setTaxonomy] = useState<PublicHostedTaxonomy | null>(null)
+  const [briefIndustry, setBriefIndustry] = useState('')
+  const [briefGeography, setBriefGeography] = useState('')
   const [step, setStep] = useState(0)
   const [direction, setDirection] = useState<'forward' | 'back'>('forward')
   const [error, setError] = useState<string | null>(null)
@@ -86,9 +97,42 @@ export function IntelForm({ initialProfile }: { initialProfile?: ResearchProfile
     { value: '', label: family ? 'Not specified' : 'Choose a family first' },
     ...(family?.subcategories.map((label) => ({ value: label, label })) ?? []),
   ]
+  const resolvedIndustryId =
+    briefIndustry ||
+    (taxonomy ? matchHostedIndustryId(taxonomy, industry || subIndustry || productsServices) : null) ||
+    ''
+  const resolvedGeographyId =
+    briefGeography || (taxonomy ? matchHostedGeographyId(taxonomy, geography) : null) || ''
+  const industryOptions: SelectOption[] = [
+    { value: '', label: taxonomy ? 'Choose a research category' : 'Research categories unavailable' },
+    ...(taxonomy?.industries.map((item) => ({ value: item.id, label: item.label })) ?? []),
+  ]
+  const geographyOptions: SelectOption[] = [
+    { value: '', label: taxonomy ? 'Choose a research geography' : 'Research geographies unavailable' },
+    ...(taxonomy?.geographies.map((item) => ({ value: item.id, label: item.label })) ?? []),
+  ]
 
   useEffect(() => {
     track({ event_type: 'intelligence_page_viewed' })
+  }, [])
+
+  useEffect(() => {
+    let active = true
+    fetch('/api/intelligence/public/taxonomy', { cache: 'no-store' })
+      .then(async (res) => {
+        if (!res.ok) return null
+        const body: unknown = await res.json()
+        return isPublicHostedTaxonomy(body) ? body : null
+      })
+      .then((body) => {
+        if (active) setTaxonomy(body)
+      })
+      .catch(() => {
+        if (active) setTaxonomy(null)
+      })
+    return () => {
+      active = false
+    }
   }, [])
 
   useEffect(() => {
@@ -167,6 +211,50 @@ export function IntelForm({ initialProfile }: { initialProfile?: ResearchProfile
     else handleNext()
   }
 
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    setError(null)
+    if (!taxonomy) {
+      setError('Research categories are unavailable. Reload before starting a brief.')
+      return
+    }
+    if (!resolvedIndustryId || !resolvedGeographyId) {
+      setError('Choose a research category and geography from the hosted taxonomy to continue.')
+      return
+    }
+    setSubmitting(true)
+    try {
+      const res = await fetch('/api/intelligence/public/research', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          industryId: resolvedIndustryId,
+          geography: resolvedGeographyId,
+        }),
+      })
+      const body = await res.json().catch(() => ({}))
+      if (!res.ok || typeof body?.requestId !== 'string') {
+        throw new Error(typeof body?.reason === 'string' ? body.reason : `Research request failed (${res.status}).`)
+      }
+      const paramsOut = new URLSearchParams()
+      paramsOut.set('requestId', body.requestId)
+      paramsOut.set('industry', industry)
+      paramsOut.set('subIndustry', subIndustry)
+      paramsOut.set('country', geography)
+      paramsOut.set('geography', geography)
+      paramsOut.set('companyName', companyName)
+      paramsOut.set('website', website)
+      paramsOut.set('productsServices', productsServices)
+      paramsOut.set('businessModel', businessModel)
+      paramsOut.set('customerSegment', customerSegment)
+      paramsOut.set('objective', objective)
+      router.push(`/intelligence/report?${paramsOut.toString()}`)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'The research request could not be started.')
+      setSubmitting(false)
+    }
+  }
+
   const stepAnim = direction === 'back' ? 'tf-step-back' : 'tf-step-forward'
   const isLast = step === STEPS.length - 1
 
@@ -183,11 +271,9 @@ export function IntelForm({ initialProfile }: { initialProfile?: ResearchProfile
 
   return (
     <form
-      action="/intelligence/report"
-      method="GET"
       noValidate
       aria-busy={submitting}
-      onSubmit={() => setSubmitting(true)}
+      onSubmit={handleSubmit}
       onKeyDown={handleFormKeyDown}
       className="panel-strong relative mx-auto w-full max-w-3xl overflow-hidden"
     >
@@ -241,6 +327,22 @@ export function IntelForm({ initialProfile }: { initialProfile?: ResearchProfile
                   onChange={handleFamilyChange}
                 />
                 <p className="field-help">A shortcut only. It fills the industry answer below.</p>
+              </div>
+              <div>
+                <label htmlFor="brief-industry" className="field-label">Research category</label>
+                <Select
+                  id="brief-industry"
+                  size="lg"
+                  options={industryOptions}
+                  value={resolvedIndustryId}
+                  disabled={!taxonomy}
+                  onChange={setBriefIndustry}
+                />
+                <p className="field-help">
+                  {taxonomy
+                    ? 'The hosted research taxonomy decides the brief scope. Your industry answer stays in the request summary.'
+                    : 'The hosted taxonomy could not be read. No category is assumed.'}
+                </p>
               </div>
               <div>
                 <label htmlFor="industry" className="field-label">Industry</label>
@@ -333,10 +435,27 @@ export function IntelForm({ initialProfile }: { initialProfile?: ResearchProfile
                 onChange={handleGeographyChange}
               />
               <input type="hidden" name="geography" value={geography} />
-              <p className="field-help">
-                Selects a country row from a World Bank dataset on our server. It is not sent as a search term.
-              </p>
-            </div>
+                <p className="field-help">
+                  Your own wording is kept in the request summary. The hosted taxonomy still decides the research scope.
+                </p>
+
+                <div>
+                  <label htmlFor="brief-geography" className="field-label">Research geography</label>
+                  <Select
+                    id="brief-geography"
+                    size="lg"
+                    options={geographyOptions}
+                    value={resolvedGeographyId}
+                    disabled={!taxonomy}
+                    onChange={setBriefGeography}
+                  />
+                  <p className="field-help">
+                    {taxonomy
+                      ? 'Only geographies returned by the hosted worker can be selected.'
+                      : 'The hosted taxonomy could not be read. No geography is assumed.'}
+                  </p>
+                </div>
+              </div>
 
             <div data-step={0} hidden={step !== 0} className={`max-w-2xl ${step === 0 ? stepAnim : ''}`}>
               <label htmlFor="products-services" className="field-label">Products / services</label>
@@ -431,7 +550,7 @@ export function IntelForm({ initialProfile }: { initialProfile?: ResearchProfile
         <div className="flex items-center gap-3">
           {isLast ? (
             <button key="submit" type="submit" className="btn btn-primary px-6 py-2.5" disabled={submitting}>
-              {submitting ? 'Opening your report…' : 'Build the brief'}
+              {submitting ? 'Starting hosted research…' : 'Run hosted research'}
             </button>
           ) : (
             <>
@@ -443,7 +562,7 @@ export function IntelForm({ initialProfile }: { initialProfile?: ResearchProfile
           )}
         </div>
         <p aria-live="polite" className="sr-only">
-          {submitting ? 'Opening your report. Public sources are read on the server.' : ''}
+          {submitting ? 'Starting hosted research. The hosted worker has not returned a report yet.' : ''}
         </p>
       </div>
 
@@ -462,9 +581,9 @@ export function IntelForm({ initialProfile }: { initialProfile?: ResearchProfile
             <circle cx="12" cy="12" r="9" stroke="currentColor" strokeOpacity="0.25" strokeWidth="3" />
             <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
           </svg>
-          <p className="font-display text-[20px] text-bone">Opening your report…</p>
+          <p className="font-display text-[20px] text-bone">Starting hosted research…</p>
           <p className="max-w-sm font-mono text-[11px] leading-relaxed text-bone-faint">
-            Public sources are read on the server. No completion estimate is shown.
+            The hosted worker accepts the brief. No completion estimate is shown and no partial report is invented.
           </p>
         </div>
       ) : null}

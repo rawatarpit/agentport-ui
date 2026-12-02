@@ -17,12 +17,17 @@ export const BLOCKER_CODES = {
   noCredentials: 'E2E_CREDENTIALS_NOT_SET',
   noTenant: 'E2E_TENANT_NOT_SET',
   noIntelligenceWorker: 'INTELLIGENCE_WORKER_UNAVAILABLE',
+  noHostedIntelligenceLive: 'HOSTED_INTELLIGENCE_LIVE_CONTRACT_MISSING',
+  noHostedReportFixture: 'HOSTED_REPORT_FIXTURE_NOT_SET',
+  noHostedIsolationProof: 'HOSTED_TENANT_ISOLATION_PROOF_NOT_SET',
+  noChatGptMcp: 'CHATGPT_MCP_CLIENT_NOT_CONFIGURED',
   noCrawlerFeed: 'CRAWLER_OBSERVATIONS_CONTRACT_MISSING',
   noGovernanceBrowserPath: 'BROWSER_GOVERNANCE_PATH_NOT_AUTHORISED',
   noGovernorHealthRoute: 'GOVERNOR_HEALTH_NOT_PUBLICLY_ROUTED',
   noIntegrationHealth: 'INTEGRATION_HEALTH_CONTRACT_MISSING',
   noFixtureReset: 'FIXTURE_RESET_CONTRACT_MISSING',
   noGitHubFixture: 'GITHUB_INSTALL_FIXTURE_NOT_SET',
+  noSharedCustodyEntitlement: 'SHARED_CUSTODY_ENTITLEMENT_NOT_SET',
 } as const
 
 export function blockerPath(): string {

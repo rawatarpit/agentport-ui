@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { SavedReports } from '@/components/insights/saved-reports'
+import { HostedResearch } from '@/components/insights/hosted-research'
 import { Callout } from '@/components/ui/callout'
 import { PageHeader } from '@/components/ui/page-header'
 import { Section } from '@/components/ui/section'
@@ -10,6 +11,7 @@ import { ExperienceBoundary } from '@/components/intel/experience-boundary'
 import { OperateLinks } from '@/components/intel/operate-links'
 import { getIntelligenceEngineStatus } from '@/lib/intelligence/engine-client'
 import { engineProofState } from '@/lib/proof-state'
+import { requireSharedCustodyForTenant } from '@/lib/custody/entitlement'
 
 export const dynamic = 'force-dynamic'
 
@@ -19,10 +21,12 @@ function given(value: string | null | undefined): string {
 
 /** Signed-in Intelligence home: profile status and honest next surfaces. */
 export default async function InsightsPage() {
-  const [{ tenantId, profile, metadataFound, readFailed }, engine] = await Promise.all([
+  const [profileRead, engine] = await Promise.all([
     readTenantResearchProfile(),
     Promise.resolve(getIntelligenceEngineStatus()),
   ])
+  const { tenantId, profile, metadataFound, readFailed } = profileRead
+  const custody = await requireSharedCustodyForTenant(tenantId ?? '')
 
   return (
     <div className="space-y-6">
@@ -45,6 +49,43 @@ export default async function InsightsPage() {
       <IntelligenceStateStrip state={readFailed ? 'unavailable' : 'unresearched'} />
       <EngineStatusPanel state={engineProofState(engine)} />
       <ExperienceBoundary />
+
+      <Section
+        title="Run hosted research"
+        description="Signed-in research is available only when AgentPort has verified shared-tier custody for this workspace."
+      >
+        {custody.ok ? (
+          <HostedResearch initialProfile={profile} />
+        ) : (
+          <div className="panel p-5" role="status">
+            <Callout
+              tone={custody.code === 'custody_entitlement_unverifiable' ? 'warning' : 'info'}
+              title="Signed-in hosted research is unavailable"
+            >
+              <p>
+                No verified shared-tier custody entitlement is available for this workspace. No research category,
+                geography, or interpretation note is sent to the hosted worker. Enterprise workspaces receive
+                aggregates only.
+              </p>
+              <p className="mt-2">
+                If this workspace is on the shared tier, an administrator must enable hosted research through the
+                verified backend entitlement check. Public research and saved snapshots remain available.
+              </p>
+              <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.12em] text-bone-faint">
+                {custody.code} · checked {custody.checkedAt}
+              </p>
+            </Callout>
+            <div className="mt-4 flex flex-wrap gap-3">
+              <Link href="/intelligence" className="btn btn-secondary px-4 py-2.5">
+                Open public research
+              </Link>
+              <Link href="/insights/saved" className="btn btn-secondary px-4 py-2.5">
+                Open saved reports
+              </Link>
+            </div>
+          </div>
+        )}
+      </Section>
 
       {readFailed ? (
         <Callout tone="warning" title="Profile could not be read">
@@ -102,7 +143,7 @@ export default async function InsightsPage() {
           <p className="label">Durable snapshots</p>
           <p className="mt-2 font-display text-[17px] font-semibold text-bone">Saved reports</p>
           <p className="mt-1 text-[12px] leading-relaxed text-bone-dim">
-            Tenant-scoped snapshots of your research profile. Reopen the original, refresh into a new snapshot, or delete.
+            Tenant-scoped snapshots of your research profile. Reopen the original, refresh a sourced snapshot, or delete.
           </p>
         </Link>
       </section>

@@ -8,15 +8,17 @@ import { META, resolveIntelligenceState } from '@/lib/intelligence/state-meta'
  */
 export function EngineStatusPanel({ state }: { state: unknown }) {
   const resolved = resolveIntelligenceState(state)
-  const detail = resolved
-    ? META[resolved].detail
-    : 'The research engine state is unknown. No result is inferred.'
+  const scopedUnavailable =
+    resolved === 'unavailable' || resolved === 'not_configured'
+      ? 'No public-provider engine is connected. Hosted research has its own runner and status.'
+      : null
+  const detail = scopedUnavailable ?? (resolved ? META[resolved].detail : 'The research engine state is unknown. No result is inferred.')
 
   return (
-    <section aria-label="Research engine status" className="panel p-4 sm:p-5">
+    <section aria-label="Public-provider research engine status" className="panel p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="label">Research engine</p>
+          <p className="label">Public-provider research engine</p>
           <p className="mt-1 text-[12.5px] leading-relaxed text-bone-dim">{detail}</p>
         </div>
         {resolved ? (

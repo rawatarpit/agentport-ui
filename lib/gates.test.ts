@@ -459,6 +459,19 @@ describe('intelligence v2 structural guards', () => {
   const here = dirname(fileURLToPath(import.meta.url))
   const root = join(here, '..')
 
+  function sourceFiles(directory: string): string[] {
+    const found: string[] = []
+    for (const entry of readdirSync(directory, { withFileTypes: true })) {
+      const path = join(directory, entry.name)
+      if (entry.isDirectory()) {
+        found.push(...sourceFiles(path))
+      } else if (/\.tsx?$/.test(entry.name)) {
+        found.push(path)
+      }
+    }
+    return found
+  }
+
   it('guards NEXT_PUBLIC engine secret shape in config', () => {
     const config = readFileSync(join(root, 'next.config.mjs'), 'utf8')
     expect(config).toContain('KEY|API_KEY|CREDENTIAL|PASSWORD|PASSPHRASE')
@@ -528,6 +541,40 @@ describe('intelligence v2 structural guards', () => {
     }
   })
 
+  it('keeps the custody entitlement reader server-only', () => {
+    const entitlement = readFileSync(join(root, 'lib/custody/entitlement.ts'), 'utf8')
+    expect(entitlement).toContain("import 'server-only'")
+    expect(entitlement).toContain("from '@/lib/supabase/server'")
+    expect(entitlement).toContain("from('v_tenant_custody_entitlement')")
+    expect(entitlement).not.toMatch(/createAdminClient|service_role|@\/lib\/supabase\/client/)
+
+    const research = readFileSync(join(root, 'components/insights/hosted-research.tsx'), 'utf8')
+    expect(research).not.toMatch(/lib\/custody\/entitlement|@\/lib\/supabase\/server|service_role/)
+
+    const page = readFileSync(join(root, 'app/(app)/insights/page.tsx'), 'utf8')
+    expect(page).not.toMatch(/['"]use client['"]|@\/lib\/supabase\/client|service_role/)
+  })
+
+  it('keeps every browser component free of the custody reader and server clients', () => {
+    const clientDirective = /['"]use client['"]/
+    const forbiddenClientImport = /@\/lib\/custody\/entitlement|@\/lib\/supabase\/server|createAdminClient|service_role/
+    // Prove the scanner sees both valid directive spellings before trusting
+    // its clean result on the repository.
+    expect(clientDirective.test('"use client"')).toBe(true)
+    expect(forbiddenClientImport.test('"use client"\nimport { createAdminClient } from "@/lib/supabase/admin"')).toBe(true)
+
+    const offenders: string[] = []
+    for (const directory of [join(root, 'components'), join(root, 'app'), join(root, 'lib')]) {
+      for (const file of sourceFiles(directory)) {
+        if (file.endsWith('.test.ts') || file.endsWith('.test.tsx')) continue
+        const src = readFileSync(file, 'utf8')
+        if (!clientDirective.test(src)) continue
+        if (forbiddenClientImport.test(src)) offenders.push(file)
+      }
+    }
+    expect(offenders).toEqual([])
+  })
+
   it('keeps hosted job vocabulary in the contract, not in rendered state', () => {
     const contract = readFileSync(join(root, 'lib/intelligence/engine-contract.ts'), 'utf8')
     const stateMeta = readFileSync(join(root, 'lib/intelligence/state-meta.ts'), 'utf8')
@@ -570,6 +617,13 @@ describe('client build refuses public engine credentials', () => {
     const build = await clientBuild()
     expect(build).toThrow(/NEXT_PUBLIC_ENGINE_API_KEY/)
     expect(build).toThrow(/ship to every visitor/)
+  })
+
+  it('fails the build on NEXT_PUBLIC_AGENTPORT_PROSPECT_COOKIE_HMAC', async () => {
+    vi.stubEnv('NEXT_PUBLIC_AGENTPORT_PROSPECT_COOKIE_HMAC', 'cookie-hmac')
+    const build = await clientBuild()
+    expect(build).toThrow(/NEXT_PUBLIC_AGENTPORT_PROSPECT_COOKIE_HMAC/)
+    expect(build).toThrow(/readable by every visitor/)
   })
 
   it('fails the build on an unlisted NEXT_PUBLIC_ credential-shaped variable', async () => {
@@ -654,7 +708,10 @@ describe('browser E2E stays outside the product and never cleans production', ()
   it('records blockers from every skipped E2E step and starts each run with an empty log', () => {
     for (const file of files) {
       const src = readFileSync(file, 'utf8')
-      if (src.includes('test.skip(')) expect(src, file).toContain('blockedReason')
+      const skipCalls = src.match(/test\.skip\([\s\S]*?\)/g) ?? []
+      for (const call of skipCalls) {
+        expect(call, file).toMatch(/blockedReason|E2E_SHARED_CUSTODY_ENTITLEMENT declared/)
+      }
     }
     const setup = readFileSync(join(e2eRoot, 'global-setup.ts'), 'utf8')
     const acceptance = readFileSync(join(e2eRoot, 'acceptance.spec.ts'), 'utf8')
@@ -670,7 +727,9 @@ describe('browser E2E stays outside the product and never cleans production', ()
     expect(pkg.scripts['test:e2e']).toContain('ci-coverage-gate.mjs')
     const gate = readFileSync(join(e2eRoot, 'ci-coverage-gate.mjs'), 'utf8')
     expect(gate).toContain("includes('merchant.spec.ts')")
-    expect(gate).toContain("const required = ['desktop', 'tablet', 'mobile']")
+    expect(gate).toContain("requiredViewports = ['desktop', 'tablet', 'mobile']")
+    expect(gate).toContain('missingSpecViewports')
+    expect(gate).toContain('E2E_SHARED_CUSTODY_ENTITLEMENT')
     expect(gate).toContain("test.status === 'expected'")
   })
 })

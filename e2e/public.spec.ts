@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import { expect, test } from './fixtures'
+import { BLOCKER_CODES, blockedReason } from './blockers'
 
 /**
  * These checks need no tenant and create no rows. They are safe to run against
@@ -14,6 +15,15 @@ async function continueTo(page: Page, target: number): Promise<void> {
 async function chooseFamily(page: Page): Promise<void> {
   await page.locator('#industry-family').click()
   await page.getByRole('option', { name: 'Retail & E-commerce' }).click()
+}
+
+async function chooseTaxonomy(page: Page, id: 'brief-industry' | 'brief-geography'): Promise<void> {
+  await page.locator(`#${id}`).click()
+  await page.locator(`#${id}-listbox [role="option"]`).nth(1).click()
+}
+
+function skipMissing(condition: boolean, code: string, detail: string): void {
+  if (condition) test.skip(true, blockedReason(test.info().title, code, detail))
 }
 
 test('signed-out visitor lands on the public home page', async ({ page }) => {
@@ -32,7 +42,7 @@ test('public pages carry no removed pilot or fee surface', async ({ page }) => {
 
 test('intelligence form validates and uses the shared custom dropdown', async ({ page }) => {
   await page.goto('/intelligence')
-  await expect(page.locator('form')).toHaveAttribute('method', 'GET')
+  await expect(page.locator('form')).not.toHaveAttribute('method', 'GET')
   await expect(page.getByText('Question 01 of 3')).toBeVisible()
 
   await page.getByRole('button', { name: 'Continue' }).click()
@@ -58,30 +68,33 @@ test('a lower custom dropdown stays open after its own opening scroll', async ({
   await expect(page.locator('#customer-segment')).toContainText('Consumers')
 })
 
-test('public answer handoff is a real GET to the report route', async ({ page }) => {
+test('public answer handoff creates a real hosted research request', async ({ page }) => {
+  skipMissing(
+    process.env.E2E_HOSTED_INTELLIGENCE_CONTRACT !== 'delivered' ||
+      process.env.E2E_FIXTURE_RESET_CONTRACT !== 'delivered',
+    process.env.E2E_FIXTURE_RESET_CONTRACT !== 'delivered'
+      ? BLOCKER_CODES.noFixtureReset
+      : BLOCKER_CODES.noHostedIntelligenceLive,
+    'A live hosted contract and a durable-row reset contract are required before creating a real request.',
+  )
   await page.goto('/intelligence')
+  await expect(page.locator('#brief-industry')).toBeEnabled()
   await chooseFamily(page)
-  await page.getByRole('button', { name: 'Continue' }).click()
+  await chooseTaxonomy(page, 'brief-industry')
+  await chooseTaxonomy(page, 'brief-geography')
+  // The company field lives on step 2 of a zero-indexed form; advance to it
+  // before filling, then advance to the final question.
+  await continueTo(page, 1)
   await page.locator('#company-name').fill('Test Company')
   await continueTo(page, 1)
   await expect(page.getByText('Question 03 of 3')).toBeVisible()
-  await page.getByRole('button', { name: 'Build the brief' }).click()
-  await page.waitForURL((url) => url.pathname === '/intelligence/report', { waitUntil: 'commit' })
+  await page.getByRole('button', { name: 'Run hosted research' }).click()
+  await page.waitForURL((url) => url.pathname === '/intelligence/report' && url.searchParams.has('requestId'), {
+    waitUntil: 'commit',
+  })
   const url = new URL(page.url())
   expect(url.searchParams.get('companyName')).toBe('Test Company')
   expect(url.searchParams.get('industry')).toBe('Retail & E-commerce')
-  for (const field of [
-    'subIndustry',
-    'country',
-    'geography',
-    'website',
-    'productsServices',
-    'objective',
-    'businessModel',
-    'customerSegment',
-  ]) {
-    expect(url.searchParams.has(field), `${field} missing from GET handoff`).toBe(true)
-  }
 })
 
 test('fictional sample is labelled and contains no live claim', async ({ page }) => {

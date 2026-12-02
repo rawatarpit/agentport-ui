@@ -72,9 +72,9 @@ export default function IntelligencePage({ searchParams }: { searchParams: Searc
             Scope one decision. Read one honest brief.
           </h1>
           <p className="prose-bone max-w-[68ch] text-[14px]">
-            Three questions turn your market, business context and agent goal into a decision brief. The report
-            separates what your answers support, what public sources prove and what stays unknown.{' '}
-            No AI traffic or search visibility measurement exists here; opening the report executes nothing.
+            Three questions turn your market, business context and agent goal into a hosted research brief. The
+            report separates what your answers support, what public sources prove and what stays unknown. No AI
+            traffic or search visibility measurement exists here; the request runs research, not a merchant capability.
           </p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[11px]">
             <TrackedCta href="#preview-form" event="intelligence_continue" className="link">
@@ -83,7 +83,7 @@ export default function IntelligencePage({ searchParams }: { searchParams: Searc
             <Link href="/intelligence/report?sample=1" className="link">
               Explore fictional sample
             </Link>
-            <span className="text-bone-faint">3 questions · no account needed · nothing executes</span>
+            <span className="text-bone-faint">3 questions · no account needed · no capability executes</span>
           </div>
         </header>
         <IntelForm key={params.toString()} initialProfile={initialProfile} />
@@ -109,8 +109,11 @@ export default function IntelligencePage({ searchParams }: { searchParams: Searc
           <div className="p-6 sm:p-8">
             <p className="label">Your privacy boundary</p>
             <p className="mt-4 text-[13px] leading-relaxed text-bone-dim">
-              Your answers travel in the report URL to our server. The preview saves no profile or report
-              rows; telemetry carries the event name and page path, never your answers.
+              The hosted taxonomy category and geography are sent to our server, which opens a short-lived research
+              session with the hosted worker. Other wording you type stays in this site&apos;s report URL and is sent
+              to our server when that page loads; it is request context, not research evidence. The browser holds
+              only a signed, short-lived session cookie. Telemetry carries the event name and page path, never
+              your answers.
             </p>
           </div>
           <div className="p-6 sm:p-8">
