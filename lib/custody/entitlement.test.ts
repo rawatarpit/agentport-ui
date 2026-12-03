@@ -198,7 +198,7 @@ describe('shared custody entitlement', () => {
       'app/api/intelligence/public/research/route.ts',
       'app/api/intelligence/public/job/route.ts',
       'app/api/intelligence/public/taxonomy/route.ts',
-      'app/api/intelligence/public/session/route.ts',
+      'app/api/intelligence/public/sessions/route.ts',
     ]) {
       const src = readFileSync(join(ROOT, file), 'utf8')
       expect(src, file).not.toContain('custody/entitlement')
