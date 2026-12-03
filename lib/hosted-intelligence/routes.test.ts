@@ -90,7 +90,7 @@ import { POST as memberInterpretation } from '@/app/api/intelligence/member/inte
 import { POST as memberSave } from '@/app/api/intelligence/member/saved-reports/route'
 import { GET as publicTaxonomy } from '@/app/api/intelligence/public/taxonomy/route'
 import { GET as memberTaxonomy } from '@/app/api/intelligence/member/taxonomy/route'
-import { DELETE as publicSession } from '@/app/api/intelligence/public/session/route'
+import { DELETE as publicSession } from '@/app/api/intelligence/public/sessions/route'
 import { signProspectCookie, readProspectCookieValue } from '@/lib/hosted-intelligence/prospect-session'
 import { HostedHttpError } from '@/lib/hosted-intelligence/http'
 

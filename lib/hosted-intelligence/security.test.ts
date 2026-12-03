@@ -65,7 +65,7 @@ describe('hosted intelligence security invariants', () => {
   })
 
   it('never upgrades an absent or unavailable revoke to confirmed', () => {
-    const route = readFileSync(join(root, 'app/api/intelligence/public/session/route.ts'), 'utf8')
+    const route = readFileSync(join(root, 'app/api/intelligence/public/sessions/route.ts'), 'utf8')
     const runner = readFileSync(join(root, 'components/intel/hosted-report-runner.tsx'), 'utf8')
     expect(route).toContain("upstream: 'absent'")
     expect(route).toContain("upstream: 'confirmed'")
