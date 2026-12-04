@@ -37,7 +37,7 @@ export async function GET(req: NextRequest) {
     if (job.status !== 'completed') {
       return NextResponse.json({ requestId: job.requestId, status: job.status })
     }
-    const normalized = normalizeHostedCompletedReport({ request: { id: job.requestId, status: 'completed' }, report: job.report })
+    const normalized = normalizeHostedCompletedReport({ request: { id: job.requestId, status: 'completed', scope: job.scope }, report: job.report })
     if (!normalized) return NextResponse.json({ status: 'error', reason: 'Hosted intelligence is unavailable.' }, { status: 503 })
     return NextResponse.json({ requestId: normalized.requestId, status: 'completed', report: normalized.report })
   } catch (err) {

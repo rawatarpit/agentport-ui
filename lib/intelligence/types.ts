@@ -219,6 +219,7 @@ export type HostedReport = {
   coverage: HostedReportValue | null
   quality: HostedReportValue | null
   sourceInventory: HostedReportValue[]
+  interpretationMode?: string | null
 }
 
 export function isHostedReport(value: unknown): value is HostedReport {

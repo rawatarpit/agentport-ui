@@ -34,7 +34,7 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ requestId: job.requestId, status: job.status })
     }
     // job.report came from normalized public response; validate/normalize completed shape strictly.
-    const normalized = normalizeHostedCompletedReport({ request: { id: job.requestId, status: 'completed' }, report: job.report })
+    const normalized = normalizeHostedCompletedReport({ request: { id: job.requestId, status: 'completed', scope: job.scope }, report: job.report })
     if (!normalized) {
       return NextResponse.json({ status: 'error', reason: 'Hosted intelligence is unavailable.' }, { status: 503 })
     }

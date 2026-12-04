@@ -53,6 +53,8 @@ const SECTION_ALLOWED_KEYS = new Set([
   'notes',
   'bullets',
   'items',
+  'claims',
+  'tables',
 ])
 
 /**
@@ -81,6 +83,16 @@ const PAYLOAD_ALLOWED_KEYS = new Set([
   'confidence',
   'sourceId',
   'source_ids',
+  'sourceName',
+  'sourceUrl',
+  'sourceClass',
+  'verificationStatus',
+  'epistemicClass',
+  'publisher',
+  'licence',
+  'methodology',
+  'sampleSize',
+  'denominator',
   'claim',
   'claimId',
   'claim_id',
@@ -98,6 +110,49 @@ const PAYLOAD_ALLOWED_KEYS = new Set([
   'companyName',
   'company_name',
   'country',
+  'metric',
+  'metricName',
+  'metricValue',
+  'segment',
+  'latestValue',
+  'latestPeriod',
+  'previousValue',
+  'previousPeriod',
+  'delta',
+  'deltaPercent',
+  'cagrPercent',
+  'series',
+  'observationIds',
+  'evidenceIds',
+  'comparability',
+  'conflicts',
+  'columns',
+  'rows',
+  'passed',
+  'checkedAt',
+  'checked_at',
+  'checks',
+  'model',
+  'mode',
+  'interpretationMode',
+  'interpretation_mode',
+  'promptTokens',
+  'completionTokens',
+  'totalTokens',
+  'durationMs',
+  'findingIds',
+  'indicatorIds',
+  'sourceIds',
+  'sectionId',
+  'state',
+  'status',
+  'caveat',
+  'indicatorId',
+  'retrievedAt',
+  'retrieved_at',
+  'observationCount',
+  'failureCode',
+  'limitation',
 ])
 
 /**
@@ -130,6 +185,27 @@ function normalizeProvenance(value: unknown): string {
   ) {
     return value
   }
+  // Hosted worker uses epistemic/verification vocab; map to UI-safe labels.
+  if (
+    value === 'verified_fact' ||
+    value === 'directly_observed' ||
+    value === 'officially_documented' ||
+    value === 'cross_checked'
+  ) {
+    return 'reported'
+  }
+  if (value === 'source_reported_claim' || value === 'source_reported' || value === 'research_supported') {
+    return 'reported'
+  }
+  if (
+    value === 'derived_observation' ||
+    value === 'calculated_finding' ||
+    value === 'estimated' ||
+    value === 'hypothesis'
+  ) {
+    return 'derived'
+  }
+  if (value === 'conflicted') return 'unknown'
   // A hosted payload cannot promote a claim to verified. Only the governor's
   // ledger proof can do that, and this adapter never reads that ledger.
   return 'unknown'
@@ -273,15 +349,20 @@ export function normalizeHostedCompletedReport(raw: unknown): HostedNormalizedRe
   const evidence = sanitizeArray(report.evidence)
   const observations = sanitizeArray(report.observations)
   const indicators = sanitizeArray(report.indicators)
-  const interpretations = sanitizeArray(report.interpretations)
+  const interpretationsRaw = report.interpretations ?? report.interpretation
+  const interpretations = Array.isArray(interpretationsRaw)
+    ? sanitizeArray(interpretationsRaw)
+    : isRecord(interpretationsRaw)
+      ? [sanitizeValue(interpretationsRaw, null, 1)].filter((v): v is HostedReportValue => v !== undefined)
+      : []
   const limitations = sanitizeArray(report.limitations)
   const sourceInventory = sanitizeArray(report.sourceInventory ?? report.source_inventory)
   const profile = sanitizeValue(report.profile, null, 1) ?? null
-  const coverage = sanitizeValue(report.coverage, null, 1) ?? null
+  const coverage = sanitizeValue(report.coverage ?? report.coverageEntries ?? report.coverage_entries, null, 1) ?? null
   const quality = sanitizeValue(report.quality, null, 1) ?? null
   const generatedAt = normalizeTimestamp(
-    firstString(report, ['generatedAt', 'generated_at', 'generatedAtUtc', 'generated_at_utc']) ??
-      (request ? firstString(request, ['generatedAt', 'generated_at']) : null),
+    firstString(report, ['generatedAt', 'generated_at', 'generatedAtUtc', 'generated_at_utc', 'createdAt', 'created_at']) ??
+      (request ? firstString(request, ['generatedAt', 'generated_at', 'createdAt', 'created_at']) : null),
   )
   const taxonomyVersion =
     firstString(report, ['taxonomyVersion', 'taxonomy_version']) ??
@@ -299,6 +380,10 @@ export function normalizeHostedCompletedReport(raw: unknown): HostedNormalizedRe
     firstString(report, ['geography', 'geographyId', 'geography_id']) ??
     (request ? scopeString(request, ['geography', 'geographyId', 'geography_id']) : null) ??
     (profileValue ? firstString(profileValue, ['geography', 'country', 'geographyId']) : null)
+
+  const interpretationMode =
+    firstString(report, ['interpretationMode', 'interpretation_mode']) ??
+    (isRecord(interpretationsRaw) ? firstString(interpretationsRaw, ['mode']) : null)
 
   const reportOut: HostedReport = {
     kind: 'hosted-intelligence-report',
@@ -320,6 +405,7 @@ export function normalizeHostedCompletedReport(raw: unknown): HostedNormalizedRe
     coverage,
     quality,
     sourceInventory,
+    interpretationMode,
   }
 
   return { requestId, status: 'completed', report: reportOut }

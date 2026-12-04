@@ -58,5 +58,5 @@ export type PublicResearchScope = {
 }
 
 export type NormalizedJobStatus =
-  | { status: 'queued' | 'claimed' | 'running' | 'failed' | 'exhausted'; requestId: string }
-  | { status: 'completed'; requestId: string; report: unknown }
+  | { status: 'queued' | 'claimed' | 'running' | 'failed' | 'exhausted'; requestId: string; scope?: unknown }
+  | { status: 'completed'; requestId: string; report: unknown; scope?: unknown }

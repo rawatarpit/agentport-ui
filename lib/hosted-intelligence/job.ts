@@ -34,14 +34,20 @@ export function normalizeCreateResearchResponse(value: unknown): HostedCreateRes
 export function normalizePublicJobResponse(value: unknown): NormalizedJobStatus | null {
   if (!isRecord(value)) return null
   const request = isRecord(value.request) ? value.request : null
+  const sharedJob = isRecord(value.sharedJob) ? value.sharedJob : null
   const requestId = request && isUuid(request.id) ? request.id : isUuid(value.requestId) ? value.requestId : null
   const status = normalizeStatus(request?.status ?? value.status)
   if (!requestId || !status) return null
+  const scope = isRecord(sharedJob?.scope)
+    ? sharedJob.scope
+    : isRecord(request?.scope)
+      ? request.scope
+      : undefined
   if (status === 'completed') {
-    return { status, requestId, report: value.report ?? null }
+    return { status, requestId, report: value.report ?? null, ...(scope ? { scope } : {}) } as NormalizedJobStatus
   }
   if (status === 'queued' || status === 'claimed' || status === 'running' || status === 'failed' || status === 'exhausted') {
-    return { status, requestId }
+    return { status, requestId, ...(scope ? { scope } : {}) } as NormalizedJobStatus
   }
   return null
 }
