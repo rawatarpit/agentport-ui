@@ -17,7 +17,7 @@ const h = vi.hoisted(() => ({
   calls: [] as QueryCall[],
   rows: [] as unknown[],
   inserted: [] as Record<string, unknown>[],
-  error: null as { message: string } | null,
+  error: null as { message: string; code?: string } | null,
 }))
 
 vi.mock('@/lib/supabase/server', () => ({
@@ -83,6 +83,26 @@ describe('saved report reads stay inside the caller tenant', () => {
     expect(src).toContain('createClient()')
     expect(src).toContain(".select('id, tenant_id, profile, report, saved_at, updated_at')")
     expect(src).not.toMatch(/createAdminClient|service_role|SUPABASE_SERVICE_ROLE_KEY|amount|cvv|password|api_key|card_number/)
+  })
+
+  it('persists a caller-supplied id so a duplicate claim cannot create a second row', async () => {
+    const profile = { industry: 'Retail' } as Parameters<typeof saveReport>[1]['profile']
+    h.rows = [{ id: 'claim-row-1' }]
+    expect(await saveReport('tenant-1', { profile, id: 'claim-row-1' })).toEqual({
+      ok: true,
+      value: { id: 'claim-row-1' },
+    })
+    expect(h.inserted[0]).toMatchObject({ tenant_id: 'tenant-1', id: 'claim-row-1' })
+  })
+
+  it('surfaces a unique-violation code so the claim can read the winning row', async () => {
+    const profile = { industry: 'Retail' } as Parameters<typeof saveReport>[1]['profile']
+    h.error = { message: 'duplicate key value violates unique constraint', code: '23505' }
+    expect(await saveReport('tenant-1', { profile, id: 'claim-row-1' })).toEqual({
+      ok: false,
+      reason: 'Unable to save the report.',
+      code: '23505',
+    })
   })
 
   it('classifies report shapes before deciding which renderer may reopen them', () => {

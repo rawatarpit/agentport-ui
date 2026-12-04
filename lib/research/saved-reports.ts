@@ -72,7 +72,9 @@ export function rollbackCompatibleSavedReport(report: HostedReport): SavedReport
   return compatible as SavedReportValue
 }
 
-export type SavedReportsResult<T> = { ok: true; value: T } | { ok: false; reason: string }
+export type SavedReportsResult<T> =
+  | { ok: true; value: T }
+  | { ok: false; reason: string; code?: string }
 
 function rowToSavedReport(row: unknown): SavedReportRow | null {
   const r = row as {
@@ -130,15 +132,26 @@ export async function getSavedReport(
 
 export async function saveReport(
   tenantId: string,
-  input: { profile: ResearchProfile; report?: SavedReportValue | null },
+  input: { profile: ResearchProfile; report?: SavedReportValue | null; id?: string },
 ): Promise<SavedReportsResult<{ id: string }>> {
   const db = createClient()
   const { data, error } = await db
     .from('saved_reports')
-    .insert({ tenant_id: tenantId, profile: input.profile, report: input.report ?? null })
+    .insert({
+      tenant_id: tenantId,
+      profile: input.profile,
+      report: input.report ?? null,
+      ...(input.id ? { id: input.id } : {}),
+    })
     .select('id')
     .single()
-  if (error || !data) return { ok: false, reason: 'Unable to save the report.' }
+  if (error || !data) {
+    return {
+      ok: false,
+      reason: 'Unable to save the report.',
+      ...(error?.code ? { code: error.code } : {}),
+    }
+  }
   return { ok: true, value: { id: (data as { id: string }).id } }
 }
 

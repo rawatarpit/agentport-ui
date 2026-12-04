@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { AuthShell, FieldError } from '@/components/auth-shell'
 import { sanitizeNextPath } from '@/lib/redirect'
 
@@ -13,6 +13,10 @@ export default function LoginPage() {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
   const router = useRouter()
+  const searchParams = useSearchParams() as URLSearchParams
+  const requestedNext = searchParams.get('next')
+  const safeNext = sanitizeNextPath(requestedNext, '/')
+  const signupHref = requestedNext ? `/signup?next=${encodeURIComponent(safeNext)}` : '/signup'
 
   const submit = async () => {
     setBusy(true)
@@ -25,8 +29,7 @@ export default function LoginPage() {
       })
       const body = (await res.json()) as { status: string; reason?: string }
       if (body.status !== 'ok') throw new Error(body.reason ?? 'Sign-in failed.')
-      const next = sanitizeNextPath(new URLSearchParams(window.location.search).get('next'), '/')
-      router.push(next)
+      router.push(safeNext)
       router.refresh()
     } catch (e) {
       setErr(e instanceof Error ? e.message : 'Sign-in failed.')
@@ -42,7 +45,7 @@ export default function LoginPage() {
       lede="Your policies, ledger, and approvals are behind this door."
       footer={
         <>
-          No account? <Link className="text-bone underline underline-offset-4" href="/signup">Create one</Link>
+          No account? <Link className="text-bone underline underline-offset-4" href={signupHref}>Create one</Link>
           {' · '}
           <Link className="text-bone underline underline-offset-4" href="/reset-password">Reset password</Link>
         </>

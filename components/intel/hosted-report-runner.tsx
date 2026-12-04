@@ -20,6 +20,16 @@ type SessionResponse = {
   reason?: string
 }
 
+type ClaimResponse = {
+  status?: string
+  savedReportId?: string
+  alreadySaved?: boolean
+  reason?: string
+  code?: string
+}
+
+type ClaimState = 'idle' | 'saving' | 'saved' | 'error'
+
 const ACTIVE_STATUSES = new Set<PublicHostedJobStatus>(['queued', 'claimed', 'running'])
 const VALID_STATUSES = new Set<PublicHostedJobStatus>([
   'queued',
@@ -30,15 +40,32 @@ const VALID_STATUSES = new Set<PublicHostedJobStatus>([
   'exhausted',
 ])
 
-export function HostedReportRunner({ requestId }: { requestId: string }) {
+export function HostedReportRunner({
+  requestId,
+  claimRequested = false,
+  signedIn = false,
+  canClaim = false,
+}: {
+  requestId: string
+  claimRequested?: boolean
+  signedIn?: boolean
+  canClaim?: boolean
+}) {
   const [status, setStatus] = useState<PublicHostedJobStatus | 'unknown'>('unknown')
   const [report, setReport] = useState<HostedReport | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [revoked, setRevoked] = useState(false)
   const [revokeMessage, setRevokeMessage] = useState<string | null>(null)
   const [revokeUnconfirmed, setRevokeUnconfirmed] = useState(false)
+  const [claimState, setClaimState] = useState<ClaimState>('idle')
+  const [claimMessage, setClaimMessage] = useState<string | null>(null)
+  const [claimAuthRequired, setClaimAuthRequired] = useState(false)
+  const [claimCanRetry, setClaimCanRetry] = useState(false)
+  const [savedReportId, setSavedReportId] = useState<string | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const revokedRef = useRef(false)
+  const claimAttemptFor = useRef<string | null>(null)
+  const claimInFlight = useRef(false)
 
   const load = useCallback(async () => {
     if (revokedRef.current) return false
@@ -106,6 +133,51 @@ export function HostedReportRunner({ requestId }: { requestId: string }) {
     }
   }, [load])
 
+  const claimReport = useCallback(async () => {
+    if (!report || revokedRef.current || claimInFlight.current) return
+    claimInFlight.current = true
+    setClaimState('saving')
+    setClaimMessage(null)
+    setClaimAuthRequired(false)
+    setClaimCanRetry(false)
+    try {
+      // The body carries only the public request id. Tenant, role, custody and
+      // prospect ownership are resolved by the route, never by this component.
+      const res = await fetch('/api/intelligence/member/saved-reports/claim', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ requestId }),
+      })
+      const body = (await res.json().catch(() => ({}))) as ClaimResponse
+      if (!res.ok || body.status !== 'ok' || typeof body.savedReportId !== 'string') {
+        const prospectRejected = typeof body.code === 'string' && body.code.startsWith('prospect_session_')
+        setClaimState('error')
+        setClaimAuthRequired(res.status === 401 && !prospectRejected)
+        setClaimCanRetry(res.status >= 500 || res.status === 409 || res.status === 429)
+        setClaimMessage(
+          typeof body.reason === 'string' ? body.reason : 'The report could not be saved. Nothing was written.',
+        )
+        return
+      }
+      setSavedReportId(body.savedReportId)
+      setClaimState('saved')
+      setClaimMessage(body.alreadySaved ? 'This report was already in your workspace.' : 'Saved to your workspace.')
+    } catch {
+      setClaimState('error')
+      setClaimCanRetry(true)
+      setClaimMessage('The report could not be saved. Nothing was written.')
+    } finally {
+      claimInFlight.current = false
+    }
+  }, [report, requestId])
+
+  useEffect(() => {
+    if (!claimRequested || !canClaim || !report || revokedRef.current) return
+    if (claimAttemptFor.current === requestId) return
+    claimAttemptFor.current = requestId
+    void claimReport()
+  }, [canClaim, claimRequested, claimReport, report, requestId])
+
   const revoke = useCallback(async () => {
     revokedRef.current = true
     if (timer.current) {
@@ -146,6 +218,10 @@ export function HostedReportRunner({ requestId }: { requestId: string }) {
     }
   }, [])
 
+  const claimNext = `/intelligence/report?requestId=${encodeURIComponent(requestId)}&claim=1`
+  const loginHref = `/login?next=${encodeURIComponent(claimNext)}`
+  const signupHref = `/signup?next=${encodeURIComponent(claimNext)}`
+
   if (report) {
     return (
       <div className="space-y-6">
@@ -160,6 +236,77 @@ export function HostedReportRunner({ requestId }: { requestId: string }) {
             End this research session
           </button>
         </div>
+        {claimState === 'saved' && savedReportId ? (
+          <Callout tone="info" title="Report saved">
+            {claimMessage}{' '}
+            <Link href={`/insights/saved/${encodeURIComponent(savedReportId)}`} className="link">
+              Open the saved report
+            </Link>
+            .
+          </Callout>
+        ) : null}
+        {claimState === 'saving' ? (
+          <Callout tone="info" title="Saving report">
+            Copying the completed report into your active workspace. The browser is not deciding what is saved.
+          </Callout>
+        ) : null}
+        {claimState === 'error' && claimMessage ? (
+          <Callout tone="warning" title="Report not saved">
+            {claimMessage}
+            {claimAuthRequired ? (
+              <span className="mt-2 block font-mono text-[11px]">
+                <Link href={loginHref} className="link">
+                  Sign in to save
+                </Link>
+                {' · '}
+                <Link href={signupHref} className="link">
+                  Create an account
+                </Link>
+              </span>
+            ) : signedIn && canClaim && claimCanRetry ? (
+              <span className="mt-2 block font-mono text-[11px]">
+                <button type="button" className="link" onClick={claimReport}>
+                  Try saving again
+                </button>
+              </span>
+            ) : null}
+          </Callout>
+        ) : null}
+        {claimState === 'idle' ? (
+          signedIn && canClaim ? (
+            <div className="panel p-4">
+              <p className="text-[13px] leading-relaxed text-bone-dim">
+                This report belongs to this browser session. Save a copy to your active workspace so you can reopen it
+                after the browser link expires.
+              </p>
+              <button type="button" onClick={claimReport} className="btn btn-primary mt-3 px-4 py-2.5">
+                Save this report to your workspace
+              </button>
+            </div>
+          ) : signedIn ? (
+            <div className="panel p-4">
+              <p className="text-[13px] leading-relaxed text-bone-dim">
+                Only workspace owners and admins can save this report. Ask an owner or admin in your workspace to save
+                it.
+              </p>
+            </div>
+          ) : (
+            <div className="panel p-4">
+              <p className="text-[13px] leading-relaxed text-bone-dim">
+                Sign in or create an account to save this completed report to a workspace. The server verifies the
+                browser session and your workspace role; the link alone does not grant access.
+              </p>
+              <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 font-mono text-[11px]">
+                <Link href={loginHref} className="link">
+                  Sign in to save
+                </Link>
+                <Link href={signupHref} className="link">
+                  Create an account and save
+                </Link>
+              </div>
+            </div>
+          )
+        ) : null}
         {revoked && revokeMessage ? (
           <Callout
             tone="info"

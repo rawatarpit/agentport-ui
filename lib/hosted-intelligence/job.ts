@@ -74,13 +74,17 @@ export async function createPublicResearchRequest(args: {
   return normalized
 }
 
-export async function getPublicResearchJob(args: { bearer: string; requestId: string }): Promise<NormalizedJobStatus> {
-  const raw = await hostedFetchJson<unknown>({
+export async function getPublicRawJob(args: { bearer: string; requestId: string }): Promise<unknown> {
+  return hostedFetchJson<unknown>({
     service: 'intelligence-public',
     path: '/research-requests',
     bearer: args.bearer,
     query: { id: args.requestId },
   })
+}
+
+export async function getPublicResearchJob(args: { bearer: string; requestId: string }): Promise<NormalizedJobStatus> {
+  const raw = await getPublicRawJob(args)
   const normalized = normalizePublicJobResponse(raw)
   if (!normalized) throw new Error('invalid_job_response')
   return normalized

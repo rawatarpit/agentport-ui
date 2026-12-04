@@ -182,6 +182,15 @@ describe('public report actions stay truthful and read-only', () => {
     expect(savedPage).not.toContain('previewActions')
   })
 
+  it('reopens a claimed hosted snapshot from the tenant session after the browser link is gone', () => {
+    expect(savedPage).toContain('const tenant = await resolveRequestTenant()')
+    expect(savedPage).toContain('getSavedReport(tenant.active.tenantId, params.id)')
+    expect(savedPage).toContain("row.kind === 'hosted' && isHostedReport(row.report)")
+    expect(savedPage).toContain('<HostedReportView report={row.report} />')
+    expect(savedPage).not.toContain('readProspectToken')
+    expect(savedPage).not.toContain('PROSPECT_SESSION_COOKIE')
+  })
+
   it('emits report_generated only from the surface that builds a report', () => {
     expect(reportView).toContain('if (trackGenerated && !isSample)')
     expect(reportPage).toContain('trackGenerated')

@@ -21,11 +21,12 @@ type MockCustodyDecision =
 const h = vi.hoisted(() => ({
   guard: vi.fn((_req: Request, _bucket: string) => null as Response | null),
   readLimit: vi.fn((_req: Request, _bucket: string) => null as Response | null),
-  active: { status: 'active' as const, tenantId: 'tenant-b' },
+  active: { status: 'active' as const, tenantId: 'tenant-b', membership: { role: 'owner' } },
   bearer: 'supabase-jwt',
   fetchJson: vi.fn(),
   cookie: undefined as string | undefined,
-  saveReport: vi.fn(async () => ({ ok: true, value: { id: 'saved-1' } })),
+  saveReport: vi.fn(async (): Promise<unknown> => ({ ok: true, value: { id: 'saved-1' } })),
+  getSavedReport: vi.fn(async (): Promise<unknown> => ({ ok: true, value: null })),
   custodyCheck: vi.fn(async (_tenantId: string) => null as MockCustodyDecision | null),
   custody: {
     ok: true as boolean,
@@ -59,7 +60,7 @@ vi.mock('next/headers', () => ({
 vi.mock('@/lib/cookie-options', () => ({ hardenedCookieOptions: (o: Record<string, unknown> = {}) => o }))
 vi.mock('@/lib/research/saved-reports', async () => {
   const actual = await vi.importActual<typeof import('@/lib/research/saved-reports')>('@/lib/research/saved-reports')
-  return { ...actual, saveReport: h.saveReport }
+  return { ...actual, saveReport: h.saveReport, getSavedReport: h.getSavedReport }
 })
 
 vi.mock('@/lib/hosted-intelligence/config', () => ({
@@ -88,19 +89,57 @@ import { POST as memberResearch } from '@/app/api/intelligence/member/research/r
 import { GET as memberJob } from '@/app/api/intelligence/member/job/route'
 import { POST as memberInterpretation } from '@/app/api/intelligence/member/interpretation/route'
 import { POST as memberSave } from '@/app/api/intelligence/member/saved-reports/route'
+import { POST as memberClaim } from '@/app/api/intelligence/member/saved-reports/claim/route'
 import { GET as publicTaxonomy } from '@/app/api/intelligence/public/taxonomy/route'
 import { GET as memberTaxonomy } from '@/app/api/intelligence/member/taxonomy/route'
 import { DELETE as publicSession } from '@/app/api/intelligence/public/sessions/route'
 import { signProspectCookie, readProspectCookieValue } from '@/lib/hosted-intelligence/prospect-session'
 import { HostedHttpError } from '@/lib/hosted-intelligence/http'
+import { savedReportIdForClaim } from './claim'
+
+const CLAIM_ID = '11111111-1111-4111-8111-111111111111'
+const NINE_SECTION_IDS = [
+  'executive_summary',
+  'industry_overview',
+  'market_developments',
+  'consumer_behaviour',
+  'ai_adoption',
+  'competitive_landscape',
+  'business_positioning',
+  'agentic_commerce',
+  'strategic_recommendations',
+]
+
+function completedClaimJob(requestId = CLAIM_ID): Record<string, unknown> {
+  return {
+    request: {
+      id: requestId,
+      status: 'completed',
+      scope: { industryId: 'financial_services', geography: 'india' },
+    },
+    report: {
+      profile: { industry: 'financial_services', companyName: 'Test shop', country: 'india' },
+      merchantProfile: { note: 'verbatim upstream text' },
+      interpretationNotes: ['verbatim upstream text'],
+      industrySections: NINE_SECTION_IDS.map((id) => ({ id, metrics: [] })),
+    },
+  }
+}
+
+function signValidProspectCookie(): string {
+  const signed = signProspectCookie('prospect_0123456789abcdef0123456789abcdef', Date.now(), 'hmac-secret')
+  if (!signed) throw new Error('cookie signing failed')
+  return signed
+}
 
 beforeEach(() => {
   h.guard.mockReset().mockReturnValue(null)
   h.readLimit.mockReset().mockReturnValue(null)
   h.fetchJson.mockReset()
   h.cookie = undefined
-  h.active = { status: 'active', tenantId: 'tenant-b' }
+  h.active = { status: 'active', tenantId: 'tenant-b', membership: { role: 'owner' } }
   h.saveReport.mockClear()
+  h.getSavedReport.mockReset().mockResolvedValue({ ok: true, value: null })
   h.custodyCheck.mockReset().mockImplementation(async () => h.custody)
   h.custody = {
     ok: true,
@@ -123,6 +162,8 @@ describe('hosted intelligence routes', () => {
     expect((await memberResearch(req)).status).toBe(429)
     expect((await memberInterpretation(req)).status).toBe(429)
     expect((await memberSave(req)).status).toBe(429)
+    expect((await memberClaim(req)).status).toBe(429)
+    expect(h.guard.mock.calls.map(([, bucket]) => bucket)).toContain('intelligence:claim-saved-report')
   })
 
   it('blocks every member hosted-worker route before an upstream call when custody is absent', async () => {
@@ -528,5 +569,355 @@ describe('hosted intelligence routes', () => {
     const res = await memberSave(req)
     expect(res.status).toBe(404)
     expect(await res.json()).toEqual({ status: 'error', reason: 'The requested resource was not found.' })
+  })
+
+  it('refuses a claim from a viewer before custody or the worker', async () => {
+    h.active = { status: 'active', tenantId: 'tenant-b', membership: { role: 'viewer' } }
+    const res = await memberClaim(
+      new NextRequest('https://test/api', { method: 'POST', body: JSON.stringify({ requestId: CLAIM_ID }) }),
+    )
+    expect(res.status).toBe(403)
+    expect((await res.json()).code).toBe('report_claim_forbidden')
+    expect(h.custodyCheck).not.toHaveBeenCalled()
+    expect(h.fetchJson).not.toHaveBeenCalled()
+    expect(h.saveReport).not.toHaveBeenCalled()
+  })
+
+  it('refuses a claim when shared custody is absent, before the worker', async () => {
+    h.custody = {
+      ok: false,
+      code: 'custody_entitlement_required',
+      reason: 'Signed-in hosted research is unavailable for this workspace.',
+      checkedAt: '2026-11-30T12:00:00.000Z',
+    } as MockCustodyDecision
+    const res = await memberClaim(
+      new NextRequest('https://test/api', { method: 'POST', body: JSON.stringify({ requestId: CLAIM_ID }) }),
+    )
+    expect(res.status).toBe(403)
+    expect((await res.json()).code).toBe('custody_entitlement_required')
+    expect(h.fetchJson).not.toHaveBeenCalled()
+    expect(h.saveReport).not.toHaveBeenCalled()
+  })
+
+  it('rejects missing, malformed and non-UUID claim bodies before custody or the worker', async () => {
+    const malformed = await memberClaim(new NextRequest('https://test/api', { method: 'POST', body: 'not-json' }))
+    const missing = await memberClaim(
+      new NextRequest('https://test/api', { method: 'POST', body: JSON.stringify({}) }),
+    )
+    const nullId = await memberClaim(
+      new NextRequest('https://test/api', { method: 'POST', body: JSON.stringify({ requestId: null }) }),
+    )
+    const nonUuid = await memberClaim(
+      new NextRequest('https://test/api', { method: 'POST', body: JSON.stringify({ requestId: 'not-a-uuid' }) }),
+    )
+    for (const res of [malformed, missing, nullId, nonUuid]) {
+      expect(res.status).toBe(400)
+      expect(await res.json()).toEqual({ status: 'error', reason: 'The request was invalid.' })
+    }
+    expect(h.custodyCheck).not.toHaveBeenCalled()
+    expect(h.fetchJson).not.toHaveBeenCalled()
+    expect(h.saveReport).not.toHaveBeenCalled()
+  })
+
+  it('refuses missing, expired and tampered prospect sessions before the worker', async () => {
+    const body = JSON.stringify({ requestId: CLAIM_ID })
+    const missing = await memberClaim(new NextRequest('https://test/api', { method: 'POST', body }))
+    expect(missing.status).toBe(401)
+    expect(await missing.json()).toEqual({
+      status: 'error',
+      reason: 'This browser link is missing. Open the report in the browser that created it.',
+      code: 'prospect_session_missing',
+    })
+
+    h.cookie = signProspectCookie(
+      'prospect_0123456789abcdef0123456789abcdef',
+      Date.now() - 31 * 60_000,
+      'hmac-secret',
+    ) ?? undefined
+    const expired = await memberClaim(new NextRequest('https://test/api', { method: 'POST', body }))
+    expect(expired.status).toBe(401)
+    expect(await expired.json()).toEqual({
+      status: 'error',
+      reason: 'This browser link has expired. Reopen the report in the browser that created it.',
+      code: 'prospect_session_expired',
+    })
+    expect(h.cookie).toBeFalsy()
+
+    const signed = signValidProspectCookie()
+    const [payload] = signed.split('.')
+    h.cookie = `${payload}.bad`
+    const tampered = await memberClaim(new NextRequest('https://test/api', { method: 'POST', body }))
+    expect(tampered.status).toBe(401)
+    expect(await tampered.json()).toEqual({
+      status: 'error',
+      reason: 'This browser link is invalid. Open the report in the browser that created it.',
+      code: 'prospect_session_invalid',
+    })
+    expect(h.fetchJson).not.toHaveBeenCalled()
+    expect(h.getSavedReport).not.toHaveBeenCalled()
+    expect(h.saveReport).not.toHaveBeenCalled()
+  })
+
+  it('rejects body or query fields that try to supply ownership', async () => {
+    const bodyWithTenant = await memberClaim(
+      new NextRequest('https://test/api', {
+        method: 'POST',
+        body: JSON.stringify({ requestId: CLAIM_ID, tenantId: 'tenant-a' }),
+      }),
+    )
+    expect(bodyWithTenant.status).toBe(400)
+    const queryWithTenant = await memberClaim(
+      new NextRequest('https://test/api?tenant_id=tenant-a', {
+        method: 'POST',
+        body: JSON.stringify({ requestId: CLAIM_ID }),
+      }),
+    )
+    expect(queryWithTenant.status).toBe(400)
+    expect(h.custodyCheck).not.toHaveBeenCalled()
+    expect(h.fetchJson).not.toHaveBeenCalled()
+    expect(h.saveReport).not.toHaveBeenCalled()
+  })
+
+  it('refuses tenant markers and request-id mismatches without saving', async () => {
+    h.cookie = signValidProspectCookie()
+    const marked = completedClaimJob()
+    marked.request = { ...(marked.request as Record<string, unknown>), tenantId: 'tenant-b' }
+    h.fetchJson.mockResolvedValueOnce(marked)
+    const markerResponse = await memberClaim(
+      new NextRequest('https://test/api', { method: 'POST', body: JSON.stringify({ requestId: CLAIM_ID }) }),
+    )
+    expect(markerResponse.status).toBe(404)
+    expect(await markerResponse.json()).toEqual({
+      status: 'error',
+      reason: 'The requested resource was not found.',
+    })
+    expect(h.getSavedReport).not.toHaveBeenCalled()
+
+    h.fetchJson.mockResolvedValueOnce(completedClaimJob('22222222-2222-4222-8222-222222222222'))
+    const mismatchResponse = await memberClaim(
+      new NextRequest('https://test/api', { method: 'POST', body: JSON.stringify({ requestId: CLAIM_ID }) }),
+    )
+    expect(mismatchResponse.status).toBe(502)
+    expect(await mismatchResponse.json()).toEqual({
+      status: 'error',
+      reason: 'Hosted intelligence returned a report that does not match this request.',
+    })
+    expect(h.getSavedReport).not.toHaveBeenCalled()
+    expect(h.saveReport).not.toHaveBeenCalled()
+  })
+
+  it('refuses a report carrying another tenant marker without saving', async () => {
+    h.cookie = signValidProspectCookie()
+    const marked = completedClaimJob()
+    marked.request = { ...(marked.request as Record<string, unknown>), tenantId: 'tenant-a' }
+    h.fetchJson.mockResolvedValueOnce(marked)
+    const res = await memberClaim(
+      new NextRequest('https://test/api', { method: 'POST', body: JSON.stringify({ requestId: CLAIM_ID }) }),
+    )
+    expect(res.status).toBe(404)
+    expect(await res.json()).toEqual({
+      status: 'error',
+      reason: 'The requested resource was not found.',
+    })
+    expect(h.getSavedReport).not.toHaveBeenCalled()
+    expect(h.saveReport).not.toHaveBeenCalled()
+  })
+
+  it('refuses a report owned by another prospect session without saving or clearing the browser link', async () => {
+    const signed = signValidProspectCookie()
+    h.cookie = signed
+    h.fetchJson.mockRejectedValueOnce(
+      new HostedHttpError(404, 'not_found', 'The requested resource was not found.'),
+    )
+    const res = await memberClaim(
+      new NextRequest('https://test/api', { method: 'POST', body: JSON.stringify({ requestId: CLAIM_ID }) }),
+    )
+    expect(res.status).toBe(404)
+    expect(await res.json()).toEqual({
+      status: 'error',
+      reason: 'The requested resource was not found.',
+    })
+    expect(h.getSavedReport).not.toHaveBeenCalled()
+    expect(h.saveReport).not.toHaveBeenCalled()
+    expect(h.cookie).toBe(signed)
+  })
+
+  it('refuses to save a report that is not completed', async () => {
+    h.cookie = signValidProspectCookie()
+    h.fetchJson.mockResolvedValueOnce({
+      request: { id: CLAIM_ID, status: 'running', scope: { industryId: 'financial_services', geography: 'india' } },
+    })
+    const res = await memberClaim(
+      new NextRequest('https://test/api', { method: 'POST', body: JSON.stringify({ requestId: CLAIM_ID }) }),
+    )
+    expect(res.status).toBe(409)
+    expect(await res.json()).toEqual({
+      status: 'error',
+      reason: 'This report is not ready to save yet.',
+      jobStatus: 'running',
+    })
+    expect(h.getSavedReport).not.toHaveBeenCalled()
+    expect(h.saveReport).not.toHaveBeenCalled()
+  })
+
+  it('persists only the server-normalized report and a server-derived profile for an admin', async () => {
+    h.active = { status: 'active', tenantId: 'tenant-b', membership: { role: 'admin' } }
+    h.cookie = signValidProspectCookie()
+    h.fetchJson.mockResolvedValueOnce(completedClaimJob())
+    const res = await memberClaim(
+      new NextRequest('https://test/api', { method: 'POST', body: JSON.stringify({ requestId: CLAIM_ID }) }),
+    )
+    const body = (await res.json()) as { status: string; savedReportId: string; alreadySaved: boolean }
+    expect(res.status).toBe(200)
+    expect(body.status).toBe('ok')
+    expect(body.alreadySaved).toBe(false)
+    expect(body.savedReportId).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i)
+
+    const saveCall = h.saveReport.mock.calls[0] as unknown as
+      | [string, { id: string; profile: { industry: string; companyName: string | null }; report: { kind: string; dataMode: string } }]
+      | undefined
+    expect(saveCall?.[0]).toBe('tenant-b')
+    expect(saveCall?.[1].id).toBe(body.savedReportId)
+    expect(saveCall?.[1].profile.industry).toBe('financial_services')
+    expect(saveCall?.[1].profile.companyName).toBe('Test shop')
+    expect(saveCall?.[1].report.kind).toBe('hosted-intelligence-report')
+    expect(saveCall?.[1].report.dataMode).toBe('unresearched')
+    expect(JSON.stringify(saveCall?.[1].report)).not.toContain('merchantProfile')
+    expect(JSON.stringify(saveCall?.[1].report)).not.toContain('verbatim upstream text')
+
+    // Custody of a public report is proved by the prospect bearer, never by
+    // the signed-in member's token, and the public read must not be scoped to
+    // the member tenant.
+    expect(h.fetchJson).toHaveBeenCalledTimes(1)
+    const jobCall = h.fetchJson.mock.calls[0]?.[0] as {
+      service?: string
+      path?: string
+      bearer?: string
+      query?: Record<string, string>
+    }
+    expect(jobCall).toMatchObject({
+      service: 'intelligence-public',
+      path: '/research-requests',
+      bearer: 'prospect_0123456789abcdef0123456789abcdef',
+      query: { id: CLAIM_ID },
+    })
+    expect(jobCall.query).not.toHaveProperty('tenantId')
+    expect(jobCall.query).not.toHaveProperty('tenant_id')
+  })
+
+  it('fails closed when the existing-claim read is unavailable', async () => {
+    h.cookie = signValidProspectCookie()
+    h.fetchJson.mockResolvedValueOnce(completedClaimJob())
+    h.getSavedReport.mockResolvedValueOnce({ ok: false, reason: 'database unavailable' })
+    const res = await memberClaim(
+      new NextRequest('https://test/api', { method: 'POST', body: JSON.stringify({ requestId: CLAIM_ID }) }),
+    )
+    expect(res.status).toBe(502)
+    expect(await res.json()).toEqual({ status: 'error', reason: 'Unable to save the report.' })
+    expect(h.saveReport).not.toHaveBeenCalled()
+  })
+
+  it('does not report success when a conflict has no readable winner', async () => {
+    h.cookie = signValidProspectCookie()
+    h.fetchJson.mockResolvedValueOnce(completedClaimJob())
+    h.getSavedReport
+      .mockResolvedValueOnce({ ok: true, value: null })
+      .mockResolvedValueOnce({ ok: true, value: null })
+    h.saveReport.mockResolvedValueOnce({ ok: false, reason: 'duplicate', code: '23505' })
+    const res = await memberClaim(
+      new NextRequest('https://test/api', { method: 'POST', body: JSON.stringify({ requestId: CLAIM_ID }) }),
+    )
+    expect(res.status).toBe(502)
+    expect(await res.json()).toEqual({ status: 'error', reason: 'Unable to save the report.' })
+    expect(h.saveReport).toHaveBeenCalledTimes(1)
+    expect(h.getSavedReport).toHaveBeenCalledTimes(2)
+  })
+
+  it('clears the prospect cookie when the worker rejects the browser session', async () => {
+    h.cookie = signValidProspectCookie()
+    h.fetchJson.mockRejectedValueOnce(new HostedHttpError(401, 'unauthorized', 'Session expired.'))
+    const res = await memberClaim(
+      new NextRequest('https://test/api', { method: 'POST', body: JSON.stringify({ requestId: CLAIM_ID }) }),
+    )
+    expect(res.status).toBe(401)
+    expect(await res.json()).toEqual({
+      status: 'error',
+      reason: 'This browser link is no longer valid. Reopen the report in the browser that created it.',
+      code: 'prospect_session_expired',
+    })
+    expect(h.cookie).toBeFalsy()
+    expect(h.getSavedReport).not.toHaveBeenCalled()
+    expect(h.saveReport).not.toHaveBeenCalled()
+  })
+
+  it('returns an existing claim without writing a duplicate', async () => {
+    h.cookie = signValidProspectCookie()
+    h.fetchJson.mockResolvedValueOnce(completedClaimJob())
+    const savedReportId = savedReportIdForClaim('tenant-b', CLAIM_ID)
+    h.getSavedReport.mockResolvedValueOnce({ ok: true, value: { id: savedReportId } })
+    const res = await memberClaim(
+      new NextRequest('https://test/api', { method: 'POST', body: JSON.stringify({ requestId: CLAIM_ID }) }),
+    )
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ status: 'ok', savedReportId, alreadySaved: true })
+    expect(h.getSavedReport).toHaveBeenCalledWith('tenant-b', savedReportId)
+    expect(h.saveReport).not.toHaveBeenCalled()
+  })
+
+  it('turns a concurrent claim conflict into the winning row', async () => {
+    h.cookie = signValidProspectCookie()
+    h.fetchJson.mockResolvedValueOnce(completedClaimJob())
+    const savedReportId = savedReportIdForClaim('tenant-b', CLAIM_ID)
+    h.getSavedReport
+      .mockResolvedValueOnce({ ok: true, value: null })
+      .mockResolvedValueOnce({ ok: true, value: { id: savedReportId } })
+    h.saveReport.mockResolvedValueOnce({ ok: false, reason: 'duplicate', code: '23505' })
+    const res = await memberClaim(
+      new NextRequest('https://test/api', { method: 'POST', body: JSON.stringify({ requestId: CLAIM_ID }) }),
+    )
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ status: 'ok', savedReportId, alreadySaved: true })
+    expect(h.saveReport).toHaveBeenCalledTimes(1)
+    expect(h.getSavedReport).toHaveBeenNthCalledWith(1, 'tenant-b', savedReportId)
+    expect(h.getSavedReport).toHaveBeenNthCalledWith(2, 'tenant-b', savedReportId)
+  })
+
+  it('reports a persistence failure without inventing a saved report', async () => {
+    h.cookie = signValidProspectCookie()
+    h.fetchJson.mockResolvedValueOnce(completedClaimJob())
+    const savedReportId = savedReportIdForClaim('tenant-b', CLAIM_ID)
+    h.saveReport.mockResolvedValueOnce({ ok: false, reason: 'database unavailable' })
+    const res = await memberClaim(
+      new NextRequest('https://test/api', { method: 'POST', body: JSON.stringify({ requestId: CLAIM_ID }) }),
+    )
+    expect(res.status).toBe(502)
+    expect(await res.json()).toEqual({ status: 'error', reason: 'Unable to save the report.' })
+    expect(h.saveReport).toHaveBeenCalledWith(
+      'tenant-b',
+      expect.objectContaining({ id: savedReportId }),
+    )
+  })
+
+  it('retries a failed save without duplicating a row that committed before the error', async () => {
+    h.cookie = signValidProspectCookie()
+    h.fetchJson.mockResolvedValue(completedClaimJob())
+    const savedReportId = savedReportIdForClaim('tenant-b', CLAIM_ID)
+    h.getSavedReport
+      .mockResolvedValueOnce({ ok: true, value: null })
+      .mockResolvedValueOnce({ ok: true, value: { id: savedReportId } })
+    h.saveReport.mockResolvedValueOnce({ ok: false, reason: 'database unavailable' })
+
+    const first = await memberClaim(
+      new NextRequest('https://test/api', { method: 'POST', body: JSON.stringify({ requestId: CLAIM_ID }) }),
+    )
+    expect(first.status).toBe(502)
+    expect(await first.json()).toEqual({ status: 'error', reason: 'Unable to save the report.' })
+
+    const retry = await memberClaim(
+      new NextRequest('https://test/api', { method: 'POST', body: JSON.stringify({ requestId: CLAIM_ID }) }),
+    )
+    expect(retry.status).toBe(200)
+    expect(await retry.json()).toEqual({ status: 'ok', savedReportId, alreadySaved: true })
+    expect(h.saveReport).toHaveBeenCalledTimes(1)
   })
 })

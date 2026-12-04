@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { track, getVisitorId } from '@/lib/funnel-events'
 import { AuthShell, FieldError } from '@/components/auth-shell'
+import { sanitizeNextPath } from '@/lib/redirect'
 
 /**
  * Signup — email + password + business name. The name rides in
@@ -20,6 +21,9 @@ import { AuthShell, FieldError } from '@/components/auth-shell'
  */
 export default function SignupPage() {
   const searchParams = useSearchParams() as URLSearchParams
+  const requestedNext = searchParams.get('next')
+  const safeRequestedNext = sanitizeNextPath(requestedNext, '/')
+  const loginHref = requestedNext ? `/login?next=${encodeURIComponent(safeRequestedNext)}` : '/login'
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [business, setBusiness] = useState('')
@@ -54,7 +58,7 @@ export default function SignupPage() {
       const visitorId = getVisitorId()
       track({ event_type: 'signup_submitted' }, visitorId ? `signup_submitted:${visitorId}` : undefined)
 
-      const next = `/setup?${signupParams().toString()}`
+      const next = sanitizeNextPath(requestedNext, `/setup?${signupParams().toString()}`)
       const res = await fetch('/api/auth/signup', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
@@ -78,7 +82,7 @@ export default function SignupPage() {
 
   if (sent) {
     return (
-      <AuthShell eyebrow="Agent Port · verify" title="Check your email" lede={`We sent a confirmation link to ${email}. Nothing is set up until you click it. An unconfirmed account owns nothing.`} footer={<Link className="text-bone underline underline-offset-4" href="/login">Back to sign in</Link>} >
+      <AuthShell eyebrow="Agent Port · verify" title="Check your email" lede={`We sent a confirmation link to ${email}. Nothing is set up until you click it. An unconfirmed account owns nothing.`} footer={<Link className="text-bone underline underline-offset-4" href={loginHref}>Back to sign in</Link>} >
         <div />
       </AuthShell>
     )
@@ -90,7 +94,7 @@ export default function SignupPage() {
       title="Your shop, governed"
       lede="One account, one business. Four questions later, agents answer to your policy."
       footer={
-        <>Have an account? <Link className="text-bone underline underline-offset-4" href="/login">Sign in</Link></>
+        <>Have an account? <Link className="text-bone underline underline-offset-4" href={loginHref}>Sign in</Link></>
       }
     >
       <div>

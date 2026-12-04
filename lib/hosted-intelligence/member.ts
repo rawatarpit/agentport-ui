@@ -30,15 +30,15 @@ function rowTenantId(value: unknown): string | null {
   return typeof direct === 'string' && direct.length > 0 ? direct : null
 }
 
-function collectTenantIds(value: unknown, found: string[] = []): string[] {
+export function tenantIdsInValue(value: unknown, found: string[] = []): string[] {
   if (Array.isArray(value)) {
-    for (const item of value) collectTenantIds(item, found)
+    for (const item of value) tenantIdsInValue(item, found)
     return found
   }
   if (!isRecord(value)) return found
   const own = rowTenantId(value)
   if (own) found.push(own)
-  for (const child of Object.values(value)) collectTenantIds(child, found)
+  for (const child of Object.values(value)) tenantIdsInValue(child, found)
   return found
 }
 
@@ -50,7 +50,7 @@ function collectTenantIds(value: unknown, found: string[] = []): string[] {
  * check, not a second trust path.
  */
 function assertTenantOwnership(value: unknown, tenantId: string): void {
-  const found = collectTenantIds(value)
+  const found = tenantIdsInValue(value)
   if (found.some((id) => id !== tenantId)) {
     throw new Error('tenant_mismatch')
   }

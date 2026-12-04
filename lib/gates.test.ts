@@ -385,6 +385,14 @@ describe('research answers survive the handoff into setup', () => {
     expect(setup).toContain('setupSectorValue(rawIndustry, rawSector)')
   })
 
+  it('preserves a sanitized next path through signup and sign-in', () => {
+    const login = readFileSync(join(process.cwd(), 'app/(auth)/login/page.tsx'), 'utf8')
+    expect(signup).toContain('sanitizeNextPath(requestedNext')
+    expect(login).toContain('sanitizeNextPath(requestedNext')
+    expect(signup).toContain('`/login?next=${encodeURIComponent(safeRequestedNext)}`')
+    expect(login).toContain('`/signup?next=${encodeURIComponent(safeNext)}`')
+  })
+
   it('never promotes a carried website into the live tenant discovery origin', () => {
     expect(setup).not.toContain("fetch('/api/me'")
     expect(setup).not.toContain('websiteUrl: website')

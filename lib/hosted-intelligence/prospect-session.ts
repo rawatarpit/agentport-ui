@@ -46,32 +46,61 @@ export function signProspectCookie(token: string, now = Date.now(), secret = hos
   return `${payloadB64}.${sig}`
 }
 
-export function readProspectCookieValue(value: string | undefined, now = Date.now(), secret = hostedProspectCookieHmac()): string | null {
-  if (!value || !secret) return null
+export type ProspectCookieState =
+  | { status: 'valid'; token: string }
+  | { status: 'missing' }
+  | { status: 'expired' }
+  | { status: 'invalid' }
+
+/**
+ * Keep the reason a prospect bearer cannot be used separate from the token.
+ * A mutation route may tell the caller whether the browser link expired, but
+ * never returns the bearer itself or treats a malformed value as absent.
+ */
+export function inspectProspectCookieValue(
+  value: string | undefined,
+  now = Date.now(),
+  secret = hostedProspectCookieHmac(),
+): ProspectCookieState {
+  if (!value) return { status: 'missing' }
+  if (!secret) return { status: 'invalid' }
   const [payloadB64, sig] = value.split('.')
-  if (!payloadB64 || !sig) return null
+  if (!payloadB64 || !sig) return { status: 'invalid' }
   const expected = sign(payloadB64, secret)
   const sigBuf = Buffer.from(sig)
   const expectedBuf = Buffer.from(expected)
-  if (sigBuf.length !== expectedBuf.length || !timingSafeEqual(sigBuf, expectedBuf)) return null
+  if (sigBuf.length !== expectedBuf.length || !timingSafeEqual(sigBuf, expectedBuf)) {
+    return { status: 'invalid' }
+  }
   const decoded = b64urlDecode(payloadB64)
-  if (!decoded) return null
+  if (!decoded) return { status: 'invalid' }
   try {
     const parsed = JSON.parse(decoded) as Partial<ProspectCookiePayload>
-    if (parsed.v !== 1 || !isProspectToken(parsed.token)) return null
-    if (typeof parsed.exp !== 'number' || !Number.isFinite(parsed.exp) || parsed.exp <= now) return null
-    return parsed.token
+    if (parsed.v !== 1 || !isProspectToken(parsed.token)) return { status: 'invalid' }
+    if (typeof parsed.exp !== 'number' || !Number.isFinite(parsed.exp)) return { status: 'invalid' }
+    if (parsed.exp <= now) return { status: 'expired' }
+    return { status: 'valid', token: parsed.token }
   } catch {
-    return null
+    return { status: 'invalid' }
+  }
+}
+
+export function readProspectCookieValue(value: string | undefined, now = Date.now(), secret = hostedProspectCookieHmac()): string | null {
+  const state = inspectProspectCookieValue(value, now, secret)
+  return state.status === 'valid' ? state.token : null
+}
+
+export function readProspectTokenState(): ProspectCookieState {
+  try {
+    return inspectProspectCookieValue(cookies().get(PROSPECT_SESSION_COOKIE)?.value)
+  } catch {
+    return { status: 'invalid' }
   }
 }
 
 export function readProspectToken(): string | null {
-  try {
-    return readProspectCookieValue(cookies().get(PROSPECT_SESSION_COOKIE)?.value)
-  } catch {
-    return null
-  }
+  const state = readProspectTokenState()
+  return state.status === 'valid' ? state.token : null
 }
 
 export function setProspectTokenCookie(token: string): boolean {

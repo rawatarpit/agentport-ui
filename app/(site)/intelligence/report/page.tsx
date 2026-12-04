@@ -51,9 +51,27 @@ export default async function ReportPage({ searchParams }: { searchParams: Searc
         </div>
       )
     }
+    // These booleans only choose which CTA to render. The claim route re-reads
+    // the session, role and custody before writing anything.
+    let signedIn = false
+    let canClaim = false
+    try {
+      const tenant = await resolveRequestTenant()
+      signedIn = tenant.active.status === 'active'
+      canClaim =
+        tenant.active.status === 'active' &&
+        (tenant.active.membership.role === 'owner' || tenant.active.membership.role === 'admin')
+    } catch {
+      // A failed session read is not an identity claim; the sign-in path stays.
+    }
     return (
       <div className="mx-auto w-full max-w-[1100px] space-y-8 px-5 pb-24 pt-12 sm:px-8">
-        <HostedReportRunner requestId={hostedRequestId} />
+        <HostedReportRunner
+          requestId={hostedRequestId}
+          claimRequested={first(searchParams.claim) === '1'}
+          signedIn={signedIn}
+          canClaim={canClaim}
+        />
       </div>
     )
   }
