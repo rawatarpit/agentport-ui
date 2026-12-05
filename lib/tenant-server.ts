@@ -88,7 +88,11 @@ export function tenantRefusalResponse(refusal: object): Response {
         ? 'no_membership'
         : undefined)
   const status =
-    code === 'selection_required' ? 409 : code === 'no_membership' || code === 'invalid_selection' ? 403 : 401
+    code === 'selection_required'
+      ? 409
+      : code === 'no_membership' || code === 'invalid_selection'
+        ? 403
+        : 401
   const reason =
     value.reason ??
     (code === 'selection_required'

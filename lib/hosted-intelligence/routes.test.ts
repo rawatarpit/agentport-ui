@@ -18,10 +18,16 @@ type MockCustodyDecision =
       entitlement?: never
     }
 
+type MockActive =
+  | { status: 'active'; tenantId: string; membership: { role: string } }
+  | { status: 'denied'; code: 'no_membership' | 'invalid_selection'; memberships: unknown[]; reason?: string }
+  | { status: 'selection_required'; memberships: unknown[] }
+
 const h = vi.hoisted(() => ({
   guard: vi.fn((_req: Request, _bucket: string) => null as Response | null),
   readLimit: vi.fn((_req: Request, _bucket: string) => null as Response | null),
-  active: { status: 'active' as const, tenantId: 'tenant-b', membership: { role: 'owner' } },
+  userId: 'user-1' as string | null,
+  active: { status: 'active', tenantId: 'tenant-b', membership: { role: 'owner' } } as MockActive,
   bearer: 'supabase-jwt',
   fetchJson: vi.fn(),
   cookie: undefined as string | undefined,
@@ -49,10 +55,15 @@ vi.mock('@/lib/request-guard', () => ({
 vi.mock('@/lib/tenant-server', () => ({
   resolveRequestTenant: async () => ({
     active: h.active,
-    userId: 'user-1',
+    userId: h.userId,
     supabase: { auth: { getSession: async () => ({ data: { session: { access_token: h.bearer } } }) } },
   }),
-  tenantRefusalResponse: (refusal: unknown) => Response.json({ status: 'error', refusal }, { status: 403 }),
+  tenantRefusalResponse: (refusal: unknown) => {
+    const value = refusal as { code?: string; status?: string; reason?: string }
+    const code = value.code ?? (value.status === 'selection_required' ? 'selection_required' : value.status === 'denied' ? 'no_membership' : undefined)
+    const status = code === 'selection_required' ? 409 : code === 'no_membership' || code === 'invalid_selection' ? 403 : 401
+    return Response.json({ status: 'error', reason: value.reason ?? 'refused', code }, { status })
+  },
 }))
 vi.mock('next/headers', () => ({
   cookies: () => ({ get: () => (h.cookie ? { value: h.cookie } : undefined), set: (c: { value: string }) => { h.cookie = c.value } }),
@@ -137,6 +148,7 @@ beforeEach(() => {
   h.readLimit.mockReset().mockReturnValue(null)
   h.fetchJson.mockReset()
   h.cookie = undefined
+  h.userId = 'user-1'
   h.active = { status: 'active', tenantId: 'tenant-b', membership: { role: 'owner' } }
   h.saveReport.mockClear()
   h.getSavedReport.mockReset().mockResolvedValue({ ok: true, value: null })
@@ -740,6 +752,19 @@ describe('hosted intelligence routes', () => {
     expect(h.getSavedReport).not.toHaveBeenCalled()
     expect(h.saveReport).not.toHaveBeenCalled()
     expect(h.cookie).toBe(signed)
+  })
+
+  it('refuses an anonymous claim with 401 before custody or the worker', async () => {
+    h.userId = null
+    h.active = { status: 'denied' as const, code: 'no_membership', memberships: [] }
+    const res = await memberClaim(
+      new NextRequest('https://test/api', { method: 'POST', body: JSON.stringify({ requestId: CLAIM_ID }) }),
+    )
+    expect(res.status).toBe(401)
+    expect((await res.json()).reason).toBe('Sign in first.')
+    expect(h.custodyCheck).not.toHaveBeenCalled()
+    expect(h.fetchJson).not.toHaveBeenCalled()
+    expect(h.saveReport).not.toHaveBeenCalled()
   })
 
   it('refuses to save a report that is not completed', async () => {

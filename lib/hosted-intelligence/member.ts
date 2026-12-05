@@ -11,6 +11,16 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 export async function requireActiveMemberTenant() {
   const tenant = await resolveRequestTenant()
+  if (!tenant.userId) {
+    return {
+      ok: false as const,
+      response: tenantRefusalResponse({
+        code: 'signed_out',
+        reason: 'Sign in first.',
+        memberships: [],
+      }),
+    }
+  }
   if (tenant.active.status !== 'active') {
     return { ok: false as const, response: tenantRefusalResponse(tenant.active) }
   }
