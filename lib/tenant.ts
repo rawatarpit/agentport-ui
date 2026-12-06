@@ -231,7 +231,12 @@ export async function resolveCallerContext(deps: {
   return { userId, tenantId: active.tenantId, role }
 }
 
+/** Workspace administration is owner/admin. Viewers inspect; they never write. */
+export function canManageWorkspace(role: string | null): boolean {
+  return role === 'owner' || role === 'admin'
+}
+
 /** Integration management is owner/admin. Viewers inspect; they never link. */
 export function canManageIntegrations(role: string | null): boolean {
-  return role === 'owner' || role === 'admin'
+  return canManageWorkspace(role)
 }

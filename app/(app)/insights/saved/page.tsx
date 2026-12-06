@@ -7,7 +7,7 @@ import { readTenantResearchProfile } from '@/lib/intelligence/profile'
 export const dynamic = 'force-dynamic'
 
 export default async function SavedPage() {
-  const { tenantId, profile } = await readTenantResearchProfile()
+  const { tenantId, profile, savedReportAccess } = await readTenantResearchProfile()
 
   return (
     <div className="space-y-6">
@@ -22,7 +22,7 @@ export default async function SavedPage() {
         }
       />
       <Section title="Current snapshot" description="The profile that will be stored when you save.">
-        <SavedReports profile={profile} tenantId={tenantId} />
+        <SavedReports profile={profile} tenantId={tenantId} access={savedReportAccess} />
       </Section>
     </div>
   )

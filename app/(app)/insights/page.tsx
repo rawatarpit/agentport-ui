@@ -25,7 +25,7 @@ export default async function InsightsPage() {
     readTenantResearchProfile(),
     Promise.resolve(getIntelligenceEngineStatus()),
   ])
-  const { tenantId, profile, metadataFound, readFailed } = profileRead
+  const { tenantId, profile, metadataFound, readFailed, savedReportAccess } = profileRead
   const custody = await requireSharedCustodyForTenant(tenantId ?? '')
 
   return (
@@ -152,7 +152,7 @@ export default async function InsightsPage() {
         title="Save this snapshot"
         description="Durable, tenant-scoped snapshots of the report shown above. The body is generated on the server when you save."
       >
-        <SavedReports profile={profile} tenantId={tenantId} />
+        <SavedReports profile={profile} tenantId={tenantId} access={savedReportAccess} />
       </Section>
 
       <OperateLinks />

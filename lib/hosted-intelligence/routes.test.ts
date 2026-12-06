@@ -595,6 +595,28 @@ describe('hosted intelligence routes', () => {
     expect(h.saveReport).not.toHaveBeenCalled()
   })
 
+  it('refuses a member save from a viewer before custody or the worker', async () => {
+    h.active = { status: 'active', tenantId: 'tenant-b', membership: { role: 'viewer' } }
+    const res = await memberSave(
+      new NextRequest('https://test/api', {
+        method: 'POST',
+        body: JSON.stringify({
+          requestId: '11111111-1111-4111-8111-111111111111',
+          profile: { industry: 'Retail' },
+        }),
+      }),
+    )
+    expect(res.status).toBe(403)
+    expect(await res.json()).toEqual({
+      status: 'error',
+      reason: 'Only workspace owners and admins can save reports.',
+      code: 'saved_report_forbidden',
+    })
+    expect(h.custodyCheck).not.toHaveBeenCalled()
+    expect(h.fetchJson).not.toHaveBeenCalled()
+    expect(h.saveReport).not.toHaveBeenCalled()
+  })
+
   it('refuses a claim when shared custody is absent, before the worker', async () => {
     h.custody = {
       ok: false,
