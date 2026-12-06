@@ -6,6 +6,12 @@ type Failure = { ok: false; reason: string }
 const mocks = vi.hoisted(() => ({
   guardStateChange: vi.fn((): Response | null => null),
   requiredTenantId: vi.fn(async () => 'tenant-1'),
+  requiredSavedReportWriteContext: vi.fn(async () => ({
+    tenantId: 'tenant-1',
+    userId: 'user-1',
+    role: 'owner',
+  })),
+  canWriteSavedReports: vi.fn((role: string | null) => role === 'owner' || role === 'admin'),
   saveReport: vi.fn(
     async (_tenantId: string, _value: { profile: { industry: string }; report: unknown }) => ({ ok: true as const, value: { id: 'report-1' } }),
   ),
@@ -21,10 +27,6 @@ const mocks = vi.hoisted(() => ({
   getSavedReport: vi.fn(
     async (): Promise<{ ok: true; value: null } | Failure> => ({ ok: true, value: null }),
   ),
-  resolveRequestTenant: vi.fn(async () => ({
-    userId: 'user-1',
-    active: { status: 'active' as const, tenantId: 'tenant-1' },
-  })),
   trackServerEvent: vi.fn(async () => undefined),
   buildSourcedReport: vi.fn(async () => ({ sections: [{ id: 'server', title: 'Server report' }] })),
 }))
@@ -32,12 +34,13 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@/lib/request-guard', () => ({ guardStateChange: mocks.guardStateChange }))
 vi.mock('@/lib/research/saved-reports', () => ({
   requiredTenantId: mocks.requiredTenantId,
+  requiredSavedReportWriteContext: mocks.requiredSavedReportWriteContext,
+  canWriteSavedReports: mocks.canWriteSavedReports,
   saveReport: mocks.saveReport,
   listSavedReports: mocks.listSavedReports,
   deleteSavedReport: mocks.deleteSavedReport,
   getSavedReport: mocks.getSavedReport,
 }))
-vi.mock('@/lib/tenant-server', () => ({ resolveRequestTenant: mocks.resolveRequestTenant }))
 vi.mock('@/lib/funnel-events-server', () => ({ trackServerEvent: mocks.trackServerEvent }))
 vi.mock('@/lib/intelligence/research-report', () => ({ buildSourcedReport: mocks.buildSourcedReport }))
 
@@ -46,6 +49,13 @@ import { DELETE, GET, POST } from './route'
 describe('saved report POST body', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mocks.requiredTenantId.mockResolvedValue('tenant-1')
+    mocks.requiredSavedReportWriteContext.mockResolvedValue({
+      tenantId: 'tenant-1',
+      userId: 'user-1',
+      role: 'owner',
+    })
+    mocks.canWriteSavedReports.mockImplementation((role: string | null) => role === 'owner' || role === 'admin')
   })
 
   it('generates the report on the server and ignores a client-supplied body', async () => {
@@ -121,5 +131,46 @@ describe('saved report POST body', () => {
     expect(mocks.guardStateChange).toHaveBeenCalledWith(req, 'research:saved-reports:write')
     expect(res.status).toBe(404)
     expect(await res.json()).toEqual({ status: 'error', reason: 'No visible report to delete.' })
+  })
+
+  it('refuses a viewer save with a specific 403 before generating or writing', async () => {
+    mocks.requiredSavedReportWriteContext.mockResolvedValueOnce({
+      tenantId: 'tenant-1',
+      userId: 'user-1',
+      role: 'viewer',
+    })
+    const req = new NextRequest('https://agentport.test/api/research/saved-reports', {
+      method: 'POST',
+      body: JSON.stringify({ profile: { industry: 'Retail' } }),
+    })
+    const res = await POST(req)
+    expect(res.status).toBe(403)
+    expect(await res.json()).toEqual({
+      status: 'error',
+      reason: 'Only workspace owners and admins can save or change saved reports.',
+      code: 'saved_report_forbidden',
+    })
+    expect(mocks.buildSourcedReport).not.toHaveBeenCalled()
+    expect(mocks.saveReport).not.toHaveBeenCalled()
+    expect(mocks.trackServerEvent).not.toHaveBeenCalled()
+  })
+
+  it('refuses a viewer delete with a specific 403 before touching the store', async () => {
+    mocks.requiredSavedReportWriteContext.mockResolvedValueOnce({
+      tenantId: 'tenant-1',
+      userId: 'user-1',
+      role: 'viewer',
+    })
+    const req = new NextRequest('https://agentport.test/api/research/saved-reports?id=report-1', {
+      method: 'DELETE',
+    })
+    const res = await DELETE(req)
+    expect(res.status).toBe(403)
+    expect(await res.json()).toEqual({
+      status: 'error',
+      reason: 'Only workspace owners and admins can save or change saved reports.',
+      code: 'saved_report_forbidden',
+    })
+    expect(mocks.deleteSavedReport).not.toHaveBeenCalled()
   })
 })

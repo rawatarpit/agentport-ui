@@ -1,18 +1,34 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { guardStateChange } from '@/lib/request-guard'
 import {
+  canWriteSavedReports,
+  requiredSavedReportWriteContext,
   requiredTenantId,
   saveReport,
   listSavedReports,
   deleteSavedReport,
   getSavedReport,
 } from '@/lib/research/saved-reports'
-import { resolveRequestTenant } from '@/lib/tenant-server'
 import { trackServerEvent } from '@/lib/funnel-events-server'
 import { parseResearchProfile } from '@/lib/intelligence/types'
 import { buildSourcedReport } from '@/lib/intelligence/research-report'
 
 export const dynamic = 'force-dynamic'
+
+function noActiveWorkspace() {
+  return NextResponse.json({ error: 'No active workspace selected.' }, { status: 403 })
+}
+
+function writeForbidden() {
+  return NextResponse.json(
+    {
+      status: 'error',
+      reason: 'Only workspace owners and admins can save or change saved reports.',
+      code: 'saved_report_forbidden',
+    },
+    { status: 403 },
+  )
+}
 
 async function jsonBody(req: NextRequest): Promise<unknown> {
   try {
@@ -46,8 +62,9 @@ export async function POST(req: NextRequest) {
   const limited = guardStateChange(req, 'research:saved-reports:write')
   if (limited) return limited
 
-  const tenantId = await requiredTenantId()
-  if (!tenantId) return NextResponse.json({ error: 'No active workspace selected.' }, { status: 403 })
+  const caller = await requiredSavedReportWriteContext()
+  if (!caller) return noActiveWorkspace()
+  if (!canWriteSavedReports(caller.role)) return writeForbidden()
 
   const body = await jsonBody(req)
   if (!body || typeof body !== 'object') return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 })
@@ -64,15 +81,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Could not generate the report body.' }, { status: 500 })
   }
 
-  const saved = await saveReport(tenantId, { profile, report })
+  const saved = await saveReport(caller.tenantId, { profile, report })
   if (!saved.ok) return NextResponse.json({ status: 'error', reason: 'Unable to save the report.' }, { status: 502 })
 
   // Track the save only after a successful write.
-  const tenant = await resolveRequestTenant()
   await trackServerEvent({
     event_type: 'report_saved',
-    user_id: tenant.userId,
-    tenant_id: tenant.active.status === 'active' ? tenant.active.tenantId : null,
+    user_id: caller.userId,
+    tenant_id: caller.tenantId,
     source_route: '/api/research/saved-reports',
   })
 
@@ -83,13 +99,14 @@ export async function DELETE(req: NextRequest) {
   const limited = guardStateChange(req, 'research:saved-reports:write')
   if (limited) return limited
 
-  const tenantId = await requiredTenantId()
-  if (!tenantId) return NextResponse.json({ error: 'No active workspace selected.' }, { status: 403 })
+  const caller = await requiredSavedReportWriteContext()
+  if (!caller) return noActiveWorkspace()
+  if (!canWriteSavedReports(caller.role)) return writeForbidden()
 
   const id = req.nextUrl.searchParams.get('id')
   if (!id) return NextResponse.json({ error: 'id is required.' }, { status: 400 })
 
-  const deleted = await deleteSavedReport(tenantId, id)
+  const deleted = await deleteSavedReport(caller.tenantId, id)
   if (!deleted.ok) return NextResponse.json({ status: 'error', reason: 'Unable to delete the report.' }, { status: 502 })
   if (!deleted.value.deleted) return NextResponse.json({ status: 'error', reason: 'No visible report to delete.' }, { status: 404 })
   return NextResponse.json({ status: 'ok' })

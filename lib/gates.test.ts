@@ -666,11 +666,14 @@ describe('browser E2E stays outside the product and never cleans production', ()
         .map((entry) => join(e2eRoot, entry))
     : []
 
-  it('does not import service_role or destructive reset helpers into E2E code', () => {
+  it('does not import service_role or direct database reset helpers into E2E code', () => {
     for (const file of files) {
       const src = readFileSync(file, 'utf8')
       expect(src, file).not.toMatch(/@\/lib\/supabase\/admin|createAdminClient|SUPABASE_SERVICE_ROLE_KEY/)
-      expect(src, file).not.toMatch(/\.delete\s*\(|\.update\s*\(/)
+      // The authorised write suite cleans up through the product API, so
+      // `page.request.delete(...)` is allowed. A direct query-builder delete or
+      // update is not: that is the production-reset path this gate forbids.
+      expect(src, file).not.toMatch(/(?<!request)\.delete\s*\(|(?<!request)\.update\s*\(/)
     }
   })
 

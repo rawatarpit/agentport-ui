@@ -8,6 +8,7 @@
  */
 
 import { createClient } from '@/lib/supabase/server'
+import { canManageWorkspace } from '@/lib/tenant'
 import { resolveRequestTenant } from '@/lib/tenant-server'
 import {
   emptyProfile,
@@ -168,6 +169,32 @@ export async function deleteSavedReport(
     .select('id')
   if (error) return { ok: false, reason: 'Unable to delete the report.' }
   return { ok: true, value: { deleted: Array.isArray(data) && data.length > 0 } }
+}
+
+export type SavedReportWriteContext = {
+  tenantId: string
+  userId: string | null
+  role: string
+}
+
+/**
+ * Keep the route refusal in step with the RLS write policy. The database is
+ * still the authority; this check exists so a viewer gets a specific 403
+ * instead of an opaque 502 after the insert is rejected.
+ */
+export function canWriteSavedReports(role: string | null): boolean {
+  return canManageWorkspace(role)
+}
+
+/** Resolve the selected tenant and membership role from the session, never the body. */
+export async function requiredSavedReportWriteContext(): Promise<SavedReportWriteContext | null> {
+  const tenant = await resolveRequestTenant()
+  if (tenant.active.status !== 'active') return null
+  return {
+    tenantId: tenant.active.tenantId,
+    userId: tenant.userId,
+    role: tenant.active.membership.role,
+  }
 }
 
 export async function requiredTenantId(): Promise<string | null> {

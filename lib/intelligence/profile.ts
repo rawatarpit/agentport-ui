@@ -1,4 +1,5 @@
 import { getTenantProfileDb } from '@/lib/durable-store'
+import { savedReportAccess, type SavedReportAccess } from '@/lib/research/saved-report-access'
 import { createClient } from '@/lib/supabase/server'
 import { resolveRequestTenant } from '@/lib/tenant-server'
 import { cleanText, emptyProfile, profileFromRecord, type ResearchProfile } from './types'
@@ -23,6 +24,8 @@ export type TenantProfileRead = {
   metadataFound: boolean
   /** The RLS read itself failed. An empty row is not a failure. */
   readFailed: boolean
+  /** Server-derived control visibility; the API and RLS remain authoritative. */
+  savedReportAccess: SavedReportAccess
 }
 
 /**
@@ -52,10 +55,17 @@ export function profileFromTenant(
 export async function readTenantResearchProfile(): Promise<TenantProfileRead> {
   const tenant = await resolveRequestTenant()
   if (tenant.active.status !== 'active') {
-    return { tenantId: null, profile: emptyProfile(), metadataFound: false, readFailed: false }
+    return {
+      tenantId: null,
+      profile: emptyProfile(),
+      metadataFound: false,
+      readFailed: false,
+      savedReportAccess: savedReportAccess(tenant.active),
+    }
   }
 
   const tenantId = tenant.active.tenantId
+  const access = savedReportAccess(tenant.active)
   const db = createClient()
   let row: Partial<TenantMetadataRow> | null = null
   let readFailed = false
@@ -78,9 +88,9 @@ export async function readTenantResearchProfile(): Promise<TenantProfileRead> {
   // it, so the site address cannot widen custody here.
   const site = readFailed ? null : await getTenantProfileDb(tenantId)
   if (row === null && !site?.websiteUrl) {
-    return { tenantId, profile: emptyProfile(), metadataFound: false, readFailed }
+    return { tenantId, profile: emptyProfile(), metadataFound: false, readFailed, savedReportAccess: access }
   }
 
   const profile = profileFromTenant(row, site?.websiteUrl ?? null)
-  return { tenantId, profile, metadataFound: row !== null, readFailed }
+  return { tenantId, profile, metadataFound: row !== null, readFailed, savedReportAccess: access }
 }

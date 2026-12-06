@@ -12,7 +12,7 @@ import {
 } from '@/lib/hosted-intelligence/prospect-session'
 import { normalizeHostedCompletedReport } from '@/lib/hosted-intelligence/adapters/hosted-report'
 import { profileFromHostedReport, savedReportIdForClaim } from '@/lib/hosted-intelligence/claim'
-import { getSavedReport, rollbackCompatibleSavedReport, saveReport } from '@/lib/research/saved-reports'
+import { canWriteSavedReports, getSavedReport, rollbackCompatibleSavedReport, saveReport } from '@/lib/research/saved-reports'
 import { trackServerEvent } from '@/lib/funnel-events-server'
 import {
   custodyErrorResponse,
@@ -62,7 +62,7 @@ export async function POST(req: NextRequest) {
   }
   const tenantId = active.tenantId
   const role = active.membership.role
-  if (role !== 'owner' && role !== 'admin') {
+  if (!canWriteSavedReports(role)) {
     return NextResponse.json(
       { status: 'error', reason: 'Only workspace owners and admins can save reports.', code: 'report_claim_forbidden' },
       { status: 403 },

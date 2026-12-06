@@ -1,12 +1,12 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { guardStateChange } from '@/lib/request-guard'
 import {
-  requiredTenantId,
+  canWriteSavedReports,
   getSavedReport,
+  requiredSavedReportWriteContext,
   saveReport,
 } from '@/lib/research/saved-reports'
 import { buildSourcedReport } from '@/lib/intelligence/research-report'
-import { resolveRequestTenant } from '@/lib/tenant-server'
 import { trackServerEvent } from '@/lib/funnel-events-server'
 
 export const dynamic = 'force-dynamic'
@@ -23,13 +23,22 @@ export async function POST(
   const limited = guardStateChange(req, 'research:saved-reports:write')
   if (limited) return limited
 
-  const tenant = await resolveRequestTenant()
-  const tenantId = await requiredTenantId()
-  if (!tenantId) {
+  const caller = await requiredSavedReportWriteContext()
+  if (!caller) {
     return NextResponse.json({ error: 'No active workspace selected.' }, { status: 403 })
   }
+  if (!canWriteSavedReports(caller.role)) {
+    return NextResponse.json(
+      {
+        status: 'error',
+        reason: 'Only workspace owners and admins can save or change saved reports.',
+        code: 'saved_report_forbidden',
+      },
+      { status: 403 },
+    )
+  }
 
-  const row = await getSavedReport(tenantId, params.id)
+  const row = await getSavedReport(caller.tenantId, params.id)
   if (!row.ok) {
     return NextResponse.json({ status: 'error', reason: 'Unable to load saved reports.' }, { status: 502 })
   }
@@ -47,7 +56,7 @@ export async function POST(
 
   const regenerated = await buildSourcedReport(row.value.profile)
 
-  const saved = await saveReport(tenantId, {
+  const saved = await saveReport(caller.tenantId, {
     profile: row.value.profile,
     report: regenerated,
   })
@@ -58,8 +67,8 @@ export async function POST(
   // Track the refresh only after a successful save.
   await trackServerEvent({
     event_type: 'report_refreshed',
-    user_id: tenant.userId,
-    tenant_id: tenant.active.status === 'active' ? tenant.active.tenantId : null,
+    user_id: caller.userId,
+    tenant_id: caller.tenantId,
     source_route: '/api/research/saved-reports/%5Bid%5D/refresh',
   })
 

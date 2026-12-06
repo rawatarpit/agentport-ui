@@ -3,9 +3,11 @@ import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
+  canWriteSavedReports,
   deleteSavedReport,
   getSavedReport,
   listSavedReports,
+  requiredSavedReportWriteContext,
   rollbackCompatibleSavedReport,
   saveReport,
   savedReportKind,
@@ -13,11 +15,23 @@ import {
 
 type QueryCall = { table: string; operation: string; filters: Array<[string, string]>; insert: boolean }
 
+type MockTenant = {
+  userId: string | null
+  active:
+    | { status: 'active'; tenantId: string; membership: { role: string } }
+    | { status: 'selection_required' }
+    | { status: 'denied' }
+}
+
 const h = vi.hoisted(() => ({
   calls: [] as QueryCall[],
   rows: [] as unknown[],
   inserted: [] as Record<string, unknown>[],
   error: null as { message: string; code?: string } | null,
+  tenant: {
+    userId: 'user-1',
+    active: { status: 'active', tenantId: 'tenant-1', membership: { role: 'owner' } },
+  } as MockTenant,
 }))
 
 vi.mock('@/lib/supabase/server', () => ({
@@ -52,7 +66,7 @@ vi.mock('@/lib/supabase/server', () => ({
   }),
 }))
 
-vi.mock('@/lib/tenant-server', () => ({ resolveRequestTenant: async () => ({ active: { status: 'active' } }) }))
+vi.mock('@/lib/tenant-server', () => ({ resolveRequestTenant: async () => h.tenant }))
 
 const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'saved-reports.ts'), 'utf8')
 
@@ -61,6 +75,10 @@ beforeEach(() => {
   h.rows = []
   h.inserted = []
   h.error = null
+  h.tenant = {
+    userId: 'user-1',
+    active: { status: 'active', tenantId: 'tenant-1', membership: { role: 'owner' } },
+  }
 })
 
 describe('saved report reads stay inside the caller tenant', () => {
@@ -161,5 +179,43 @@ describe('saved report reads stay inside the caller tenant', () => {
     expect(await getSavedReport('tenant-1', 'other-tenant-report')).toEqual({ ok: true, value: null })
     h.error = { message: 'connection lost' }
     expect((await getSavedReport('tenant-1', 'report-1')).ok).toBe(false)
+  })
+})
+
+describe('saved report write authorization', () => {
+  it('takes tenant, user and role from the session, not the request', async () => {
+    h.tenant = {
+      userId: 'user-1',
+      active: { status: 'active', tenantId: 'tenant-1', membership: { role: 'admin' } },
+    }
+
+    expect(await requiredSavedReportWriteContext()).toEqual({
+      tenantId: 'tenant-1',
+      userId: 'user-1',
+      role: 'admin',
+    })
+    expect(canWriteSavedReports('owner')).toBe(true)
+    expect(canWriteSavedReports('admin')).toBe(true)
+  })
+
+  it('returns a viewer context but refuses the write', async () => {
+    h.tenant = {
+      userId: 'user-1',
+      active: { status: 'active', tenantId: 'tenant-1', membership: { role: 'viewer' } },
+    }
+
+    expect(await requiredSavedReportWriteContext()).toEqual({
+      tenantId: 'tenant-1',
+      userId: 'user-1',
+      role: 'viewer',
+    })
+    expect(canWriteSavedReports('viewer')).toBe(false)
+    expect(canWriteSavedReports(null)).toBe(false)
+  })
+
+  it.each(['selection_required', 'denied'] as const)('returns null when the tenant is %s', async (status) => {
+    h.tenant = { userId: 'user-1', active: { status } }
+
+    expect(await requiredSavedReportWriteContext()).toBeNull()
   })
 })
