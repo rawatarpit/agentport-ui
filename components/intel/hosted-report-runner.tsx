@@ -3,9 +3,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { HostedReportView } from '@/components/intel/hosted-report-view'
+import { ResearchWaitingPanel } from '@/components/intel/research-waiting'
 import { Callout } from '@/components/ui/callout'
 import { isHostedReport, type HostedReport } from '@/lib/intelligence/types'
 import type { PublicHostedJobStatus } from '@/lib/intelligence/hosted-public'
+import { isWaitingStatus, stageIndexFor, type WaitingStatus } from '@/lib/intelligence/waiting'
 
 type JobResponse = {
   requestId?: string
@@ -51,7 +53,9 @@ export function HostedReportRunner({
   signedIn?: boolean
   canClaim?: boolean
 }) {
-  const [status, setStatus] = useState<PublicHostedJobStatus | 'unknown'>('unknown')
+  const [status, setStatus] = useState<WaitingStatus>('connecting')
+  const [elapsed, setElapsed] = useState(0)
+  const [furthestStage, setFurthestStage] = useState(-1)
   const [report, setReport] = useState<HostedReport | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [revoked, setRevoked] = useState(false)
@@ -94,6 +98,8 @@ export function HostedReportRunner({
       }
       setStatus(nextStatus)
       setError(null)
+      const stage = stageIndexFor(nextStatus)
+      if (stage >= 0) setFurthestStage((prev) => Math.max(prev, stage))
       if (nextStatus === 'completed' && isHostedReport(body.report)) {
         setReport(body.report)
         return false
@@ -132,6 +138,14 @@ export function HostedReportRunner({
       if (timer.current) clearTimeout(timer.current)
     }
   }, [load])
+
+  // Count how long this page has been watching. It is a factual clock for the
+  // reader, not a completion estimate: the worker never reports a percentage.
+  useEffect(() => {
+    if (!isWaitingStatus(status)) return
+    const id = setInterval(() => setElapsed((seconds) => seconds + 1), 1000)
+    return () => clearInterval(id)
+  }, [status])
 
   const claimReport = useCallback(async () => {
     if (!report || revokedRef.current || claimInFlight.current) return
@@ -326,41 +340,32 @@ export function HostedReportRunner({
   }
 
   return (
-    <div className="panel p-6 sm:p-8" aria-live="polite">
-      <p className="label">Hosted research</p>
-      <h1 className="mt-3 font-display text-[26px] leading-tight text-bone">
-        {status === 'unknown' ? 'Research status is unknown' : `Research is ${status}`}
-      </h1>
-      <p className="mt-3 max-w-[72ch] text-[13px] leading-relaxed text-bone-dim">
-        {status === 'queued' || status === 'claimed' || status === 'running'
-          ? 'The hosted worker has accepted the request. No completion estimate is shown and no partial report is invented.'
-          : 'No completed report is available yet. Nothing is filled in with a plausible number.'}
-      </p>
-      <p className="mt-2 font-mono text-[11px] text-bone-faint">Request {requestId}</p>
+    <ResearchWaitingPanel
+      requestId={requestId}
+      status={status}
+      elapsedSeconds={elapsed}
+      furthestStage={furthestStage}
+    >
       {error ? (
-        <div className="mt-5">
-          <Callout tone="warning" title="Research could not be shown">
-            {error}
-          </Callout>
-        </div>
+        <Callout tone="warning" title="Research could not be shown">
+          {error}
+        </Callout>
       ) : null}
       {revokeMessage ? (
-        <div className="mt-5">
-          <Callout
-            tone={revoked ? 'info' : 'warning'}
-            title={
-              revoked && revokeUnconfirmed
-                ? 'Browser link removed; hosted revocation unconfirmed'
-                : revoked
-                  ? 'Research session ended'
-                  : 'Research session not ended'
-            }
-          >
-            {revokeMessage}
-          </Callout>
-        </div>
+        <Callout
+          tone={revoked ? 'info' : 'warning'}
+          title={
+            revoked && revokeUnconfirmed
+              ? 'Browser link removed; hosted revocation unconfirmed'
+              : revoked
+                ? 'Research session ended'
+                : 'Research session not ended'
+          }
+        >
+          {revokeMessage}
+        </Callout>
       ) : null}
-      <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 font-mono text-[11px]">
+      <div className="flex flex-wrap gap-x-5 gap-y-2 font-mono text-[11px]">
         <Link href="/intelligence" className="link">
           Start over
         </Link>
@@ -368,6 +373,6 @@ export function HostedReportRunner({
           End this research session
         </button>
       </div>
-    </div>
+    </ResearchWaitingPanel>
   )
 }
