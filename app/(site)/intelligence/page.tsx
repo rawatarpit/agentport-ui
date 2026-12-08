@@ -72,9 +72,11 @@ export default function IntelligencePage({ searchParams }: { searchParams: Searc
             Scope one decision. Read one honest brief.
           </h1>
           <p className="prose-bone max-w-[68ch] text-[14px]">
-            Three questions turn your market, business context and agent goal into a hosted research brief. The
-            report separates what your answers support, what public sources prove and what stays unknown. No AI
-            traffic or search visibility measurement exists here; the request runs research, not a merchant capability.
+            Three questions turn your business, the customers you serve and the decision you are scoping into a hosted
+            research brief. We derive the research category and geography from those answers, so you are not asked to
+            translate your business into our taxonomy. The report separates what your answers support, what public
+            sources prove and what stays unknown. No AI traffic or search visibility measurement exists here; the
+            request runs research, not a merchant capability.
           </p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-[11px]">
             <TrackedCta href="#preview-form" event="intelligence_continue" className="link">

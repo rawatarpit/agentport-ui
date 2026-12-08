@@ -84,18 +84,20 @@ export function HostedResearch({ initialProfile }: { initialProfile: ResearchPro
 
   const industryOptions: SelectOption[] = useMemo(
     () => [
-      { value: '', label: taxonomy ? 'Choose a research category' : 'Research categories unavailable' },
+      { value: '', label: taxonomy ? 'Choose the closest research area' : 'Research categories unavailable' },
       ...(taxonomy?.industries.map((item) => ({ value: item.id, label: item.label })) ?? []),
     ],
     [taxonomy],
   )
   const geographyOptions: SelectOption[] = useMemo(
     () => [
-      { value: '', label: taxonomy ? 'Choose a research geography' : 'Research geographies unavailable' },
+      { value: '', label: taxonomy ? 'Choose the closest research geography' : 'Research geographies unavailable' },
       ...(taxonomy?.geographies.map((item) => ({ value: item.id, label: item.label })) ?? []),
     ],
     [taxonomy],
   )
+  const industryLabel = taxonomy?.industries.find((item) => item.id === industryId)?.label ?? null
+  const geographyLabel = taxonomy?.geographies.find((item) => item.id === geographyId)?.label ?? null
 
   const loadJob = useCallback(async (id: string) => {
     try {
@@ -245,15 +247,39 @@ export function HostedResearch({ initialProfile }: { initialProfile: ResearchPro
       </Callout>
 
       <section className="panel p-5 sm:p-7 space-y-4">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor="hosted-industry" className="field-label">Research category</label>
-            <Select id="hosted-industry" size="lg" options={industryOptions} value={industryId} disabled={!taxonomy} onChange={setIndustryId} />
-          </div>
-          <div>
-            <label htmlFor="hosted-geography" className="field-label">Research geography</label>
-            <Select id="hosted-geography" size="lg" options={geographyOptions} value={geographyId} disabled={!taxonomy} onChange={setGeographyId} />
-          </div>
+        <div className="rounded-xl border border-ink-line bg-ink/30 p-4">
+          <p className="label">Research scope</p>
+          {industryId && geographyId ? (
+            <>
+              <p className="mt-2 text-[13px] text-bone">
+                {industryLabel ?? industryId} · {geographyLabel ?? geographyId}
+              </p>
+              <p className="mt-1 text-[11px] leading-relaxed text-bone-faint">
+                Set from your workspace profile. You are not asked to pick a research category.
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="mt-2 text-[12px] leading-relaxed text-bone-dim">
+                We couldn&apos;t map your profile to a research scope yet. Choose the closest area so the hosted worker
+                can run it.
+              </p>
+              <div className="mt-3 grid gap-4 sm:grid-cols-2">
+                {!industryId ? (
+                  <div>
+                    <label htmlFor="hosted-industry" className="field-label">Closest research area</label>
+                    <Select id="hosted-industry" size="lg" options={industryOptions} value={industryId} disabled={!taxonomy} onChange={setIndustryId} />
+                  </div>
+                ) : null}
+                {!geographyId ? (
+                  <div>
+                    <label htmlFor="hosted-geography" className="field-label">Closest research geography</label>
+                    <Select id="hosted-geography" size="lg" options={geographyOptions} value={geographyId} disabled={!taxonomy} onChange={setGeographyId} />
+                  </div>
+                ) : null}
+              </div>
+            </>
+          )}
         </div>
         <button onClick={start} disabled={busy || !industryId || !geographyId} className="btn btn-primary px-4 py-2.5">
           {busy && !requestId ? 'Starting research…' : 'Run hosted research'}

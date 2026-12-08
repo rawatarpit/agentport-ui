@@ -17,11 +17,6 @@ async function chooseFamily(page: Page): Promise<void> {
   await page.getByRole('option', { name: 'Retail & E-commerce' }).click()
 }
 
-async function chooseTaxonomy(page: Page, id: 'brief-industry' | 'brief-geography'): Promise<void> {
-  await page.locator(`#${id}`).click()
-  await page.locator(`#${id}-listbox [role="option"]`).nth(1).click()
-}
-
 function skipMissing(condition: boolean, code: string, detail: string): void {
   if (condition) test.skip(true, blockedReason(test.info().title, code, detail))
 }
@@ -78,10 +73,13 @@ test('public answer handoff creates a real hosted research request', async ({ pa
     'A live hosted contract and a durable-row reset contract are required before creating a real request.',
   )
   await page.goto('/intelligence')
-  await expect(page.locator('#brief-industry')).toBeEnabled()
   await chooseFamily(page)
-  await chooseTaxonomy(page, 'brief-industry')
-  await chooseTaxonomy(page, 'brief-geography')
+  await page.locator('#geography').fill('India')
+  // The research scope is derived from the answers; there is no separate
+  // research-category question to answer. Wait for the hosted taxonomy to
+  // resolve before submitting.
+  await expect(page.getByText('Research scope')).toBeVisible()
+  await expect(page.getByText('Retail and E-commerce')).toBeVisible()
   // The company field lives on step 2 of a zero-indexed form; advance to it
   // before filling, then advance to the final question.
   await continueTo(page, 1)

@@ -12,7 +12,14 @@ const taxonomy: PublicHostedTaxonomy = {
     { id: 'retail_ecommerce', label: 'Retail & ecommerce', researchQuestions: [] },
     { id: 'financial_services', label: 'Financial services', researchQuestions: [] },
   ],
-  geographies: [{ id: 'india', label: 'India' }],
+  geographies: [
+    { id: 'worldwide', label: 'Worldwide' },
+    { id: 'india', label: 'India' },
+    { id: 'australia', label: 'Australia' },
+    { id: 'united_states', label: 'United States' },
+    { id: 'united_kingdom', label: 'United Kingdom' },
+    { id: 'united_arab_emirates', label: 'United Arab Emirates' },
+  ],
   dimensions: [],
 }
 
@@ -44,5 +51,20 @@ describe('hosted public taxonomy matching', () => {
     expect(matchHostedIndustryId(taxonomy, 'aerospace')).toBeNull()
     expect(matchHostedGeographyId(taxonomy, 'India')).toBe('india')
     expect(matchHostedGeographyId(taxonomy, 'Brazil')).toBeNull()
+  })
+
+  it('resolves country shorthand to the right geography and not a substring neighbour', () => {
+    expect(matchHostedGeographyId(taxonomy, 'US')).toBe('united_states')
+    expect(matchHostedGeographyId(taxonomy, 'USA')).toBe('united_states')
+    expect(matchHostedGeographyId(taxonomy, 'U.S.')).toBe('united_states')
+    expect(matchHostedGeographyId(taxonomy, 'UK')).toBe('united_kingdom')
+    expect(matchHostedGeographyId(taxonomy, 'UAE')).toBe('united_arab_emirates')
+    // "US" must never fall through to "Australia" via a substring match.
+    expect(matchHostedGeographyId(taxonomy, 'US')).not.toBe('australia')
+  })
+
+  it('offers a worldwide research scope from plain language', () => {
+    expect(matchHostedGeographyId(taxonomy, 'worldwide')).toBe('worldwide')
+    expect(matchHostedGeographyId(taxonomy, 'Global')).toBe('worldwide')
   })
 })

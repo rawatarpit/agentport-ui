@@ -46,11 +46,27 @@ export function isPublicHostedTaxonomy(value: unknown): value is PublicHostedTax
 }
 
 const INDUSTRY_KEYWORDS: Record<string, string[]> = {
-  retail_ecommerce: ['retail', 'e-commerce', 'ecommerce', 'online shop', 'consumer goods', 'specialty retail'],
-  manufacturing: ['manufactur', 'industrial', 'factory', 'production'],
-  financial_services: ['financial', 'bank', 'insurance', 'fintech', 'payments'],
-  healthcare: ['health', 'medical', 'pharma', 'hospital', 'clinic'],
-  logistics_supply_chain: ['logistics', 'supply chain', 'shipping', 'freight', 'warehouse', 'transport'],
+  retail_ecommerce: [
+    'retail', 'e-commerce', 'ecommerce', 'online shop', 'consumer goods', 'specialty retail',
+    'grocery', 'fashion', 'electronics', 'furniture', 'store', 'shop',
+  ],
+  manufacturing: ['manufactur', 'industrial', 'factory', 'production', 'components', 'materials'],
+  financial_services: [
+    'financial', 'bank', 'insurance', 'fintech', 'payments', 'lending', 'wealth',
+    'capital markets', 'asset management',
+  ],
+  healthcare: [
+    'health', 'medical', 'pharma', 'hospital', 'clinic', 'dental', 'diagnostics', 'wellness',
+  ],
+  logistics_supply_chain: [
+    'logistics', 'supply chain', 'shipping', 'freight', 'warehouse', 'transport', 'fleet', 'customs',
+    'last mile',
+  ],
+  technology_saas: [
+    'technology', 'tech', 'software', 'saas', 'cloud', 'edge computing', 'enterprise software',
+    'developer tools', 'infrastructure', 'platform', 'api', 'it services', 'artificial intelligence',
+    'machine learning',
+  ],
 }
 
 export function matchHostedIndustryId(taxonomy: PublicHostedTaxonomy, input: unknown): string | null {
@@ -75,17 +91,70 @@ export function matchHostedIndustryId(taxonomy: PublicHostedTaxonomy, input: unk
   return keyword?.id ?? null
 }
 
+function normalizeGeographyText(value: string): string {
+  return value
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+}
+
+// Common shorthand the user types that is not a label substring. Keys are
+// normalized, so "U.S." becomes "u s" before lookup.
+const GEOGRAPHY_ALIASES: Record<string, string> = {
+  worldwide: 'worldwide',
+  world: 'worldwide',
+  global: 'worldwide',
+  international: 'worldwide',
+  anywhere: 'worldwide',
+  us: 'united_states',
+  usa: 'united_states',
+  'u s': 'united_states',
+  'u s a': 'united_states',
+  america: 'united_states',
+  'united states of america': 'united_states',
+  uk: 'united_kingdom',
+  'u k': 'united_kingdom',
+  gb: 'united_kingdom',
+  britain: 'united_kingdom',
+  'great britain': 'united_kingdom',
+  england: 'united_kingdom',
+  uae: 'united_arab_emirates',
+  'u a e': 'united_arab_emirates',
+  emirates: 'united_arab_emirates',
+  korea: 'south_korea',
+}
+
 export function matchHostedGeographyId(taxonomy: PublicHostedTaxonomy, input: unknown): string | null {
   if (typeof input !== 'string') return null
-  const needle = input.trim().toLowerCase()
-  if (!needle) return null
+  const raw = input.trim().toLowerCase()
+  if (!raw) return null
+  const needle = normalizeGeographyText(input)
+
   const exact = taxonomy.geographies.find(
-    (geography) => geography.id.toLowerCase() === needle || geography.label.toLowerCase() === needle,
+    (geography) =>
+      geography.id.toLowerCase() === raw ||
+      geography.label.toLowerCase() === raw ||
+      normalizeGeographyText(geography.id) === needle ||
+      normalizeGeographyText(geography.label) === needle,
   )
   if (exact) return exact.id
-  const partial = taxonomy.geographies.find(
-    (geography) =>
-      geography.label.toLowerCase().includes(needle) || needle.includes(geography.label.toLowerCase()),
-  )
-  return partial?.id ?? null
+
+  const aliasId = GEOGRAPHY_ALIASES[needle]
+  if (aliasId) {
+    const aliased = taxonomy.geographies.find((geography) => geography.id === aliasId)
+    if (aliased) return aliased.id
+  }
+
+  // Whole-word match only. A substring match would map "US" to "Australia" and
+  // "Guinea" to "Equatorial Guinea"; with ~200 countries that is not safe.
+  const tokens = needle.split(' ').filter(Boolean)
+  const wordMatches = taxonomy.geographies
+    .filter((geography) => {
+      const labelTokens = normalizeGeographyText(geography.label).split(' ').filter(Boolean)
+      return tokens.every((token) => labelTokens.includes(token))
+    })
+    .sort((a, b) => a.label.length - b.label.length)
+  return wordMatches[0]?.id ?? null
 }

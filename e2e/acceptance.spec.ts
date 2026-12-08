@@ -26,22 +26,15 @@ const needsHostedIsolation = () =>
 const needsGitHub = () => !process.env.E2E_GITHUB_INSTALLATION_ID
 const needsSharedCustody = () => process.env.E2E_SHARED_CUSTODY_ENTITLEMENT !== 'delivered'
 
-async function chooseTaxonomy(page: import('@playwright/test').Page, id: 'brief-industry' | 'brief-geography') {
-  await page.locator(`#${id}`).click()
-  await page.locator(`#${id}-listbox [role="option"]`).nth(1).click()
-}
-
 function skipMissing(condition: boolean, code: string, detail: string): void {
   if (condition) test.skip(true, blockedReason(test.info().title, code, detail))
 }
 
 async function startHostedRequest(page: import('@playwright/test').Page): Promise<void> {
   await page.goto('/intelligence')
-  await expect(page.locator('#brief-industry')).toBeEnabled()
   await page.locator('#industry').fill('Specialty retail')
   await page.locator('#geography').fill('India')
-  await chooseTaxonomy(page, 'brief-industry')
-  await chooseTaxonomy(page, 'brief-geography')
+  await expect(page.getByText('Retail and E-commerce')).toBeVisible()
   await page.getByRole('button', { name: 'Continue' }).click()
   await page.getByRole('button', { name: 'Continue' }).click()
   await page.getByRole('button', { name: 'Run hosted research' }).click()
@@ -77,8 +70,9 @@ test('02 business profile submission', async ({ page }) => {
     'No live hosted Intelligence taxonomy contract was supplied to this acceptance run.',
   )
   await page.goto('/intelligence')
-  await expect(page.locator('#brief-industry')).toBeEnabled()
-  await expect(page.locator('#brief-geography')).toBeEnabled()
+  await expect(page.locator('#industry')).toBeVisible()
+  await expect(page.locator('#geography')).toBeVisible()
+  await expect(page.getByText('Research scope')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Run hosted research' })).toBeVisible()
 })
 

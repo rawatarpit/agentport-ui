@@ -35,10 +35,13 @@ const customerSegmentOptions: SelectOption[] = [
   ...CUSTOMER_SEGMENTS.map((label) => ({ value: label, label })),
 ]
 
+// Client-facing questions, not taxonomy questions. The hosted research
+// category and geography are derived from these answers; the visitor is not
+// asked to translate their business into our internal taxonomy.
 const STEPS = [
-  'What market is this decision about?',
-  'What business context should the brief include?',
-  'What should agents help with?',
+  'What business are you in?',
+  'Who do you serve, and how?',
+  'What decision should agents help you make?',
 ] as const
 
 /**
@@ -103,12 +106,16 @@ export function IntelForm({ initialProfile }: { initialProfile?: ResearchProfile
     ''
   const resolvedGeographyId =
     briefGeography || (taxonomy ? matchHostedGeographyId(taxonomy, geography) : null) || ''
+  const resolvedIndustryLabel =
+    taxonomy?.industries.find((item) => item.id === resolvedIndustryId)?.label ?? null
+  const resolvedGeographyLabel =
+    taxonomy?.geographies.find((item) => item.id === resolvedGeographyId)?.label ?? null
   const industryOptions: SelectOption[] = [
-    { value: '', label: taxonomy ? 'Choose a research category' : 'Research categories unavailable' },
+    { value: '', label: taxonomy ? 'Choose the closest research area' : 'Research categories unavailable' },
     ...(taxonomy?.industries.map((item) => ({ value: item.id, label: item.label })) ?? []),
   ]
   const geographyOptions: SelectOption[] = [
-    { value: '', label: taxonomy ? 'Choose a research geography' : 'Research geographies unavailable' },
+    { value: '', label: taxonomy ? 'Choose the closest research geography' : 'Research geographies unavailable' },
     ...(taxonomy?.geographies.map((item) => ({ value: item.id, label: item.label })) ?? []),
   ]
 
@@ -156,6 +163,7 @@ export function IntelForm({ initialProfile }: { initialProfile?: ResearchProfile
     const next = INDUSTRY_FAMILIES.find((item) => item.id === value) ?? null
     setFamilyId(value)
     setSubIndustry('')
+    setBriefIndustry('')
     setError(null)
     if (next) {
       setIndustry(next.label)
@@ -165,12 +173,14 @@ export function IntelForm({ initialProfile }: { initialProfile?: ResearchProfile
 
   const handleIndustryChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setIndustry(event.target.value)
+    setBriefIndustry('')
     setError(null)
     track({ event_type: 'industry_selected' })
   }
 
   const handleGeographyChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setGeography(event.target.value)
+    setBriefGeography('')
     track({ event_type: 'geography_selected' })
   }
 
@@ -219,7 +229,7 @@ export function IntelForm({ initialProfile }: { initialProfile?: ResearchProfile
       return
     }
     if (!resolvedIndustryId || !resolvedGeographyId) {
-      setError('Choose a research category and geography from the hosted taxonomy to continue.')
+      setError('We could not map that industry or geography to a research scope. Choose the closest area under Research scope.')
       return
     }
     setSubmitting(true)
@@ -329,23 +339,7 @@ export function IntelForm({ initialProfile }: { initialProfile?: ResearchProfile
                 <p className="field-help">A shortcut only. It fills the industry answer below.</p>
               </div>
               <div>
-                <label htmlFor="brief-industry" className="field-label">Research category</label>
-                <Select
-                  id="brief-industry"
-                  size="lg"
-                  options={industryOptions}
-                  value={resolvedIndustryId}
-                  disabled={!taxonomy}
-                  onChange={setBriefIndustry}
-                />
-                <p className="field-help">
-                  {taxonomy
-                    ? 'The hosted research taxonomy decides the brief scope. Your industry answer stays in the request summary.'
-                    : 'The hosted taxonomy could not be read. No category is assumed.'}
-                </p>
-              </div>
-              <div>
-                <label htmlFor="industry" className="field-label">Industry</label>
+                <label htmlFor="industry" className="field-label">What business are you in?</label>
                 <input
                   id="industry"
                   name="industry"
@@ -365,8 +359,8 @@ export function IntelForm({ initialProfile }: { initialProfile?: ResearchProfile
                   ))}
                 </datalist>
                 <p className="field-help">
-                  Your industry, or products/services when this is blank, is the GitHub public repository
-                  search term. Do not put secrets in these fields.
+                  Your industry, or products/services when this is blank, is the public search term. Do not put
+                  secrets in these fields.
                 </p>
               </div>
               <div>
@@ -382,6 +376,79 @@ export function IntelForm({ initialProfile }: { initialProfile?: ResearchProfile
                   disabled={!family}
                   onChange={setSubIndustry}
                 />
+              </div>
+              <div>
+                <label htmlFor="products-services" className="field-label">What do you sell?</label>
+                <input
+                  id="products-services"
+                  name="productsServices"
+                  className="tf-input"
+                  maxLength={400}
+                  placeholder="e.g. Groceries, prepared food"
+                  defaultValue={initialProfile?.productsServices ?? ''}
+                  onChange={(event) => setProductsServices(event.target.value)}
+                />
+                <p className="field-help">A short list is enough. Used only when industry is blank.</p>
+              </div>
+              <div>
+                <label htmlFor="geography" className="field-label">Where do you operate?</label>
+                <input
+                  id="geography"
+                  name="country"
+                  className="tf-input"
+                  maxLength={80}
+                  autoComplete="country-name"
+                  placeholder="e.g. India"
+                  value={geography}
+                  onChange={handleGeographyChange}
+                />
+                <input type="hidden" name="geography" value={geography} />
+                <p className="field-help">Your own wording is kept in the request summary.</p>
+              </div>
+              <div className="rounded-xl border border-ink-line bg-ink/30 p-4">
+                <p className="label">Research scope</p>
+                {resolvedIndustryId && resolvedGeographyId ? (
+                  <>
+                    <p className="mt-2 text-[13px] text-bone">
+                      {resolvedIndustryLabel ?? resolvedIndustryId} · {resolvedGeographyLabel ?? resolvedGeographyId}
+                    </p>
+                    <p className="mt-1 text-[11px] leading-relaxed text-bone-faint">
+                      Set from your answers. You are not asked to pick a research category.
+                    </p>
+                  </>
+                ) : (
+                  <div className="mt-2 space-y-3">
+                    <p className="text-[12px] leading-relaxed text-bone-dim">
+                      {taxonomy
+                        ? "We couldn't map that automatically. Choose the closest area so the hosted worker can run it."
+                        : 'Research categories are unavailable. Reload before starting a brief.'}
+                    </p>
+                    {taxonomy && !resolvedIndustryId ? (
+                      <div>
+                        <label htmlFor="brief-industry" className="field-label">Closest research area</label>
+                        <Select
+                          id="brief-industry"
+                          size="lg"
+                          options={industryOptions}
+                          value={briefIndustry}
+                          onChange={setBriefIndustry}
+                        />
+                      </div>
+                    ) : null}
+                    {taxonomy && !resolvedGeographyId ? (
+                      <div>
+                        <label htmlFor="brief-geography" className="field-label">Closest research geography</label>
+                        <Select
+                          id="brief-geography"
+                          size="lg"
+                          options={geographyOptions}
+                          value={briefGeography}
+                          onChange={setBriefGeography}
+                        />
+                      </div>
+                    ) : null}
+                  </div>
+                )}
               </div>
             </div>
 
@@ -421,59 +488,8 @@ export function IntelForm({ initialProfile }: { initialProfile?: ResearchProfile
               <p className="field-help">Used only to interpret the preview and, after signup, in your own saved profile.</p>
             </div>
 
-            <div data-step={0} hidden={step !== 0} className={`max-w-2xl ${step === 0 ? stepAnim : ''}`}>
-              <label htmlFor="geography" className="field-label">Geography / country</label>
-              <input
-                id="geography"
-                name="country"
-                data-autofocus
-                className="tf-input"
-                maxLength={80}
-                autoComplete="country-name"
-                placeholder="e.g. India"
-                value={geography}
-                onChange={handleGeographyChange}
-              />
-              <input type="hidden" name="geography" value={geography} />
-                <p className="field-help">
-                  Your own wording is kept in the request summary. The hosted taxonomy still decides the research scope.
-                </p>
-
-                <div>
-                  <label htmlFor="brief-geography" className="field-label">Research geography</label>
-                  <Select
-                    id="brief-geography"
-                    size="lg"
-                    options={geographyOptions}
-                    value={resolvedGeographyId}
-                    disabled={!taxonomy}
-                    onChange={setBriefGeography}
-                  />
-                  <p className="field-help">
-                    {taxonomy
-                      ? 'Only geographies returned by the hosted worker can be selected.'
-                      : 'The hosted taxonomy could not be read. No geography is assumed.'}
-                  </p>
-                </div>
-              </div>
-
-            <div data-step={0} hidden={step !== 0} className={`max-w-2xl ${step === 0 ? stepAnim : ''}`}>
-              <label htmlFor="products-services" className="field-label">Products / services</label>
-              <input
-                id="products-services"
-                name="productsServices"
-                data-autofocus
-                className="tf-input"
-                maxLength={400}
-                placeholder="e.g. Groceries, prepared food"
-                defaultValue={initialProfile?.productsServices ?? ''}
-                onChange={(event) => setProductsServices(event.target.value)}
-              />
-              <p className="field-help">A short list is enough. If industry is blank, this becomes the public search term.</p>
-            </div>
-
             <div data-step={2} hidden={step !== 2} className={`max-w-2xl ${step === 2 ? stepAnim : ''}`}>
-              <label htmlFor="objective" className="field-label">What would you like agents to help with?</label>
+              <label htmlFor="objective" className="field-label">What decision should agents help you make?</label>
               <textarea
                 id="objective"
                 name="objective"
@@ -484,7 +500,10 @@ export function IntelForm({ initialProfile }: { initialProfile?: ResearchProfile
                 defaultValue={initialProfile?.objectives.join(', ') ?? ''}
                 onChange={(event) => setObjective(event.target.value)}
               />
-              <p className="field-help">Separate several aims with commas. They become interpretation inputs, not evidence.</p>
+              <p className="field-help">
+                Name the outcome and the customer journey it touches. Separate several aims with commas. These are
+                interpretation inputs, not evidence.
+              </p>
             </div>
 
             <div data-step={1} hidden={step !== 1} className={`max-w-2xl ${step === 1 ? stepAnim : ''}`}>
