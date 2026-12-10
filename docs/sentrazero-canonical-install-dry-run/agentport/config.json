@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "generatedBy": "agentport",
+  "tenantId": "TENANT_ID_FROM_CANONICAL_ONBOARDING",
+  "business": "SentraZero",
+  "businessDescription": "Governed, auditable access to this business's capabilities for AI agents.",
+  "siteUrl": "https://www.sentrazero.com",
+  "agentGuidesDir": "agent",
+  "workerUrl": "https://governor.agentport.example/t/TENANT_ID_FROM_CANONICAL_ONBOARDING",
+  "manifestUrl": "https://governor.agentport.example/t/TENANT_ID_FROM_CANONICAL_ONBOARDING/.well-known/agent.json",
+  "executeUrl": "https://governor.agentport.example/t/TENANT_ID_FROM_CANONICAL_ONBOARDING/.well-known/agent/invoke",
+  "manifestSha256": "59eed6e1b012b37c811c8aff92535677db7422d0368d4a824302ac9159235ab8",
+  "manifestMode": "redirect",
+  "packageRoot": ".",
+  "publishDir": "public",
+  "issuedAt": "2026-12-05T00:00:00.000Z",
+  "enforcement": "hosted",
+  "note": "Discovery only. No policy decision, credential, ledger, approval queue or execution path lives here."
+}

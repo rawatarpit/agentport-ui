@@ -1,0 +1,22 @@
+{
+  "ok": true,
+  "files": [
+    "agentport/config.json",
+    "agentport/publish.mjs",
+    "agentport/verify.mjs",
+    "agentport/README.md",
+    "app/.well-known/agent.json/route.ts",
+    "package.json"
+  ],
+  "deletes": [
+    "public/.well-known/agent.json"
+  ],
+  "target": {
+    "root": "",
+    "dir": "public",
+    "mode": "direct",
+    "framework": "next",
+    "serverRoutes": "next-app"
+  },
+  "note": "Dry-run artifact generated from canonical install-package generator using fixture tenant/worker URL. Do NOT use legacy tenant f4d7c3e1-34a4-4e78-8dfd-97f80399b055. Production values must come from canonical onboarding/provisioning output."
+}
