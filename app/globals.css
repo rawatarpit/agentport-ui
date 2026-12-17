@@ -36,7 +36,7 @@
   --font-ap-body: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-ap-mono: ui-monospace, 'SF Mono', Menlo, monospace;
 
-  --ap-ink: 13 12 10;
+  --ap-ink: 23 107 73;
   --ap-ink-soft: 24 25 23;
   --ap-ink-line: 45 47 44;
   --ap-bone: 248 248 244;
@@ -46,7 +46,7 @@
   --ap-brand-soft: 231 243 236;
   --ap-brand-line: 47 156 104;
   --ap-secondary: 201 221 207;
-  --ap-text: 23 26 24;
+  --ap-text: 31 50 45;
   --ap-text-dim: 98 107 101;
   --ap-text-faint: 155 163 155;
   --ap-line: 226 231 226;
