@@ -134,7 +134,7 @@ export function HowItWorksConsole() {
         })}
       </ol>
 
-      <div className="overflow-hidden rounded-[20px] border border-ap-line bg-ap-bone shadow-card">
+      <div className="overflow-hidden rounded-[20px] border border-ap-line bg-ap-bone">
         <div className="flex h-9 items-center gap-2 border-b border-ap-line px-4">
           <div className="flex gap-1.5" aria-hidden="true">
             <span className="h-2 w-2 rounded-full bg-ap-brand-line" />

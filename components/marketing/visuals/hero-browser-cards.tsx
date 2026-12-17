@@ -33,7 +33,7 @@ export function HeroBrowserCards() {
     <div className="relative mx-auto mt-14 w-full">
       <div className="relative h-[340px] sm:h-[500px] lg:h-[520px]">
         {/* Back panel: the business as an agent sees it. */}
-        <div className="absolute left-[5.5%] top-0 h-[220px] w-[89%] overflow-hidden rounded-[14px] border border-ap-line bg-ap-bone shadow-card sm:h-[483px] sm:rounded-[22px]">
+        <div className="absolute left-[5.5%] top-0 h-[220px] w-[89%] overflow-hidden rounded-[14px] border border-ap-line bg-ap-bone sm:h-[483px] sm:rounded-[22px]">
           {chrome('your business', 'public view')}
           <div className="grid gap-3 p-4 sm:grid-cols-[1.2fr_0.8fr] sm:p-6">
             <div>
@@ -69,7 +69,7 @@ export function HeroBrowserCards() {
         </div>
 
         {/* Middle panel: what the agent is allowed to retrieve. */}
-        <div className="absolute left-[9.9%] top-[24px] h-[240px] w-[88.7%] overflow-hidden rounded-[14px] border border-ap-line bg-ap-bone shadow-card sm:top-[32px] sm:h-[462px] sm:rounded-[22px]">
+        <div className="absolute left-[9.9%] top-[24px] h-[240px] w-[88.7%] overflow-hidden rounded-[14px] border border-ap-line bg-ap-bone sm:top-[32px] sm:h-[462px] sm:rounded-[22px]">
           {chrome('configured access', 'agent view')}
           <div className="grid grid-cols-1 sm:grid-cols-[150px_minmax(0,1fr)]">
             <div className="hidden flex-col gap-1 border-r border-ap-line bg-ap-bone p-2 sm:flex">
@@ -111,7 +111,7 @@ export function HeroBrowserCards() {
         </div>
 
         {/* Front panel: the merchant's own configuration. */}
-        <div className="absolute left-[14.6%] top-[48px] h-[260px] w-[87.6%] overflow-hidden rounded-[14px] border border-ap-line bg-ap-bone shadow-lift sm:top-[64px] sm:h-[436px] sm:rounded-[22px]">
+        <div className="absolute left-[14.6%] top-[48px] h-[260px] w-[87.6%] overflow-hidden rounded-[14px] border border-ap-line bg-ap-bone sm:top-[64px] sm:h-[436px] sm:rounded-[22px]">
           {chrome('business configuration', 'your control')}
           <div className="p-3 sm:p-5">
             <p className="font-ap-mono text-[9px] uppercase tracking-[0.14em] text-ap-text-faint">

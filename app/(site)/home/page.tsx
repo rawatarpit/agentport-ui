@@ -153,7 +153,7 @@ export default function HomePage() {
               </p>
             </div>
 
-            <div className="overflow-hidden rounded-[20px] border border-ap-line bg-ap-bone shadow-card">
+            <div className="overflow-hidden rounded-[20px] border border-ap-line bg-ap-bone">
               <div className="border-b border-ap-line px-5 py-4 sm:px-7">
                 <p className="font-ap-mono text-[11px] uppercase tracking-[0.14em] text-ap-text-faint">
                   Request lifecycle

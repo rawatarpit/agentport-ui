@@ -16,7 +16,7 @@ export function AnalyticsConsole() {
   ] as const
 
   return (
-    <div className="overflow-hidden rounded-[20px] border border-ap-line bg-ap-bone shadow-card">
+    <div className="overflow-hidden rounded-[20px] border border-ap-line bg-ap-bone">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ap-line px-5 py-4 sm:px-7">
         <div>
           <p className="font-ap-mono text-[11px] uppercase tracking-[0.14em] text-ap-text-faint">

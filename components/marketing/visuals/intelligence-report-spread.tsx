@@ -7,7 +7,7 @@
  */
 export function IntelligenceReportSpread() {
   return (
-    <div className="relative overflow-hidden rounded-[20px] border border-ap-line bg-ap-bone p-6 shadow-card sm:p-8">
+    <div className="relative overflow-hidden rounded-[20px] border border-ap-line bg-ap-bone p-6 sm:p-8">
       <div className="grid gap-8 lg:grid-cols-[minmax(0,0.46fr)_minmax(0,0.54fr)] lg:items-start">
         <div>
           <p className="font-ap-mono text-[11px] uppercase tracking-[0.14em] text-ap-text-faint">

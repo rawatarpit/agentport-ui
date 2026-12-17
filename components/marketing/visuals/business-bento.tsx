@@ -13,7 +13,7 @@ export function BusinessBento() {
     <div className="space-y-[26px] lg:px-[25px]">
       {/* Row one: wide tile, then narrow tile. */}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,2.23fr)_minmax(0,1fr)] lg:gap-[66px]">
-        <div className="rounded-[20px] border border-ap-line bg-ap-bone p-6 shadow-card sm:p-8">
+        <div className="rounded-[20px] border border-ap-line bg-ap-bone p-6 sm:p-8">
           <div className="grid gap-8 lg:grid-cols-[minmax(0,0.42fr)_minmax(0,0.58fr)] lg:items-center">
             <div>
               <h3 className="font-ap-display text-[17px] font-medium leading-[1.5] tracking-[-0.01em] text-ap-ink">
@@ -45,7 +45,7 @@ export function BusinessBento() {
           </div>
         </div>
 
-        <div className="rounded-[20px] border border-ap-line bg-ap-bone p-6 shadow-card sm:p-8">
+        <div className="rounded-[20px] border border-ap-line bg-ap-bone p-6 sm:p-8">
           <h3 className="font-ap-display text-[17px] font-medium leading-[1.5] tracking-[-0.01em] text-ap-ink">
             Information retrieval
           </h3>
@@ -73,7 +73,7 @@ export function BusinessBento() {
 
       {/* Row two: narrow tile, then wide tile. */}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.23fr)] lg:gap-[66px]">
-        <div className="rounded-[20px] border border-ap-line bg-ap-bone p-6 shadow-card sm:p-8">
+        <div className="rounded-[20px] border border-ap-line bg-ap-bone p-6 sm:p-8">
           <h3 className="font-ap-display text-[17px] font-medium leading-[1.5] tracking-[-0.01em] text-ap-ink">
             Business actions
           </h3>
@@ -100,7 +100,7 @@ export function BusinessBento() {
           </p>
         </div>
 
-        <div className="rounded-[20px] border border-ap-line bg-ap-bone p-6 shadow-card sm:p-8">
+        <div className="rounded-[20px] border border-ap-line bg-ap-bone p-6 sm:p-8">
           <div className="grid gap-8 lg:grid-cols-[minmax(0,0.58fr)_minmax(0,0.42fr)] lg:items-center">
             <div className="overflow-hidden rounded-[14px] border border-ap-line">
               {[
