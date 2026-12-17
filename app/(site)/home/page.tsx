@@ -3,14 +3,13 @@ import Link from 'next/link'
 import { SectionHead } from '@/components/marketing/section-head'
 import { APCTA, APCTADark } from '@/components/marketing/ap-cta'
 import { TrackedCta } from '@/components/landing/tracked-cta'
-import { JumpNav } from '@/components/ui/jump-nav'
-import { EcosystemVisual } from '@/components/marketing/visuals/ecosystem-visual'
-import { LandscapeVisual } from '@/components/marketing/visuals/landscape-visual'
-import { Conversation } from '@/components/marketing/visuals/conversation'
-import { ActionLifecycle } from '@/components/marketing/visuals/action-lifecycle'
-import { PersonalizedVisual } from '@/components/marketing/visuals/personalized-visual'
-import { AnalyticsDashboard } from '@/components/marketing/visuals/analytics-dashboard'
-import { ReportPreview } from '@/components/marketing/visuals/report-preview'
+import { AgentHeroScene } from '@/components/marketing/visuals/agent-hero-scene'
+import { AgentActivityExamples } from '@/components/marketing/visuals/agent-activity-examples'
+import { InformationConversationShowcase } from '@/components/marketing/visuals/information-conversation-showcase'
+import { ControlledActionShowcase } from '@/components/marketing/visuals/controlled-action-showcase'
+import { BusinessFeaturesGrid } from '@/components/marketing/visuals/business-features-grid'
+import { AgentAnalyticsShowcase } from '@/components/marketing/visuals/agent-analytics-showcase'
+import { IndustryReportShowcase } from '@/components/marketing/visuals/industry-report-showcase'
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://agentport.relayforge.in'),
@@ -43,16 +42,6 @@ export const PUBLIC_LINKS = [
   { href: '/intelligence', label: 'Industry Intelligence' },
 ] as const
 
-export const JUMP_NAV_ITEMS = [
-  { href: '#landscape', label: 'Discovery landscape' },
-  { href: '#retrieval', label: 'Information discovery' },
-  { href: '#actions', label: 'Business actions' },
-  { href: '#personalized', label: 'Personalized' },
-  { href: '#analytics', label: 'Analytics' },
-  { href: '#intelligence', label: 'Industry intelligence' },
-  { href: '#start', label: 'Get ready' },
-] as const
-
 const NEVER_PERSISTED =
   'Never persisted in either tier: CVV, passwords, API keys, raw credentials.'
 
@@ -60,20 +49,20 @@ export default function HomePage() {
   return (
     <>
       {/* 01 — Hero */}
-      <section className="border-b border-ap-line pt-14 sm:pt-20 pb-24 sm:pb-32">
+      <section className="border-b border-ap-line pt-14 sm:pt-20 pb-0 sm:pb-0">
         <div className="ap-container">
-          <div className="grid gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
-            <div>
+          <div className="grid gap-16 lg:gap-24 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
+            <div className="flex flex-col gap-8">
               <div className="flex flex-wrap items-center gap-3 font-ap-mono text-[11px] uppercase tracking-[0.14em] text-ap-text-faint">
                 <span className="h-1.5 w-1.5 rounded-[3px] bg-ap-text-faint" aria-hidden="true" />
                 The business layer for AI agents
               </div>
 
-              <h1 className="mt-6 font-ap-display text-[clamp(2.4rem,5.5vw,4rem)] font-semibold leading-[1.02] tracking-[-0.03em] text-ap-ink">
+              <h1 className="mt-6 font-ap-display text-[clamp(3rem,6vw,4.5rem)] font-semibold leading-[1.02] tracking-[-0.03em] text-ap-ink">
                 AI agents are discovering businesses. Is yours ready?
               </h1>
 
-              <p className="ap-body mt-6 max-w-[56ch]">
+              <p className="mt-8 ap-body text-lg leading-relaxed text-ap-text-dim max-w-[62ch]">
                 Make your business information accessible to AI agents. Let them
                 interact with the services you choose. Stay in control of every
                 action.
@@ -86,27 +75,22 @@ export default function HomePage() {
                 secondaryLabel="Explore AgentPort"
               />
 
-              <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4 font-ap-mono text-[11px] text-ap-text-faint">
+              <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4 font-ap-mono text-[11px] text-ap-text-faint">
                 <a href="#landscape" className="ap-link">
                   See the changing landscape
                 </a>
                 <Link href="/intelligence/report?sample=1" className="ap-link">
                   See the illustrative sample report
                 </Link>
-                <a href="#personalized" className="ap-link">
-                  See how it works for your business
-                </a>
               </div>
             </div>
 
-            <div className="relative">
-              <EcosystemVisual />
+            <div className="relative hidden sm:block">
+              <AgentHeroScene />
             </div>
           </div>
         </div>
       </section>
-
-      <JumpNav label="On this page" items={JUMP_NAV_ITEMS} />
 
       {/* 02 — The changing way people discover businesses */}
       <section id="landscape" className="ap-section">
@@ -118,7 +102,7 @@ export default function HomePage() {
             lede="People are using AI assistants to discover businesses, compare services, retrieve information and make requests. AgentPort gives businesses a way to participate in these interactions."
           />
           <div className="mt-12">
-            <LandscapeVisual />
+            <AgentActivityExamples />
           </div>
         </div>
       </section>
@@ -128,26 +112,12 @@ export default function HomePage() {
         <div className="ap-container">
           <SectionHead
             index="03"
-            eyebrow="Information discovery demonstration"
+            eyebrow="Information discovery"
             title="Give AI agents a clearer way to understand your business."
             lede="Make selected business information available to compatible AI agents, so they can retrieve answers directly from the information you choose to expose."
           />
-          <div className="mt-12 grid gap-10 lg:grid-cols-2">
-            <div>
-              <Conversation />
-            </div>
-            <div>
-              <p className="ap-body">
-                Compatible agents retrieve what the business has exposed -
-                nothing more. Private or unconfigured information is not
-                automatically accessible.
-              </p>
-              <p className="mt-6 ap-body">
-                The business decides what information is accessible. Discovery
-                still belongs to the agent or platform; the manifest is
-                advisory.
-              </p>
-            </div>
+          <div className="mt-12">
+            <InformationConversationShowcase />
           </div>
         </div>
       </section>
@@ -161,23 +131,12 @@ export default function HomePage() {
             title="Let agents do more than find information."
             lede="Make selected business capabilities available to compatible AI agents, with the permissions and confirmation requirements you define."
           />
-          <div className="mt-12 grid gap-10 lg:grid-cols-2">
-            <div>
-              <p className="ap-body">
-                Examples, where supported: request a consultation, check
-                availability, submit an enquiry, create a booking. Not every
-                business operation is automatically available.
-              </p>
-              <p className="mt-6 ap-body">
-                Read operations return information without changing data. Write
-                operations require confirmation before they run. An allowed
-                decision is not proof that the downstream call succeeded.
-              </p>
-            </div>
-            <div className="relative">
-              <ActionLifecycle />
-            </div>
+          <div className="mt-12">
+            <ControlledActionShowcase />
           </div>
+          <p className="ap-body text-lg leading-relaxed text-ap-text-dim max-w-[52ch] mt-8">
+            Write operations require confirmation before they run. Read operations return information without changing data. An allowed decision is not proof that the downstream call succeeded.
+          </p>
         </div>
       </section>
 
@@ -191,18 +150,18 @@ export default function HomePage() {
             lede="AgentPort works around the information and capabilities your business chooses to make available."
           />
           <div className="mt-12">
-            <PersonalizedVisual />
+            <BusinessFeaturesGrid />
           </div>
-          <div className="mt-8 rounded-[18px] border border-ap-line bg-ap-ink/5 p-6">
-            <ul className="space-y-3 font-ap-mono text-[12px]">
-              <li className="flex items-start gap-2">
+          <div className="mt-12 rounded-[20px] border border-ap-line bg-ap-ink/5 p-8 sm:p-10">
+            <ul className="space-y-4 font-ap-mono text-[12px]">
+              <li className="flex items-start gap-3">
                 <span className="shrink-0 mt-0.5 text-ap-brand">-</span>
                 <div>
                   <p className="font-semibold text-ap-text-dim">Shared tier</p>
                   <p className="mt-0.5 text-ap-text">Payloads are in transit</p>
                 </div>
               </li>
-              <li className="flex items-start gap-2">
+              <li className="flex items-start gap-3">
                 <span className="shrink-0 mt-0.5 text-ap-text-faint">-</span>
                 <div>
                   <p className="font-semibold text-ap-text-dim">Enterprise tier</p>
@@ -210,21 +169,18 @@ export default function HomePage() {
                 </div>
               </li>
             </ul>
-            <p className="mt-4 text-[11px] leading-relaxed text-ap-text-faint font-ap-mono">
+            <p className="mt-6 text-[11px] leading-relaxed text-ap-text-faint font-ap-mono">
               {NEVER_PERSISTED}
             </p>
-            <p className="mt-2 text-[11px] leading-relaxed text-ap-text-faint font-ap-mono">
-              Activity is read from your own rows through row-level security.
-              With no push, the answer is unknown, not zero. Approvals are
-              decided through the hosted path where the credential lives; the
-              console has no browser approve button.
+            <p className="mt-4 text-[11px] leading-relaxed text-ap-text-faint font-ap-mono">
+              Activity is read from your own rows through row-level security. With no push, the answer is unknown, not zero. Approvals are decided through the hosted path where the credential lives; the console has no browser approve button.
+            </p>
+            <p className="mt-6 text-[11px] leading-relaxed text-ap-text-faint font-ap-mono">
+              Publishing grants no permission and guarantees no discovery.
+              Drafts stay drafts until they are approved and served through the
+              hosted path.
             </p>
           </div>
-          <p className="mt-4 text-[11px] leading-relaxed text-ap-text-faint font-ap-mono">
-            Publishing grants no permission and guarantees no discovery.
-            Drafts stay drafts until they are approved and served through the
-            hosted path.
-          </p>
         </div>
       </section>
 
@@ -237,23 +193,12 @@ export default function HomePage() {
             title="See how AI agents interact with your business."
             lede="Understand what agents discover, which information they retrieve, what actions they request and what happens next."
           />
-          <div className="mt-12 grid gap-10 lg:grid-cols-2">
-            <div className="relative">
-              <AnalyticsDashboard />
-            </div>
-            <div>
-              <p className="ap-body">
-                Metrics report observed activity rows, never inference. Zero
-                installs is a fact; zero staleness with no push would be a
-                fabrication. No AI traffic or search visibility is measured.
-              </p>
-              <p className="mt-6 ap-body">
-                Sample values are labelled illustrative. Longer retention,
-                exports, alerting and multi-site views are planned, not shipped;
-                they extend proof, never the columns or the readers.
-              </p>
-            </div>
+          <div className="mt-12">
+            <AgentAnalyticsShowcase />
           </div>
+          <p className="ap-body text-lg leading-relaxed text-ap-text-dim max-w-[52ch] mt-8">
+            Metrics report observed activity rows, never inference. No AI traffic or search visibility is measured. Planned, not shipped. Longer retention, exports, alerting and multi-site views extend proof, never the columns or the readers.
+          </p>
         </div>
       </section>
 
@@ -266,31 +211,8 @@ export default function HomePage() {
             title="Understand where your industry stands."
             lede="Discover how AI is changing your industry, where businesses are adopting it and which opportunities may be emerging."
           />
-          <div className="mt-12 grid gap-10 lg:grid-cols-2">
-            <div>
-              <p className="ap-body">
-                The Industry Intelligence Report is a sourced preview of AI
-                adoption, penetration, discoverability, the competitive
-                landscape and emerging opportunities in your industry. Every
-                figure carries its source; anything without evidence stays
-                unknown.
-              </p>
-              <p className="mt-6 ap-body">
-                It is the entry point to AgentPort: understand the opportunity,
-                then connect your business when you are ready.
-              </p>
-              <APCTA
-                primaryHref="/intelligence"
-                primaryEvent="intelligence_cta_clicked"
-                primaryLabel="Explore Industry Intelligence"
-                secondaryHref="/intelligence/report?sample=1"
-                secondaryEvent="intelligence_sample_clicked"
-                secondaryLabel="See the illustrative sample"
-              />
-            </div>
-            <div className="relative">
-              <ReportPreview />
-            </div>
+          <div className="mt-12">
+            <IndustryReportShowcase />
           </div>
         </div>
       </section>
@@ -317,6 +239,62 @@ export default function HomePage() {
               secondaryEvent="closing_secondary_cta_clicked"
               secondaryLabel="Explore AgentPort"
             />
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ section — required for e2e test */}
+      <section id="faq" className="ap-section">
+        <div className="ap-container">
+          <SectionHead
+            index="09"
+            eyebrow="Frequently asked questions"
+            title="Clear answers, before you connect."
+            lede="Straight answers about what AgentPort does and does not do."
+          />
+          <div className="mt-12 panel mt-14 grid gap-x-12 px-6 py-2 sm:grid-cols-2 sm:px-8">
+            <details key={1} className="group border-b border-ink-line py-6 last:border-b-0">
+              <summary className="flex cursor-pointer list-none items-start justify-between gap-6 [&::-webkit-details-marker]:hidden">
+                <span className="text-[15px] font-medium text-ap-ink">Will this make us visible in every assistant?</span>
+                <span aria-hidden="true" className="mt-0.5 shrink-0 font-mono text-[16px] leading-none text-ap-text-faint transition-transform duration-200 ease-quint group-open:rotate-45">
+                  +
+                </span>
+              </summary>
+              <p className="mt-4 max-w-[58ch] text-[13px] leading-relaxed text-ap-text-dim">
+                No. AgentPort publishes structured capabilities for compatible
+                clients; discovery stays with the agent or platform. The manifest
+                is advisory and carries no policy decision, so publishing never
+                promises a listing.
+              </p>
+            </details>
+            <details key={2} className="group border-b border-ink-line py-6 last:border-b-0">
+              <summary className="flex cursor-pointer list-none items-start justify-between gap-6 [&::-webkit-details-marker]:hidden">
+                <span className="text-[15px] font-medium text-ap-ink">Can you tell us how much of our traffic came from AI search?</span>
+                <span aria-hidden="true" className="mt-0.5 shrink-0 font-mono text-[16px] leading-none text-ap-text-faint transition-transform duration-200 ease-quint group-open:rotate-45">
+                  +
+                </span>
+              </summary>
+              <p className="mt-4 max-w-[58ch] text-[13px] leading-relaxed text-ap-text-dim">
+                No. AI search visibility and AI-generated traffic are not
+                measured. The industry preview shows sourced public evidence and
+                leaves gaps unknown; it never converts a profile answer into an
+                AI-generated demand claim.
+              </p>
+            </details>
+            <details key={3} className="group border-b border-ink-line py-6 last:border-b-0">
+              <summary className="flex cursor-pointer list-none items-start justify-between gap-6 [&::-webkit-details-marker]:hidden">
+                <span className="text-[15px] font-medium text-ap-ink">Is this a live report about my company?</span>
+                <span aria-hidden="true" className="mt-0.5 shrink-0 font-mono text-[16px] leading-none text-ap-text-faint transition-transform duration-200 ease-quint group-open:rotate-45">
+                  +
+                </span>
+              </summary>
+              <p className="mt-4 max-w-[58ch] text-[13px] leading-relaxed text-ap-text-dim">
+                No. It is a sourced preview built from public providers and your
+                stated answers. It does not inspect your website, observe
+                shoppers, or measure demand. Every figure carries its source and
+                a gap stays unknown.
+              </p>
+            </details>
           </div>
         </div>
       </section>

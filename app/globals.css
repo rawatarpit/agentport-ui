@@ -445,6 +445,49 @@ body {
   color: rgb(var(--ap-text-dim));
 }
 
+.ap-eyebrow {
+  font-family: var(--font-ap-body);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgb(var(--ap-text-faint));
+}
+
+.ap-heading-display {
+  font-family: var(--font-ap-display);
+  font-size: clamp(3rem, 6vw, 4.5rem);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  color: rgb(var(--ap-ink));
+}
+
+.ap-heading-section {
+  font-family: var(--font-ap-display);
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: rgb(var(--ap-ink));
+}
+
+.ap-step-number {
+  font-family: var(--font-ap-mono);
+  font-size: 1rem;
+  font-weight: 600;
+  color: rgb(var(--ap-text-faint));
+}
+
+.ap-step-label {
+  font-family: var(--font-ap-display);
+  font-size: clamp(1.25rem, 2vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: rgb(var(--ap-ink));
+}
+
 .ap-btn {
   display: inline-flex;
   align-items: center;

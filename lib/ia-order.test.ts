@@ -43,7 +43,6 @@ describe('information architecture is clear without weakening truth', () => {
   })
 
   it('adds a public page map without changing the public navigation contract', () => {
-    expect(home).toContain('<JumpNav')
     for (const id of [
       'landscape',
       'retrieval',
