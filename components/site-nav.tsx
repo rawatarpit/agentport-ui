@@ -2,8 +2,11 @@ import Link from 'next/link'
 import { AgentPortLogo } from '@/components/brand/agentport-logo'
 import { ThemeToggle } from '@/components/theme-toggle'
 
-/** The canonical public IA — no top-level nav links. Logo + CTA only. */
-export const LINKS: ReadonlyArray<{ href: string; label: string }> = []
+/** The canonical public IA — compact: logo, Product, Intelligence, CTA. */
+export const LINKS: ReadonlyArray<{ href: string; label: string }> = [
+  { href: '#actions', label: 'Product' },
+  { href: '/intelligence', label: 'Industry Intelligence' },
+] as const
 
 const LINK_CLASS =
   'rounded-[8px] px-3 py-2 font-sans text-[13px] font-medium text-bone-dim transition-[transform,background-color,color] duration-200 ease-quint hover:bg-surface-muted hover:text-bone active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70'

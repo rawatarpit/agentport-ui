@@ -80,6 +80,14 @@
       "source": "davidpban/WebdesignSkills",
       "sourceType": "github"
     },
+    "competitor-profiling": {
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
+      "computedHash": "76efcbc21f1aedb9003897638bba2adf265c05415e57444078c57a7a1021f3c2",
+      "installMode": "copy",
+      "skillPath": "skills/competitor-profiling/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
     "competitors": {
       "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
       "computedHash": "63cebaba6a10debb2d2675b8ed6b081cc521e2bb903ce5f1086cd33db11ad68a",
@@ -159,6 +167,14 @@
       "installMode": "copy",
       "skillPath": "skills/web-ui/modern-css/SKILL.md",
       "source": "Quegenx/agent-skills",
+      "sourceType": "github"
+    },
+    "product-marketing": {
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
+      "computedHash": "c1106720e3d801e9b731110ef22e7b1b055f65a4de32136762683307a74707bc",
+      "installMode": "copy",
+      "skillPath": "skills/product-marketing/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
       "sourceType": "github"
     },
     "review-animations": {

@@ -46,12 +46,11 @@ describe('information architecture is clear without weakening truth', () => {
     expect(home).toContain('<JumpNav')
     for (const id of [
       'landscape',
-      'intelligence',
-      'connection',
       'retrieval',
       'actions',
-      'control',
+      'personalized',
       'analytics',
+      'intelligence',
       'start',
     ]) {
       expect(home).toContain(`id="${id}"`)
