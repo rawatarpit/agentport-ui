@@ -39,10 +39,7 @@ export const metadata: Metadata = {
 }
 
 /** Mirrors the public site's shared navigation labels exactly. Read by tests and kept in sync with site-nav. */
-export const PUBLIC_LINKS = [
-  { href: '/home', label: 'Home' },
-  { href: '/intelligence', label: 'Intelligence' },
-] as const
+export const PUBLIC_LINKS = [] as const
 
 export const JUMP_NAV_ITEMS = [
   { href: '#start', label: 'Get ready' },

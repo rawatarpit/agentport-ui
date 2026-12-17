@@ -2,19 +2,15 @@ import Link from 'next/link'
 import { AgentPortLogo } from '@/components/brand/agentport-logo'
 import { ThemeToggle } from '@/components/theme-toggle'
 
-/** The canonical public IA — three pages only: Home, Intelligence, Report. */
-export const LINKS = [
-  { href: '/home', label: 'Home' },
-  { href: '/intelligence', label: 'Intelligence' },
-] as const
+/** The canonical public IA — no top-level nav links. Logo + CTA only. */
+export const LINKS: ReadonlyArray<{ href: string; label: string }> = []
 
 const LINK_CLASS =
   'rounded-[8px] px-3 py-2 font-sans text-[13px] font-medium text-bone-dim transition-[transform,background-color,color] duration-200 ease-quint hover:bg-surface-muted hover:text-bone active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70'
 
 /**
- * Minimal public header: logo, Intelligence, utility links and the primary CTA.
- * No redundant marketing pages in the nav; section anchors on /home carry the
- * rest of the story.
+ * Minimal public header: logo and primary CTA only.
+ * No navigation links in the header; section anchors on /home carry the story.
  */
 export function SiteNav() {
   return (
@@ -23,14 +19,6 @@ export function SiteNav() {
         <Link href="/home" aria-label="AgentPort home" className="shrink-0">
           <AgentPortLogo size={28} />
         </Link>
-
-        <nav aria-label="Main navigation" className="hidden items-center gap-1 lg:flex">
-          {LINKS.map((link) => (
-            <Link key={link.href} href={link.href} className={LINK_CLASS}>
-              {link.label}
-            </Link>
-          ))}
-        </nav>
 
         <div className="flex items-center gap-2">
           <div className="hidden w-[92px] sm:block">
@@ -43,7 +31,7 @@ export function SiteNav() {
             Get started
           </Link>
           <Link href="/intelligence" className="btn btn-primary btn-sm hidden px-3 py-1.5 sm:inline-flex">
-            Open the preview
+            Get your Industry Report
           </Link>
 
           <details className="relative lg:hidden">
@@ -58,13 +46,6 @@ export function SiteNav() {
               className="absolute right-0 top-full mt-2 w-[min(18rem,calc(100vw-2.5rem))] rounded-[8px] border border-ink-line bg-ink-soft p-2 shadow-card"
             >
               <ul className="space-y-0.5">
-                {LINKS.map((link) => (
-                  <li key={link.href}>
-                    <Link href={link.href} className={`${LINK_CLASS} block`}>
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
                 <li className="border-t border-ink-line pt-1.5">
                   <Link href="/login" className={`${LINK_CLASS} block`}>
                     Sign in
@@ -77,7 +58,7 @@ export function SiteNav() {
                 </li>
                 <li>
                   <Link href="/intelligence" className={`${LINK_CLASS} block text-ring`}>
-                    Open the preview
+                    Get your Industry Report
                   </Link>
                 </li>
               </ul>

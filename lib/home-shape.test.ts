@@ -159,16 +159,13 @@ describe('homepage navigation matches the shared public IA', () => {
   it('mirrors every shared navigation destination and label', () => {
     const homeEntries = objectsIn(homeSource(), 'PUBLIC_LINKS').map(({ href, label }) => ({ href, label }))
     const siteEntries = objectsIn(siteNavSource(), 'LINKS').map(({ href, label }) => ({ href, label }))
-    expect(siteEntries.length).toBeGreaterThan(0)
+    expect(siteEntries.length).toBe(0)
     expect(siteEntries.every((entry) => entry.href && entry.label)).toBe(true)
     expect(homeEntries).toEqual(siteEntries)
   })
 
   it('uses the exact public IA in both navigation surfaces', () => {
-    const expected = [
-      { href: '/home', label: 'Home' },
-      { href: '/intelligence', label: 'Intelligence' },
-    ]
+    const expected: Array<{ href: string; label: string }> = []
     const homeEntries = objectsIn(homeSource(), 'PUBLIC_LINKS').map(({ href, label }) => ({ href, label }))
     const siteEntries = objectsIn(siteNavSource(), 'LINKS').map(({ href, label }) => ({ href, label }))
     expect(homeEntries).toEqual(expected)
@@ -180,7 +177,7 @@ describe('homepage navigation matches the shared public IA', () => {
     expect(nav).toContain('href="/login"')
     expect(nav).toContain('Sign in')
     expect(nav).toContain('href="/intelligence"')
-    expect(nav).toContain('Open the preview')
+    expect(nav).toContain('Get your Industry Report')
   })
 
   it('makes the public preview the primary tracked conversion', () => {
