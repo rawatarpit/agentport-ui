@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { SavedReports } from '@/components/insights/saved-reports'
 import { HostedResearch } from '@/components/insights/hosted-research'
+import { StudyWorkbench } from '@/components/intel/study-workbench'
 import { Callout } from '@/components/ui/callout'
 import { PageHeader } from '@/components/ui/page-header'
 import { Section } from '@/components/ui/section'
@@ -49,6 +50,13 @@ export default async function InsightsPage() {
       <IntelligenceStateStrip state={readFailed ? 'unavailable' : 'unresearched'} />
       <EngineStatusPanel state={engineProofState(engine)} />
       <ExperienceBoundary />
+
+      <Section
+        title="Governed research studies"
+        description="Local member study workflow backed by the configured studies API. No result is shown unless the studies API returns it."
+      >
+        <StudyWorkbench />
+      </Section>
 
       <Section
         title="Run hosted research"

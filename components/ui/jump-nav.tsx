@@ -1,10 +1,11 @@
 /** Anchored page map for long public pages. No new routes, no JS. */
 export const JUMP_NAV_ITEMS = [
-  { href: '#start', label: 'Start here' },
-  { href: '#landscape', label: 'Industries' },
-  { href: '#how', label: 'Workflow' },
-  { href: '#visibility', label: 'Proof' },
-  { href: '#faq', label: 'FAQ' },
+  { href: '#start', label: 'Get ready' },
+  { href: '#intelligence', label: 'Industry intelligence' },
+  { href: '#connection', label: 'Connect your business' },
+  { href: '#actions', label: 'Governed actions' },
+  { href: '#governance', label: 'Control and custody' },
+  { href: '#analytics', label: 'Agent activity' },
 ] as const
 
 export function JumpNav({

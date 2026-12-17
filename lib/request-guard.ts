@@ -66,6 +66,8 @@ export const RATE_LIMITS = {
   'intelligence:member-interpretation': { limit: 20, windowMs: 60_000 },
   'intelligence:member-saved-report': { limit: 30, windowMs: 60_000 },
   'intelligence:claim-saved-report': { limit: 10, windowMs: 60_000 },
+  'intelligence:studies:create': { limit: 20, windowMs: 60_000 },
+  'intelligence:studies:execute': { limit: 20, windowMs: 60_000 },
   'funnel:events': { limit: 120, windowMs: 60_000 },
 } as const satisfies Record<string, RateLimitOptions>
 

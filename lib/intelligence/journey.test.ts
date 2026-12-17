@@ -73,12 +73,12 @@ describe('intelligence answer journey is stated at the point of disclosure', () 
   })
 
   it('links the disclosure to a section that exists on the public home page', () => {
-    expect(journey).toContain('href="/home#how"')
-    expect(home).toContain('<section id="how"')
+    expect(journey).toContain('href="/home#intelligence"')
+    expect(home).toContain('<section id="intelligence"')
   })
 
-  it('keeps one tracked hero demo emitter', () => {
-    expect([...home.matchAll(/event="hero_demo_cta_clicked"/g)]).toHaveLength(1)
+  it('keeps one tracked hero primary CTA emitter', () => {
+    expect([...home.matchAll(/primaryEvent="hero_primary_cta_clicked"/g)]).toHaveLength(1)
   })
 
   it('adds an honest submit state without a fake progress claim', () => {
@@ -183,10 +183,10 @@ describe('public pilot and fee surfaces are removed', () => {
     }
   })
 
-  it('renders FAQ once and answers where the answers go', () => {
-    expect([...home.matchAll(/<section id="faq"/g)]).toHaveLength(1)
-    expect(home).toContain('Where do my company answers go when I use this preview?')
-    expect(home).toContain('Is this a live report about my company?')
+  it('keeps honest claims about what the preview does and does not measure', () => {
+    expect(home).toContain('No AI traffic or search visibility is measured')
+    expect(home).toContain('Drafts stay drafts until they are approved')
+    expect(home).toContain('no browser approve button')
   })
 
   it('marks retained pilot funnel labels as history with no live emitter', () => {

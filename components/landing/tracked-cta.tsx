@@ -3,18 +3,9 @@
 import Link from 'next/link'
 import type { ComponentProps, MouseEvent } from 'react'
 import { track } from '@/lib/funnel-events'
+import type { FunnelEventType } from '@/lib/funnel-event-types'
 
-export type TrackedCtaEvent =
-  | 'hero_primary_cta_clicked'
-  | 'hero_demo_cta_clicked'
-  | 'hero_open_preview'
-  | 'sticky_open_preview'
-  | 'landing_start'
-  | 'faq_primary'
-  | 'intelligence_continue'
-  | 'report_open_preview'
-  | 'report_review_rules'
-  | 'report_open_dashboard'
+export type TrackedCtaEvent = FunnelEventType
 
 type TrackedCtaProps = Omit<ComponentProps<typeof Link>, 'onClick'> & {
   event: TrackedCtaEvent

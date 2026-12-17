@@ -1,0 +1,246 @@
+{
+  "skills": {
+    "ai-seo": {
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
+      "computedHash": "aef248b22656dbf33c8c08fc8eb07f735abf297b9b58fe5b190363f4d48fe024",
+      "installMode": "copy",
+      "skillPath": "skills/ai-seo/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "animate": {
+      "commit": "2f93ed7588b98677c9c7906ff60f9691dc4dd50a",
+      "computedHash": "5aaabe90aed10d2d3b0863e55aa97771454848e14ec9b6963923332facb06f5f",
+      "installMode": "copy",
+      "skillPath": "skills/animate/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "animation-on-scroll": {
+      "commit": "486d63ec16178300fdaa2e5add4dc823a4170c85",
+      "computedHash": "29110db02796c2bd72fd533b7893849bcca211a4f69510e95359c2e8da72056b",
+      "installMode": "copy",
+      "skillPath": "agent-skills/web-design/animation-on-scroll/SKILL.md",
+      "source": "davidpban/WebdesignSkills",
+      "sourceType": "github"
+    },
+    "animation-performance": {
+      "commit": "2f93ed7588b98677c9c7906ff60f9691dc4dd50a",
+      "computedHash": "c22e5445bae87fb9ff6d22541552dcb40b4e36bc819689da7c1af9adfbc36a7a",
+      "installMode": "copy",
+      "skillPath": "skills/animation-performance/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "anti-slop": {
+      "commit": "935b8a241aba255b6c790ed6c7426b6d148ab3eb",
+      "computedHash": "974030d7fadf9dbb3be161f9ae7266f6654b115bd2b00cffa53d206a437e16ca",
+      "installMode": "copy",
+      "skillPath": "skills/anti-ai-slop/anti-slop/SKILL.md",
+      "source": "Quegenx/agent-skills",
+      "sourceType": "github"
+    },
+    "anti-slop-code": {
+      "commit": "935b8a241aba255b6c790ed6c7426b6d148ab3eb",
+      "computedHash": "46956a0a161540e5a4e3b956c2802653484d248acdd8eb2277ea5ee9e6eddd74",
+      "installMode": "copy",
+      "skillPath": "skills/anti-ai-slop/anti-slop-code/SKILL.md",
+      "source": "Quegenx/agent-skills",
+      "sourceType": "github"
+    },
+    "anti-slop-copy": {
+      "commit": "935b8a241aba255b6c790ed6c7426b6d148ab3eb",
+      "computedHash": "505c1a0e4eb1239d0cc3b9f2ebee97eb01320ebe9db39a60aa165209ffe419c4",
+      "installMode": "copy",
+      "skillPath": "skills/anti-ai-slop/anti-slop-copy/SKILL.md",
+      "source": "Quegenx/agent-skills",
+      "sourceType": "github"
+    },
+    "anti-slop-ui": {
+      "commit": "935b8a241aba255b6c790ed6c7426b6d148ab3eb",
+      "computedHash": "f825f9869e7a8982d0947d9a40f7a223d5ac72b84beb3bafef4717c32eb88c56",
+      "installMode": "copy",
+      "skillPath": "skills/anti-ai-slop/anti-slop-ui/SKILL.md",
+      "source": "Quegenx/agent-skills",
+      "sourceType": "github"
+    },
+    "anti-slop-writing": {
+      "commit": "935b8a241aba255b6c790ed6c7426b6d148ab3eb",
+      "computedHash": "9ac69c19bf7d95d3214e1756ba3c9a26d4908c840259b5dbdbd56b28c884567c",
+      "installMode": "copy",
+      "skillPath": "skills/anti-ai-slop/anti-slop-writing/SKILL.md",
+      "source": "Quegenx/agent-skills",
+      "sourceType": "github"
+    },
+    "cinematic-scroll-storytelling": {
+      "commit": "486d63ec16178300fdaa2e5add4dc823a4170c85",
+      "computedHash": "97facc86b1a2676c7bb7e43706ee1d57b4c834f0caba774685c51c7456e87e57",
+      "installMode": "copy",
+      "skillPath": "agent-skills/web-design/cinematic-scroll-storytelling/SKILL.md",
+      "source": "davidpban/WebdesignSkills",
+      "sourceType": "github"
+    },
+    "competitors": {
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
+      "computedHash": "63cebaba6a10debb2d2675b8ed6b081cc521e2bb903ce5f1086cd33db11ad68a",
+      "installMode": "copy",
+      "skillPath": "skills/competitors/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "copywriting": {
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
+      "computedHash": "2446a866518cae9503a96bb691c7233521bb99d0fc54b33a18d8bd8c4555609b",
+      "installMode": "copy",
+      "skillPath": "skills/copywriting/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "cro": {
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
+      "computedHash": "1a0bee77286904e873563a1e2a15a2a98a4f7a73c317aa2dae779bbe257fbe86",
+      "installMode": "copy",
+      "skillPath": "skills/cro/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "frontend-design": {
+      "commit": "03ee161f621d745fa84a4b88e935cebdbf446fd3",
+      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
+      "installMode": "copy",
+      "skillPath": "plugins/frontend-design/skills/frontend-design/SKILL.md",
+      "source": "anthropics/claude-plugins-official",
+      "sourceType": "github"
+    },
+    "frontend-design-editorial": {
+      "commit": "2918de1b56f287e222c8db64b5b01b09c41ef9d4",
+      "computedHash": "6ac9656029b2fdbd828e5257ff8ec40c9a23e1573c74d1e1e2c3a24bf0af3b6c",
+      "installMode": "copy",
+      "skillName": "frontend-design",
+      "skillPath": "frontend/SKILL.md",
+      "source": "arewageek/agent-skills",
+      "sourceType": "github"
+    },
+    "gsap": {
+      "commit": "486d63ec16178300fdaa2e5add4dc823a4170c85",
+      "computedHash": "5ce911fcadbd2b09304bba3760dbe3b472394710d29594f67099707e66432e95",
+      "installMode": "copy",
+      "skillPath": "agent-skills/web-design/gsap/SKILL.md",
+      "source": "davidpban/WebdesignSkills",
+      "sourceType": "github"
+    },
+    "gsap-scrolltrigger-storytelling": {
+      "commit": "486d63ec16178300fdaa2e5add4dc823a4170c85",
+      "computedHash": "19073ef56b15cc954cfbf8e2d10dc658f02c96f3c0b2d8f43a9b9bcf54c5158c",
+      "installMode": "copy",
+      "skillPath": "agent-skills/web-design/gsap-scrolltrigger-storytelling/SKILL.md",
+      "source": "davidpban/WebdesignSkills",
+      "sourceType": "github"
+    },
+    "improve-animations": {
+      "commit": "2f93ed7588b98677c9c7906ff60f9691dc4dd50a",
+      "computedHash": "3a6263db7692f53f1718bc95e68cedbcd11dabf0f74aca07da1031d5ea204a93",
+      "installMode": "copy",
+      "skillPath": "skills/improve-animations/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "landing-page": {
+      "commit": "486d63ec16178300fdaa2e5add4dc823a4170c85",
+      "computedHash": "3e38023dda0fe478a0e9f1d1c28cfa659173d03e9275443c0f9f3d8db6d04754",
+      "installMode": "copy",
+      "skillPath": "agent-skills/web-design/landing-page/SKILL.md",
+      "source": "davidpban/WebdesignSkills",
+      "sourceType": "github"
+    },
+    "modern-css": {
+      "commit": "935b8a241aba255b6c790ed6c7426b6d148ab3eb",
+      "computedHash": "86c6064f7f95149db27855873eca5afb2c63d64447222cdd14f3c0c13d0c1e10",
+      "installMode": "copy",
+      "skillPath": "skills/web-ui/modern-css/SKILL.md",
+      "source": "Quegenx/agent-skills",
+      "sourceType": "github"
+    },
+    "review-animations": {
+      "commit": "2f93ed7588b98677c9c7906ff60f9691dc4dd50a",
+      "computedHash": "8215466a2b0eda64c03974209488d6e084623e7e867d59180f63cc4f0f794338",
+      "installMode": "copy",
+      "skillPath": "skills/review-animations/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "seo-audit": {
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
+      "computedHash": "387228e77445bde085ab9ed4041283af5209c412ad7e594f6b49cef4084d68ea",
+      "installMode": "copy",
+      "skillPath": "skills/seo-audit/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "site-architecture": {
+      "commit": "913b9028f33948979784d5fe012f604d42eb9b7c",
+      "computedHash": "b705d5e242192822cdb1aa2efb48f3efc1fe10cdb97f444066c37a5fd629db88",
+      "installMode": "copy",
+      "skillPath": "skills/site-architecture/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
+    "svg": {
+      "commit": "935b8a241aba255b6c790ed6c7426b6d148ab3eb",
+      "computedHash": "53bd97dd8792066e00e48a316d23016f5eb2fabafadfbf3a665f82638bd87e43",
+      "installMode": "copy",
+      "skillPath": "skills/web-ui/svg/SKILL.md",
+      "source": "Quegenx/agent-skills",
+      "sourceType": "github"
+    },
+    "technical-drawing": {
+      "commit": "935b8a241aba255b6c790ed6c7426b6d148ab3eb",
+      "computedHash": "fc0d9dfc6c26c0fbf6bd838531fe6eca00734460ef9f0ec70bae7995c16104e5",
+      "installMode": "copy",
+      "skillPath": "skills/web-ui/technical-drawing/SKILL.md",
+      "source": "Quegenx/agent-skills",
+      "sourceType": "github"
+    },
+    "threejs": {
+      "commit": "486d63ec16178300fdaa2e5add4dc823a4170c85",
+      "computedHash": "d00f583dd3187e7842dbdd96da37863cf783fdf0db9af07d61151055834b9710",
+      "installMode": "copy",
+      "skillPath": "agent-skills/web-design/threejs/SKILL.md",
+      "source": "davidpban/WebdesignSkills",
+      "sourceType": "github"
+    },
+    "vercel-react-best-practices": {
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "computedHash": "5b2570ca07db182833ba721f0f2c4482370a91a2d4b494050c3388fb8efe6a05",
+      "installMode": "copy",
+      "skillPath": "skills/react-best-practices/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
+    },
+    "web-design-guidelines": {
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "computedHash": "5994e4cfd86144903d2ba750f862b9e36af15e3297aac983679e347b99f6cb71",
+      "installMode": "copy",
+      "skillPath": "skills/web-design-guidelines/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
+    },
+    "webgl-landing-steering": {
+      "commit": "486d63ec16178300fdaa2e5add4dc823a4170c85",
+      "computedHash": "908af89ff6b147e4c4b46930f1cc3a32dceabaff8d42133e98167a8fa7dc071c",
+      "installMode": "copy",
+      "skillPath": "agent-skills/web-design/webgl-landing-steering/SKILL.md",
+      "source": "davidpban/WebdesignSkills",
+      "sourceType": "github"
+    },
+    "writing-guidelines": {
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "computedHash": "fe1390adbe2f7ba68d5fb85d3b14a1d55e71ce04cff5c175245c550d1c3a6f7e",
+      "installMode": "copy",
+      "skillPath": "skills/writing-guidelines/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

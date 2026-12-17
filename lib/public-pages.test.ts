@@ -6,6 +6,10 @@ const ROOT = process.cwd()
 const PAGE_PATHS = {
   home: 'app/(site)/home/page.tsx',
   intelligence: 'app/(site)/intelligence/page.tsx',
+  'how-it-works': 'app/(site)/how-it-works/page.tsx',
+  solutions: 'app/(site)/solutions/page.tsx',
+  developers: 'app/(site)/developers/page.tsx',
+  security: 'app/(site)/security/page.tsx',
 } as const
 
 type PageKey = keyof typeof PAGE_PATHS
@@ -153,7 +157,6 @@ describe('public conversion page structure', () => {
     const publicFiles = [
       ...Object.values(PAGE_PATHS),
       'app/(site)/layout.tsx',
-      'app/(site)/intelligence/report/page.tsx',
       'app/(auth)/layout.tsx',
       'app/(auth)/signup/page.tsx',
       'app/(auth)/reset-password/page.tsx',
@@ -176,14 +179,13 @@ describe('public conversion page structure', () => {
     }
   })
 
-  it('keeps exactly the two public routes in the middleware allowlist', () => {
+  it('keeps exactly the public routes in the middleware allowlist', () => {
     const middleware = source('middleware.ts')
-    for (const route of ['/home', '/intelligence']) {
+    for (const route of ['/home', '/intelligence', '/how-it-works', '/solutions', '/developers', '/security']) {
       expect(middleware, `${route} must be publicly open`).toContain(`'${route}'`)
     }
-    for (const route of ['/solutions', '/platform', '/how-it-works', '/developers', '/security']) {
-      expect(middleware, `${route} must not be publicly open after removal`).not.toContain(`'${route}'`)
-    }
+    // /platform stays a redirect to /home; it is not a public page.
+    expect(middleware, '/platform must stay a redirect').not.toContain("'/platform'")
   })
 
   it('keeps Supabase clients, service-role reads and data access out of the new pages', () => {
@@ -228,12 +230,11 @@ describe('public conversion page structure', () => {
 describe('public SEO stays answer-free', () => {
   it('indexes only stable public routes in the sitemap', () => {
     const sitemap = source('app/sitemap.ts')
-    for (const route of ['/home', '/intelligence']) {
-      expect(sitemap).toContain(route)
+    for (const route of ['/home', '/intelligence', '/how-it-works', '/solutions', '/developers', '/security']) {
+      expect(sitemap, `${route} must be indexed`).toContain(route)
     }
-    for (const route of ['/solutions', '/platform', '/how-it-works', '/developers', '/security']) {
-      expect(sitemap, `${route} must not be indexed after route removal`).not.toContain(route)
-    }
+    // /platform stays a redirect to /home; it is not indexed.
+    expect(sitemap, '/platform must not be indexed').not.toContain('/platform')
     expect(sitemap).toContain('https://agentport.relayforge.in')
     expect(sitemap).not.toMatch(/'\/intelligence\/report'/)
   })

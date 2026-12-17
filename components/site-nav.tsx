@@ -6,6 +6,10 @@ import { ThemeToggle } from '@/components/theme-toggle'
 export const LINKS = [
   { href: '/home', label: 'Home' },
   { href: '/intelligence', label: 'Intelligence' },
+  { href: '/how-it-works', label: 'How it works' },
+  { href: '/solutions', label: 'Solutions' },
+  { href: '/developers', label: 'Developers' },
+  { href: '/security', label: 'Security' },
 ] as const
 
 const LINK_CLASS =

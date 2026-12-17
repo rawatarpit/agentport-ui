@@ -51,6 +51,22 @@ export const FUNNEL_EVENT_TYPES = [
   'report_open_preview',
   'report_review_rules',
   'report_open_dashboard',
+  // Landing-page primary and secondary CTAs across the public site. Browser-only,
+  // carry no payload beyond the event name and pathname.
+  'hero_secondary_cta_clicked',
+  'intelligence_cta_clicked',
+  'intelligence_sample_clicked',
+  'howitworks_primary_cta_clicked',
+  'howitworks_secondary_cta_clicked',
+  'solutions_primary_cta_clicked',
+  'solutions_secondary_cta_clicked',
+  'developers_cta_clicked',
+  'developers_primary_cta_clicked',
+  'developers_secondary_cta_clicked',
+  'security_primary_cta_clicked',
+  'security_secondary_cta_clicked',
+  'closing_primary_cta_clicked',
+  'closing_secondary_cta_clicked',
 ] as const
 
 export type FunnelEventType = (typeof FUNNEL_EVENT_TYPES)[number]

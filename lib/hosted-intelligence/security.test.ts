@@ -44,8 +44,8 @@ describe('hosted intelligence security invariants', () => {
   it('starts hosted status views at unknown with no zero or healthy claim', () => {
     const publicRunner = readFileSync(join(root, 'components/intel/hosted-report-runner.tsx'), 'utf8')
     const memberRunner = readFileSync(join(root, 'components/insights/hosted-research.tsx'), 'utf8')
-    expect(publicRunner).toContain("useState<PublicHostedJobStatus | 'unknown'>('unknown')")
-    expect(publicRunner).toContain("status === 'unknown' ? 'Research status is unknown'")
+    expect(publicRunner).toContain("useState<WaitingStatus>('connecting')")
+    expect(publicRunner).toContain('ResearchWaitingPanel')
     expect(memberRunner).toContain("useState<PublicHostedJobStatus | 'unknown'>('unknown')")
     expect(memberRunner).toContain("status === 'unknown' ? 'Status unknown'")
   })

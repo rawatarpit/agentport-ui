@@ -37,7 +37,22 @@ describe('console navigation', () => {
 
   it('covers every static signed-in page except workspace selection', () => {
     const staticPages = [...routes].filter(
-      (route) => !route.startsWith('/(site)') && !route.includes('[') && !['/login', '/signup', '/reset-password', '/select-workspace', '/home', '/intelligence', '/intelligence/report'].includes(route),
+      (route) =>
+        !route.startsWith('/(site)') &&
+        !route.includes('[') &&
+        ![
+          '/login',
+          '/signup',
+          '/reset-password',
+          '/select-workspace',
+          '/home',
+          '/intelligence',
+          '/intelligence/report',
+          '/how-it-works',
+          '/solutions',
+          '/developers',
+          '/security',
+        ].includes(route),
     )
     for (const route of staticPages) expect(hrefs, route).toContain(route)
   })

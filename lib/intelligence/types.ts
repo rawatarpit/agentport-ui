@@ -218,6 +218,7 @@ export type HostedReport = {
   limitations: HostedReportValue[]
   coverage: HostedReportValue | null
   quality: HostedReportValue | null
+  qualityAssessment?: HostedReportValue | null
   sourceInventory: HostedReportValue[]
   interpretationMode?: string | null
 }
