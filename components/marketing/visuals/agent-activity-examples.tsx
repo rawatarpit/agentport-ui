@@ -1,7 +1,7 @@
 /**
  * AgentActivityExamples — section 2 visual.
- * Two-column layout: copy on the left, large question cards on the right.
- * Cards represent illustrative agent questions, not live metrics.
+ * Two-column layout: copy on left, large question-activity cards on right.
+ * Illustrative questions — not live metrics.
  */
 export function AgentActivityExamples() {
   const questions = [
@@ -21,19 +21,23 @@ export function AgentActivityExamples() {
 
   return (
     <div className="relative rounded-[32px] border border-ap-line bg-ap-bone shadow-card overflow-hidden p-10 sm:p-14">
-      <div className="relative z-10 grid gap-12 sm:flex items-center">
+      <div className="relative z-10 grid gap-24 sm:flex items-start">
         {/* Left: copy */}
         <div className="sm:w-1/2">
           <p className="font-ap-display text-[clamp(2rem,4vw,3rem)] font-semibold leading-tight tracking:[-0.02em] text-ap-ink mb-6">
             AI agents are starting to interact with businesses.
           </p>
-          <p className="ap-body text-lg leading-relaxed text-ap-text-dim mb-8 max-w-[52ch]">
+          <p className="ap-text-lg leading-relaxed text-ap-text-dim mb-8 max-w-[52ch]">
             People are using AI assistants to discover businesses, compare
             services, retrieve information and make requests. AgentPort gives
             businesses a way to participate in these interactions.
           </p>
-          <p className="font-ap-mono text-[12px] font-semibold uppercase tracking-[0.14em] text-ap-text-faint">
-            Illustrative examples — not live metrics
+          <p className="ap-text-sm text-ap-text-faint">
+            Your business information should be understandable and accessible
+            when an AI agent comes looking for it.
+          </p>
+          <p className="mt-8 font-ap-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-ap-text-faint">
+            Illustrative examples - not live metrics
           </p>
         </div>
 

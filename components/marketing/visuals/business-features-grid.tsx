@@ -1,15 +1,14 @@
 /**
- * BusinessFeaturesGrid — section 5 visual.
- * 2x2 grid of substantial panels: Business information, Information retrieval,
- * Business actions, Business control. Each card has a heading, short copy,
- * and a substantial visual preview.
+ * BusinessFeaturesGrid — section 4 visual.
+ * 2x2 grid of substantial feature panels.
+ * Each panel: heading, short copy, substantial visual preview.
  */
 export function BusinessFeaturesGrid() {
   const cards = [
     {
       heading: 'Business information',
       sub: 'Configured profile, services, availability, policies.',
-      items: ['Profile &amp; hours', 'Service details', 'Availability', 'Policies'],
+      items: ['Profile & hours', 'Service details', 'Availability', 'Policies'],
       tone: 'brand',
     },
     {
