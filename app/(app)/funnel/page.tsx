@@ -208,42 +208,6 @@ const ACQUISITION_COPY: Record<FunnelEventType, MetricCopy> = {
     label: 'Illustrative sample clicks',
     description: 'Clicks to the explicitly flagged fictional sample report.',
   },
-  howitworks_primary_cta_clicked: {
-    label: 'How it works primary CTA clicks',
-    description: 'Clicks from the how-it-works page to the industry preview.',
-  },
-  howitworks_secondary_cta_clicked: {
-    label: 'How it works secondary CTA clicks',
-    description: 'Clicks from the how-it-works page to the installation guide.',
-  },
-  solutions_primary_cta_clicked: {
-    label: 'Solutions primary CTA clicks',
-    description: 'Clicks from the solutions page to the industry preview.',
-  },
-  solutions_secondary_cta_clicked: {
-    label: 'Solutions secondary CTA clicks',
-    description: 'Clicks from the solutions page to the installation guide.',
-  },
-  developers_cta_clicked: {
-    label: 'Developers CTA clicks',
-    description: 'Clicks from the homepage to the installation guide.',
-  },
-  developers_primary_cta_clicked: {
-    label: 'Developers primary CTA clicks',
-    description: 'Clicks from the developers page to the industry preview.',
-  },
-  developers_secondary_cta_clicked: {
-    label: 'Developers secondary CTA clicks',
-    description: 'Clicks from the developers page to security and control.',
-  },
-  security_primary_cta_clicked: {
-    label: 'Security primary CTA clicks',
-    description: 'Clicks from the security page to the industry preview.',
-  },
-  security_secondary_cta_clicked: {
-    label: 'Security secondary CTA clicks',
-    description: 'Clicks from the security page to the installation guide.',
-  },
   closing_primary_cta_clicked: {
     label: 'Closing primary CTA clicks',
     description: 'Clicks from the closing section to the industry preview.',

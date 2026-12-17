@@ -6,10 +6,6 @@ const ROOT = process.cwd()
 const PAGE_PATHS = {
   home: 'app/(site)/home/page.tsx',
   intelligence: 'app/(site)/intelligence/page.tsx',
-  'how-it-works': 'app/(site)/how-it-works/page.tsx',
-  solutions: 'app/(site)/solutions/page.tsx',
-  developers: 'app/(site)/developers/page.tsx',
-  security: 'app/(site)/security/page.tsx',
 } as const
 
 type PageKey = keyof typeof PAGE_PATHS
@@ -181,8 +177,12 @@ describe('public conversion page structure', () => {
 
   it('keeps exactly the public routes in the middleware allowlist', () => {
     const middleware = source('middleware.ts')
-    for (const route of ['/home', '/intelligence', '/how-it-works', '/solutions', '/developers', '/security']) {
+    for (const route of ['/home', '/intelligence']) {
       expect(middleware, `${route} must be publicly open`).toContain(`'${route}'`)
+    }
+    // Removed marketing routes are permanent redirects to /home, not public pages.
+    for (const route of ['/how-it-works', '/solutions', '/developers', '/security']) {
+      expect(middleware, `${route} must not be publicly open`).not.toContain(`'${route}'`)
     }
     // /platform stays a redirect to /home; it is not a public page.
     expect(middleware, '/platform must stay a redirect').not.toContain("'/platform'")
@@ -230,8 +230,12 @@ describe('public conversion page structure', () => {
 describe('public SEO stays answer-free', () => {
   it('indexes only stable public routes in the sitemap', () => {
     const sitemap = source('app/sitemap.ts')
-    for (const route of ['/home', '/intelligence', '/how-it-works', '/solutions', '/developers', '/security']) {
+    for (const route of ['/home', '/intelligence']) {
       expect(sitemap, `${route} must be indexed`).toContain(route)
+    }
+    // Removed marketing routes are not indexed.
+    for (const route of ['/how-it-works', '/solutions', '/developers', '/security']) {
+      expect(sitemap, `${route} must not be indexed`).not.toContain(route)
     }
     // /platform stays a redirect to /home; it is not indexed.
     expect(sitemap, '/platform must not be indexed').not.toContain('/platform')

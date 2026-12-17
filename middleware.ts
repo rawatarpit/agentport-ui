@@ -18,10 +18,6 @@ const PUBLIC = [
   '/auth/callback',
   '/home',
   '/intelligence',
-  '/how-it-works',
-  '/solutions',
-  '/developers',
-  '/security',
   '/icon.svg',
   '/favicon.ico',
 ]

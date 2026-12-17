@@ -48,10 +48,6 @@ describe('console navigation', () => {
           '/home',
           '/intelligence',
           '/intelligence/report',
-          '/how-it-works',
-          '/solutions',
-          '/developers',
-          '/security',
         ].includes(route),
     )
     for (const route of staticPages) expect(hrefs, route).toContain(route)

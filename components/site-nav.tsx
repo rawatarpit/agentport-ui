@@ -2,22 +2,19 @@ import Link from 'next/link'
 import { AgentPortLogo } from '@/components/brand/agentport-logo'
 import { ThemeToggle } from '@/components/theme-toggle'
 
-/** The canonical public IA. The homepage mirrors this list; do not fork it. */
+/** The canonical public IA — three pages only: Home, Intelligence, Report. */
 export const LINKS = [
   { href: '/home', label: 'Home' },
   { href: '/intelligence', label: 'Intelligence' },
-  { href: '/how-it-works', label: 'How it works' },
-  { href: '/solutions', label: 'Solutions' },
-  { href: '/developers', label: 'Developers' },
-  { href: '/security', label: 'Security' },
 ] as const
 
 const LINK_CLASS =
-  'rounded-full px-3 py-2 font-sans text-[13px] font-medium text-bone-dim transition-[transform,background-color,color] duration-200 ease-quint hover:bg-surface-muted hover:text-bone active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70'
+  'rounded-[8px] px-3 py-2 font-sans text-[13px] font-medium text-bone-dim transition-[transform,background-color,color] duration-200 ease-quint hover:bg-surface-muted hover:text-bone active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70'
 
 /**
- * The one public header. Desktop shows every destination; the mobile sheet is
- * a <details> element so navigation works without client JavaScript.
+ * Minimal public header: logo, Intelligence, utility links and the primary CTA.
+ * No redundant marketing pages in the nav; section anchors on /home carry the
+ * rest of the story.
  */
 export function SiteNav() {
   return (
@@ -58,7 +55,7 @@ export function SiteNav() {
             </summary>
             <nav
               aria-label="Mobile navigation"
-              className="absolute right-0 top-full mt-2 w-[min(18rem,calc(100vw-2.5rem))] rounded-[22px] border border-ink-line bg-ink-soft p-2 shadow-card"
+              className="absolute right-0 top-full mt-2 w-[min(18rem,calc(100vw-2.5rem))] rounded-[8px] border border-ink-line bg-ink-soft p-2 shadow-card"
             >
               <ul className="space-y-0.5">
                 {LINKS.map((link) => (
@@ -79,7 +76,7 @@ export function SiteNav() {
                   </Link>
                 </li>
                 <li>
-                    <Link href="/intelligence" className={`${LINK_CLASS} block text-ring`}>
+                  <Link href="/intelligence" className={`${LINK_CLASS} block text-ring`}>
                     Open the preview
                   </Link>
                 </li>

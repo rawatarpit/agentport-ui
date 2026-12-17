@@ -30,27 +30,38 @@
 
   /* AgentPort marketing brand layer. Console tokens (ink, bone, verdant,
      amber, rust, error, accent, ring) are preserved untouched; these apply
-     only to public marketing surfaces. */
+     only to public marketing surfaces. Brand palette: official dark #0D0C0A,
+     AgentPort green #2F9C68, warm white #F8F8F4. */
   --font-ap-display: ui-serif, Georgia, Cambria, 'Times New Roman', serif;
   --font-ap-body: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-ap-mono: ui-monospace, 'SF Mono', Menlo, monospace;
 
-  --ap-ink: 18 24 33;
-  --ap-bone: 250 251 252;
+  --ap-ink: 13 12 10;
+  --ap-ink-soft: 24 25 23;
+  --ap-ink-line: 45 47 44;
+  --ap-bone: 248 248 244;
+  --ap-bone-dim: 229 231 226;
   --ap-brand: 47 156 104;
-  --ap-brand-dark: 31 110 76;
-  --ap-brand-soft: 232 247 240;
+  --ap-brand-dark: 23 107 73;
+  --ap-brand-soft: 231 243 236;
   --ap-brand-line: 47 156 104;
-  --ap-secondary: 51 65 85;
-  --ap-text: 18 24 33;
-  --ap-text-dim: 95 103 116;
-  --ap-text-faint: 155 163 174;
-  --ap-line: 229 231 235;
+  --ap-secondary: 201 221 207;
+  --ap-text: 23 26 24;
+  --ap-text-dim: 98 107 101;
+  --ap-text-faint: 155 163 155;
+  --ap-line: 226 231 226;
+  --ap-link: 37 99 235;
+  --ap-link-dim: 59 130 246;
+  --ap-amber: 217 119 6;
+  --ap-amber-soft: 253 232 205;
+  --ap-danger: 220 38 38;
+  --ap-danger-soft: 254 226 226;
 
-  --ap-radius: 22px;
-  --ap-radius-strong: 26px;
-  --ap-shadow-card: 0 1px 2px rgb(0 0 0 / 0.05), 0 18px 40px -24px rgb(0 0 0 / 0.3);
-  --ap-shadow-lift: 0 2px 4px rgb(0 0 0 / 0.05), 0 24px 48px -24px rgb(0 0 0 / 0.38);
+  --ap-radius: 10px;
+  --ap-radius-sm: 6px;
+  --ap-shadow-card: 0 1px 2px rgb(0 0 0 / 0.06), 0 12px 28px -12px rgb(0 0 0 / 0.18);
+  --ap-shadow-lift: 0 2px 4px rgb(0 0 0 / 0.05), 0 20px 40px -16px rgb(0 0 0 / 0.22);
+  --ap-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   --radius: 22px;
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.05), 0 18px 40px -24px rgb(0 0 0 / 0.32);
@@ -87,11 +98,17 @@
   --ap-text-dim: 183 187 197;
   --ap-text-faint: 133 139 152;
   --ap-line: 53 56 66;
+  --ap-link: 118 146 235;
+  --ap-link-dim: 141 171 247;
+  --ap-amber: 251 146 60;
+  --ap-amber-soft: 42 26 12;
+  --ap-danger: 248 113 113;
+  --ap-danger-soft: 42 12 12;
 
-  --ap-radius: 22px;
-  --ap-radius-strong: 26px;
-  --ap-shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 18px 40px -24px rgb(0 0 0 / 0.5);
-  --ap-shadow-lift: 0 2px 4px rgb(0 0 0 / 0.3), 0 24px 48px -24px rgb(0 0 0 / 0.55);
+  --ap-radius: 10px;
+  --ap-radius-sm: 6px;
+  --ap-shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 28px -12px rgb(0 0 0 / 0.45);
+  --ap-shadow-lift: 0 2px 4px rgb(0 0 0 / 0.3), 0 20px 40px -16px rgb(0 0 0 / 0.5);
 }
 
 /* The console shares the public scale; only its typography is denser. */
@@ -433,71 +450,83 @@ body {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  border-radius: 9999px;
+  border-radius: var(--ap-radius);
   border-width: 1px;
+  border-style: solid;
   font-family: var(--font-ap-body);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  padding: 0.625rem 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  padding: 0.75rem 1.5rem;
   transition: transform 200ms cubic-bezier(0.2, 0.7, 0.2, 1),
     background-color 200ms cubic-bezier(0.2, 0.7, 0.2, 1),
     border-color 200ms cubic-bezier(0.2, 0.7, 0.2, 1),
     color 200ms cubic-bezier(0.2, 0.7, 0.2, 1);
   cursor: pointer;
-  min-height: 44px;
+  min-height: 48px;
 }
 .ap-btn:focus-visible {
-  outline: 2px solid rgb(var(--ring) / 0.85);
+  outline: 2px solid rgb(var(--ap-link) / 0.9);
   outline-offset: 2px;
 }
 .ap-btn:active {
-  transform: scale(0.98);
+  transform: scale(0.97);
 }
 .ap-btn-primary {
-  background: rgb(var(--ap-bone));
-  border-color: rgb(var(--ap-bone));
-  color: rgb(var(--ap-ink));
-  box-shadow: 0 1px 0 rgb(var(--ap-ink) / 0.25) inset;
+  background: rgb(var(--ap-brand));
+  border-color: rgb(var(--ap-brand));
+  color: rgb(var(--ap-bone));
+  box-shadow: 0 1px 0 rgb(var(--ap-brand-dark) / 0.35) inset;
 }
 .ap-btn-primary:hover {
-  background: rgb(235 238 241);
-  border-color: rgb(var(--ap-text-dim));
+  background: rgb(var(--ap-brand-dark));
+  border-color: rgb(var(--ap-brand-dark));
+}
+.ap-btn-primary-dark {
+  background: rgb(var(--ap-ink));
+  border-color: rgb(var(--ap-ink));
+  color: rgb(var(--ap-bone));
+  box-shadow: 0 1px 0 rgb(var(--ap-brand) / 0.35) inset;
+}
+.ap-btn-primary-dark:hover {
+  background: rgb(var(--ap-brand-dark));
+  border-color: rgb(var(--ap-brand-dark));
 }
 .ap-btn-secondary {
   background: transparent;
-  border-color: rgb(var(--ink-line) / 0.45);
+  border-color: rgb(var(--ap-line));
   color: rgb(var(--ap-text));
   box-shadow: 0 1px 0 rgb(var(--ap-text) / 0.03) inset;
 }
 .ap-btn-secondary:hover {
   background: rgb(var(--ap-brand-soft));
   border-color: rgb(var(--ap-brand-line));
+  color: rgb(var(--ap-brand-dark));
 }
 .ap-btn-quiet {
   background: transparent;
   border-color: transparent;
-  color: rgb(var(--ap-text-faint));
+  color: rgb(var(--ap-text-dim));
 }
 .ap-btn-quiet:hover {
   background: rgb(var(--ap-brand-soft));
-  color: rgb(var(--ap-text));
+  color: rgb(var(--ap-brand-dark));
 }
 
 .ap-link {
   font-family: var(--font-ap-body);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 500;
-  color: rgb(var(--ap-text));
+  color: rgb(var(--ap-link));
   text-decoration: underline;
   text-underline-offset: 4px;
-  text-decoration-color: rgb(var(--ink-line) / 0.45);
+  text-decoration-color: rgb(var(--ap-link) / 0.45);
   transition: color 200ms cubic-bezier(0.2, 0.7, 0.2, 1),
     text-decoration-color 200ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 .ap-link:hover {
-  color: rgb(var(--ap-brand));
-  text-decoration-color: rgb(var(--ap-brand));
+  color: rgb(var(--ap-link-dim));
+  text-decoration-color: rgb(var(--ap-link-dim));
 }
 
 @media (prefers-reduced-motion: reduce) {

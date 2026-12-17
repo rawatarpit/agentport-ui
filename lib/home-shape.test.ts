@@ -23,11 +23,7 @@ function siteNavSource(): string {
   return currentSource('components/site-nav.tsx')
 }
 
-function visualSource(file: string): string {
-  return currentSource(`components/marketing/visuals/${file}`)
-}
-
-/** Comments may mention forbidden things; only rendered source is evidence. */
+/** A comment may mention a forbidden thing; only rendered source is evidence. */
 function renderedSource(source: string): string {
   return source.replace(/\/\*[\s\S]*?\*\//g, '')
 }
@@ -88,10 +84,6 @@ function sectionById(source: string, id: string): string {
 }
 
 const home = flat(homeSource())
-const install = flat(visualSource('install-demo.tsx'))
-const lifecycle = flat(visualSource('action-lifecycle.tsx'))
-const analytics = flat(visualSource('analytics-dashboard.tsx'))
-const governanceVisual = flat(visualSource('governance-states.tsx'))
 
 describe('homepage positioning stays honest', () => {
   it('leads with the business-accessible-to-agents narrative', () => {
@@ -101,22 +93,23 @@ describe('homepage positioning stays honest', () => {
   })
 
   it('states that publishing is advisory and promises no universal discovery', () => {
-    expect(install).toMatch(/grants no permission and guarantees no discovery/i)
-    expect(install).toMatch(/drafts stay drafts until/i)
+    expect(home).toMatch(/grants no permission and guarantees no discovery/i)
+    expect(home).toMatch(/drafts stay drafts until/i)
   })
 
   it('states that AI search visibility is not measured', () => {
-    expect(analytics).toMatch(/no AI traffic or search visibility is measured/i)
+    expect(home).toMatch(/no AI traffic or search visibility is measured/i)
   })
 
   it('states human confirmation before a governed write', () => {
-    expect(lifecycle).toMatch(/require the applicable confirmation/i)
+    expect(home).toMatch(/require confirmation before they run/i)
+    expect(home).toMatch(/Write operations require confirmation before they run/i)
   })
 
   it('states that an unheard ledger is unknown, not a healthy zero', () => {
-    const govSection = sectionById(homeSource(), 'governance')
-    expect(flat(govSection)).toMatch(/row-level security/i)
-    expect(flat(govSection)).toMatch(/unknown, not zero/i)
+    const control = sectionById(homeSource(), 'control')
+    expect(flat(control)).toMatch(/row-level security/i)
+    expect(flat(control)).toMatch(/unknown, not zero/i)
   })
 
   it('does not present invented figures or testimonials as facts', () => {
@@ -125,32 +118,33 @@ describe('homepage positioning stays honest', () => {
     expect(prose).not.toMatch(/\b\d+(?:\.\d+)?\s*%/)
     expect(prose).not.toMatch(/\b(?:trusted by|our customers say|case study)\b/i)
     expect(home).toMatch(/Illustrative sample/i)
-    expect(analytics).toMatch(/Illustrative sample/i)
   })
 
   it('keeps planned capabilities out of the available-now surfaces', () => {
-    expect(home).toMatch(/planned, not shipped/i)
-    expect(home).toMatch(/Longer retention, exports, alerting and multi-site views/i)
+    const analytics = sectionById(homeSource(), 'analytics')
+    expect(flat(analytics)).toMatch(/planned, not shipped/i)
+    expect(flat(analytics)).toMatch(/Longer retention, exports, alerting and multi-site views/i)
   })
 
   it('states that an approval decision is not proof of execution', () => {
-    expect(governanceVisual).toMatch(/not proof of success/i)
-    expect(governanceVisual).toMatch(/A held request has not run/i)
+    const actions = sectionById(homeSource(), 'actions')
+    expect(flat(actions)).toMatch(/not proof that the downstream call succeeded/i)
+    expect(home).toMatch(/An allowed decision is not proof that the downstream call succeeded/i)
   })
 
   it('exposes no browser approval control on the public page', () => {
     const prose = renderedSource(homeSource())
     expect(prose).not.toMatch(/<button\b/i)
     expect(prose).not.toMatch(/onClick\s*=/i)
-    expect(governanceVisual).toMatch(/hosted path where the credential lives/i)
-    expect(governanceVisual).toMatch(/no browser approve button/i)
+    expect(home).toMatch(/hosted path where the credential lives/i)
+    expect(home).toMatch(/no browser approve button/i)
   })
 
   it('keeps the custody ladder and the never-persisted list', () => {
-    const govSection = sectionById(homeSource(), 'governance')
-    const flatGov = flat(govSection)
-    expect(flatGov).toMatch(/Shared tier[\s\S]{0,240}Payloads are in transit/i)
-    expect(flatGov).toMatch(/Enterprise tier[\s\S]{0,240}aggregates only/i)
+    const control = sectionById(homeSource(), 'control')
+    const flatControl = flat(control)
+    expect(flatControl).toMatch(/Shared tier[\s\S]{0,240}Payloads are in transit/i)
+    expect(flatControl).toMatch(/Enterprise tier[\s\S]{0,240}aggregates only/i)
     expect(home).toMatch(/Never persisted in either tier: CVV, passwords, API keys, raw credentials/i)
   })
 
@@ -174,10 +168,6 @@ describe('homepage navigation matches the shared public IA', () => {
     const expected = [
       { href: '/home', label: 'Home' },
       { href: '/intelligence', label: 'Intelligence' },
-      { href: '/how-it-works', label: 'How it works' },
-      { href: '/solutions', label: 'Solutions' },
-      { href: '/developers', label: 'Developers' },
-      { href: '/security', label: 'Security' },
     ]
     const homeEntries = objectsIn(homeSource(), 'PUBLIC_LINKS').map(({ href, label }) => ({ href, label }))
     const siteEntries = objectsIn(siteNavSource(), 'LINKS').map(({ href, label }) => ({ href, label }))
@@ -194,7 +184,6 @@ describe('homepage navigation matches the shared public IA', () => {
   })
 
   it('makes the public preview the primary tracked conversion', () => {
-    expect(home).toMatch(/primaryEvent="hero_primary_cta_clicked"/)
     expect([...home.matchAll(/primaryEvent="hero_primary_cta_clicked"/g)]).toHaveLength(1)
     expect(home).toMatch(/Get your Industry Intelligence Report/)
     expect(home).toMatch(/Explore AgentPort/)

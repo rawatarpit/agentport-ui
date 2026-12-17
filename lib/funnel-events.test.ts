@@ -55,15 +55,6 @@ const REQUIRED_EVENTS = [
   'hero_secondary_cta_clicked',
   'intelligence_cta_clicked',
   'intelligence_sample_clicked',
-  'howitworks_primary_cta_clicked',
-  'howitworks_secondary_cta_clicked',
-  'solutions_primary_cta_clicked',
-  'solutions_secondary_cta_clicked',
-  'developers_cta_clicked',
-  'developers_primary_cta_clicked',
-  'developers_secondary_cta_clicked',
-  'security_primary_cta_clicked',
-  'security_secondary_cta_clicked',
   'closing_primary_cta_clicked',
   'closing_secondary_cta_clicked',
 ] as const
@@ -79,7 +70,7 @@ afterEach(() => {
 
 describe('canonical funnel event names', () => {
   it('carries exactly the reviewed names once in the shared allowlist', () => {
-    expect(FUNNEL_EVENT_TYPES).toHaveLength(56)
+    expect(FUNNEL_EVENT_TYPES).toHaveLength(47)
     expect(new Set(FUNNEL_EVENT_TYPES).size).toBe(FUNNEL_EVENT_TYPES.length)
     expect([...FUNNEL_EVENT_TYPES].sort()).toEqual([...REQUIRED_EVENTS].sort())
   })

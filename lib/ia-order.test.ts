@@ -50,7 +50,7 @@ describe('information architecture is clear without weakening truth', () => {
       'connection',
       'retrieval',
       'actions',
-      'governance',
+      'control',
       'analytics',
       'start',
     ]) {

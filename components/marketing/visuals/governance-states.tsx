@@ -1,59 +1,72 @@
 /**
- * AgentPort governance states.
- * Allowed / Requires review / Refused. Shows the difference between approval
- * and successful execution. No browser approve button.
+ * Business control - three permission states.
+ * Allowed / Requires confirmation / Refused. One unified interface with three
+ * distinct states. Colour supports meaning but never carries it alone.
  */
 export function GovernanceStates() {
   const states = [
     {
-      tone: 'allow' as const,
-      label: 'Allowed',
-      detail: 'Passes policy. Executes through the governed path.',
-      badge: 'ALLOW',
+      name: 'Allowed',
+      detail: 'Passes the configured rules and proceeds.',
+      example: 'Checking availability',
+      tone: 'brand',
+      chip: 'border-ap-brand/40 bg-ap-brand/10 text-ap-brand-dark',
+      dot: 'bg-ap-brand',
     },
     {
-      tone: 'held' as const,
-      label: 'Requires review',
-      detail: 'Held for confirmation. Does not run while approval is pending.',
-      badge: 'HELD',
+      name: 'Requires confirmation',
+      detail: 'Held until the required confirmation is received.',
+      example: 'Submit consultation request',
+      tone: 'amber',
+      chip: 'border-ap-amber/40 bg-ap-amber/10 text-ap-amber',
+      dot: 'bg-ap-amber',
     },
     {
-      tone: 'deny' as const,
-      label: 'Refused',
-      detail: 'Blocked with a reason, recorded and checked before holds.',
-      badge: 'REFUSED',
+      name: 'Refused',
+      detail: 'Not permitted under the configured rules.',
+      example: 'Delete account',
+      tone: 'danger',
+      chip: 'border-ap-danger/40 bg-ap-danger/10 text-ap-danger',
+      dot: 'bg-ap-danger',
     },
-  ]
+  ] as const
 
   return (
-    <div className="ap-panel overflow-hidden">
-      <div className="flex items-center justify-between gap-3 border-b border-ink-line px-5 py-4">
-        <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-ap-text-faint">
-          permission and approval
-        </span>
-        <span className="rounded-full border border-ink-line px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-ap-text-faint">
-          Sample policy
+    <div className="rounded-[24px] border border-ap-line bg-ap-bone shadow-card overflow-hidden p-8 sm:p-10">
+      <div className="flex items-center justify-between mb-8">
+        <div>
+          <p className="font-ap-mono text-[11px] uppercase tracking-[0.14em] text-ap-text-faint">Business control</p>
+          <p className="mt-1 text-[11px] text-ap-text-dim">Illustrative sample policy</p>
+        </div>
+        <span className="rounded-full border border-ap-line px-3 py-1 font-ap-mono text-[10px] uppercase tracking-[0.14em] text-ap-text-faint">
+          No browser approve button
         </span>
       </div>
 
-      <div className="grid gap-4 p-5 sm:p-6 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-3">
         {states.map((state) => (
-          <div key={state.label} className="border border-ink-line/60 rounded-[22px] p-4">
-            <div className="flex items-center gap-2">
-              <span className={`rounded-full px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] ${state.tone === 'allow' ? 'border-verdant/40 bg-verdant/10 text-verdant' : state.tone === 'held' ? 'border-amber/40 bg-amber/10 text-amber' : 'border-rust/40 bg-rust/10 text-rust'}`}>
-                {state.badge}
+          <div key={state.name} className="rounded-[18px] border border-ap-line p-6">
+            <div className="flex items-center gap-2 mb-3">
+              <span className={`w-2 h-2 rounded-full ${state.dot}`} aria-hidden="true" />
+              <span className={`font-ap-mono text-[11px] font-semibold uppercase tracking-[0.14em] ${state.tone === 'brand' ? 'text-ap-brand-dark' : state.tone === 'amber' ? 'text-ap-amber' : 'text-ap-danger'}`}>
+                {state.name}
               </span>
             </div>
-            <p className="mt-3 font-mono text-[12px] font-semibold text-ap-ink">{state.label}</p>
-            <p className="mt-1 ap-body">{state.detail}</p>
+            <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-ap-mono text-[10px] ${state.chip}`} aria-hidden="true">
+              {state.name}
+            </span>
+            <h4 className="mt-4 font-ap-display text-[17px] font-semibold leading-tight tracking-[-0.02em] text-ap-ink">{state.detail}</h4>
+            <p className="mt-2 text-[12px] text-ap-text-dim">{state.example}</p>
           </div>
         ))}
       </div>
 
-      <p className="border-t border-ink-line bg-ink/5 px-5 py-3 text-[11px] leading-relaxed text-ap-text-faint mt-4">
-        Approvals are decided through the hosted path where the credential lives.
-        The console shows the queue; it has no browser approve button. A held
-        request has not run, and an allowed decision is not proof of success.
+      <p className="mt-8 border-t border-ap-line pt-6 text-[11px] leading-relaxed text-ap-text-faint font-ap-mono max-w-[60ch]">
+        Your business defines which information is available, which capabilities
+        can be requested, and where confirmation is required. Approvals are
+        decided through the hosted path where the credential lives - the
+        console shows the queue; it has no browser approve button. A held
+        request has not run.
       </p>
     </div>
   )
