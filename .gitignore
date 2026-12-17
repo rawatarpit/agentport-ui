@@ -31,6 +31,10 @@ vendor/
 # Same rule as .pem: never committed, never shared. Mode 0600.
 netlify-env.md
 
+# Reverse-engineering research on third-party reference sites. Contains scraped
+# DOM/CSS and screenshots whose assets/copy must never enter this repository.
+/reference/
+
 # Playwright artifacts may contain authenticated session state, screenshots of
 # tenant rows, and traces with request headers. Never commit them.
 test-results/

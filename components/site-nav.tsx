@@ -12,8 +12,9 @@ const LINK_CLASS =
   'rounded-[8px] px-3 py-2 font-sans text-[13px] font-medium text-bone-dim transition-[transform,background-color,color] duration-200 ease-quint hover:bg-surface-muted hover:text-bone active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70'
 
 /**
- * Minimal public header: logo and primary CTA only.
- * No navigation links in the header; section anchors on /home carry the story.
+ * Minimal public header: logo, section links, and the primary CTA.
+ * The links are the same two destinations the public IA defines, so the
+ * header and the homepage section anchors cannot drift apart.
  */
 export function SiteNav() {
   return (
@@ -22,6 +23,14 @@ export function SiteNav() {
         <Link href="/home" aria-label="AgentPort home" className="shrink-0">
           <AgentPortLogo size={28} />
         </Link>
+
+        <nav aria-label="Main navigation" className="hidden items-center gap-1 lg:flex">
+          {LINKS.map((link) => (
+            <Link key={link.href} href={link.href} className={LINK_CLASS}>
+              {link.label}
+            </Link>
+          ))}
+        </nav>
 
         <div className="flex items-center gap-2">
           <div className="hidden w-[92px] sm:block">

@@ -24,7 +24,9 @@ function skipMissing(condition: boolean, code: string, detail: string): void {
 test('signed-out visitor lands on the public home page', async ({ page }) => {
   await page.goto('/')
   await expect(page).toHaveURL(/\/home$/)
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Customers are starting to arrive as AI agents.')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText(
+    'AI agents are discovering businesses. Is yours ready?',
+  )
 })
 
 test('public pages carry no removed pilot or fee surface', async ({ page }) => {
