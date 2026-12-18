@@ -432,13 +432,13 @@ body {
 
 .ap-section {
   border-top: 1px solid rgb(var(--ap-line) / 0.7);
-  padding-top: 104px;
-  padding-bottom: 112px;
+  padding-top: 112px;
+  padding-bottom: 128px;
 }
 @media (min-width: 1024px) {
   .ap-section {
-    padding-top: 120px;
-    padding-bottom: 128px;
+    padding-top: 128px;
+    padding-bottom: 144px;
   }
 }
 .ap-section:first-of-type {

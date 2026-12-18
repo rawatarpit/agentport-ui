@@ -65,7 +65,7 @@ const REPORT_COVERS = [
 const PREVIEW_BLOCKS = [
   {
     label: 'Opportunity lens',
-    status: 'Illustrative',
+    status: 'Structure',
     rows: [
       { term: 'Signal', value: 'Named public source and reporting date' },
       { term: 'What it suggests', value: 'Interpretation only, tied to the cited row' },
@@ -74,7 +74,7 @@ const PREVIEW_BLOCKS = [
   },
   {
     label: 'Competitive lens',
-    status: 'Illustrative',
+    status: 'Structure',
     rows: [
       { term: 'Observed move', value: 'Public filing, repository, or dataset reference' },
       { term: 'What it suggests', value: 'Interpretation only, no market rank' },
@@ -215,7 +215,9 @@ export default function IntelligencePage({ searchParams }: { searchParams: Searc
               Opportunity and competitive analysis, shown as structure.
             </h2>
             <p className="font-ap-body text-[15px] leading-[1.8] text-ap-text-dim">
-              This preview shows the shape of the report, not a result. It is illustrative and interpretation-only. Real figures appear only when a dated public source supports them.
+              This preview shows the shape of the report, not a result. It is
+              interpretation-only; real figures appear only when a dated public
+              source supports them.
             </p>
             <p className="font-ap-mono text-[11px] leading-relaxed text-ap-text-dim">
               No sample statistics, rankings, or market estimates are shown here.
