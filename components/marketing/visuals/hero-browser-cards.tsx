@@ -1,12 +1,18 @@
 import { Reveal } from '@/components/marketing/reveal'
 
 /**
- * Hero product scene: one large central console with overlapping support panels.
+ * Hero product composition (Section 01).
  *
- * Illustrative only. No tenant, no live state, no real counts.
+ * Shows an agent interaction with a business through AgentPort:
+ *   Left  — an incoming agent question (conversational request)
+ *   Centre — AgentPort as the controlled access layer
+ *   Right  — selected business information and available capabilities
+ *   Supporting detail — access rules and request status
+ *
+ * Layered product interface panels, real software look, illustrative only.
  */
 export function HeroBrowserCards() {
-  const chrome = (url: string, tag: string) => (
+  const chrome = (label: string) => (
     <div className="flex h-9 items-center gap-2 border-b border-ap-line bg-ap-bone px-3 sm:px-4">
       <div className="flex gap-1.5" aria-hidden="true">
         <span className="h-2 w-2 rounded-[2px] bg-ap-line" />
@@ -14,137 +20,187 @@ export function HeroBrowserCards() {
         <span className="h-2 w-2 rounded-[2px] bg-ap-line" />
       </div>
       <span className="ml-2 min-w-0 truncate font-ap-mono text-[9px] uppercase tracking-[0.12em] text-ap-text-faint sm:text-[10px]">
-        {url}
-      </span>
-      <span className="ml-auto shrink-0 rounded-[7px] border border-ap-line px-2 py-0.5 font-ap-mono text-[9px] uppercase tracking-[0.1em] text-ap-text-dim">
-        {tag}
+        {label}
       </span>
     </div>
   )
 
   return (
     <div className="relative mx-auto mt-14 w-full">
-      <div className="relative h-[430px] sm:h-[560px] lg:h-[620px]">
-        {/* Central panel: business information + capabilities. */}
-        <Reveal delay={0} className="absolute left-0 top-0 h-[300px] w-[92%] sm:h-[470px] lg:w-[88%]">
+      <div className="relative h-[420px] sm:h-[560px] lg:h-[640px]">
+
+        {/* Back / right panel: business information + capabilities. */}
+        <Reveal delay={0} className="absolute right-0 top-0 h-[300px] w-[92%] sm:h-[470px] sm:w-[88%]">
           <div className="h-full overflow-hidden rounded-[14px] border border-ap-line bg-ap-bone">
-            {chrome('agentport console / business access', 'configured view')}
-            <div className="grid h-[calc(100%-36px)] grid-cols-1 sm:grid-cols-[170px_minmax(0,1fr)]">
-              <div className="hidden border-r border-ap-line bg-ap-bone-dim/40 p-3 sm:block">
-                <p className="px-2 pb-2 font-ap-mono text-[9px] uppercase tracking-[0.14em] text-ap-text-faint">
-                  Workspace
-                </p>
-                {['Business information', 'Available capabilities', 'Access permissions', 'Agent requests', 'Activity'].map((item, i) => (
-                  <div
-                    key={item}
-                    className={`rounded-[7px] px-2 py-2 text-[11px] ${i === 0 ? 'bg-ap-brand-soft text-ap-brand-dark' : 'text-ap-text-dim'}`}
-                  >
-                    {item}
-                  </div>
-                ))}
-              </div>
-              <div className="min-w-0 p-4 sm:p-5">
+            {chrome('Business information panel')}
+            <div className="grid h-[calc(100%-36px)] gap-3 p-4 sm:grid-cols-[1fr_220px] sm:p-6">
+              <div className="space-y-3">
                 <p className="font-ap-mono text-[9px] uppercase tracking-[0.14em] text-ap-text-faint">
-                  Business information panel
+                  Selected information
                 </p>
-                <p className="mt-2 font-ap-display text-[16px] leading-snug text-ap-ink sm:text-[20px]">
-                  Selected information a compatible agent can retrieve.
+                <p className="font-ap-display text-[15px] leading-snug text-ap-ink sm:text-[19px]">
+                  What compatible agents may discover.
                 </p>
-                <div className="mt-4 grid grid-cols-2 gap-2">
+                <ul className="mt-4 space-y-2.5 text-[12px] leading-relaxed text-ap-text-dim">
                   {[
-                    { label: 'Services', value: 'Onboarding, consultation' },
-                    { label: 'Documentation', value: 'Product and policy pages' },
-                    { label: 'Availability', value: 'Published hours and scope' },
-                    { label: 'Contact path', value: 'Configured enquiry channel' },
-                  ].map((row) => (
-                    <div key={row.label} className="min-w-0 rounded-[7px] border border-ap-line bg-white p-2.5">
-                      <p className="font-ap-mono text-[9px] uppercase tracking-[0.1em] text-ap-text-faint">{row.label}</p>
-                      <p className="mt-1 truncate text-[11px] font-medium text-ap-ink sm:text-[12px]">{row.value}</p>
+                    'Service catalogue and pricing pages.',
+                    'Product documentation and policies.',
+                    'Onboarding material and requirements.',
+                    'Contact and consultation availability.',
+                  ].map((item, i) => (
+                    <li key={i} className="flex items-start gap-2">
+                      <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-ap-brand" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="border-l border-ap-line pt-4 sm:pt-0 sm:border-l-0 sm:border-t sm:mt-6">
+                <p className="font-ap-mono text-[9px] uppercase tracking-[0.14em] text-ap-text-faint">
+                  Available capabilities
+                </p>
+                <div className="mt-3 space-y-2">
+                  {[
+                    { label: 'Consultation request', status: 'Supported' },
+                    { label: 'Enterprise onboarding', status: 'Supported' },
+                    { label: 'Service enquiry', status: 'Supported' },
+                    { label: 'Account changes', status: 'Requires confirmation' },
+                  ].map((row, i) => (
+                    <div
+                      key={row.label}
+                      className={`rounded-[7px] border px-3 py-2.5 flex items-center justify-between ${
+                        row.status === 'Requires confirmation'
+                          ? 'border-ap-amber/30 bg-ap-amber-soft text-ap-amber'
+                          : 'border-ap-line bg-white text-ap-ink'
+                      }`}
+                    >
+                      <span className="font-ap-mono text-[10px] uppercase tracking-[0.1em]">
+                        {row.label}
+                      </span>
+                      <span className="font-ap-mono text-[9px] uppercase tracking-[0.12em] text-ap-text-faint">
+                        {row.status}
+                      </span>
                     </div>
                   ))}
                 </div>
-                <p className="mt-3 font-ap-mono text-[9px] uppercase tracking-[0.1em] text-ap-text-faint">
-                  Read from configured sources
+              </div>
+            </div>
+          </div>
+        </Reveal>
+
+        {/* Centre panel: AgentPort as the controlled access layer. */}
+        <Reveal delay={90} className="absolute left-[6%] top-[28px] h-[330px] w-[88%] sm:left-[9%] sm:top-[40px] sm:h-[500px] sm:w-[82%]">
+          <div className="h-full overflow-hidden rounded-[14px] border border-ap-line bg-white">
+            {chrome('AgentPort controlled access layer')}
+            <div className="grid h-[calc(100%-36px)] gap-4 p-4 sm:grid-cols-2 sm:p-6">
+              <div className="space-y-3">
+                <p className="font-ap-mono text-[9px] uppercase tracking-[0.14em] text-ap-text-faint">
+                  Incoming request evaluation
+                </p>
+                <p className="font-ap-display text-[15px] leading-snug text-ap-ink sm:text-[19px]">
+                  Every request is checked against your rules.
+                </p>
+                <div className="mt-4 space-y-2">
+                  {[
+                    { label: 'Source verified', tone: 'text-ap-ink' },
+                    { label: 'Capability matched', tone: 'text-ap-ink' },
+                    { label: 'Confirmation required', tone: 'text-ap-brand-dark' },
+                  ].map((row, i) => (
+                    <div
+                      key={row.label}
+                      className={`rounded-[7px] border px-3 py-2 flex items-center justify-between ${
+                        row.tone === 'text-ap-brand-dark'
+                          ? 'border-ap-brand-line/40 bg-ap-brand-soft'
+                          : 'border-ap-line bg-ap-bone'
+                      }`}
+                    >
+                      <span className="font-ap-mono text-[10px] uppercase tracking-[0.1em]">{row.label}</span>
+                      <span className={`font-ap-mono text-[9px] uppercase tracking-[0.12em] ${row.tone}`}>
+                        {row.label === 'Confirmation required' ? 'Hold' : 'Clear'}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="border-t border-ap-line pt-4 sm:border-t-0 sm:border-l sm:mt-6">
+                <p className="font-ap-mono text-[9px] uppercase tracking-[0.14em] text-ap-text-faint">
+                  Request status
+                </p>
+                <div className="mt-3 space-y-2">
+                  {[
+                    { label: 'Allowed', tone: 'text-ap-ink' },
+                    { label: 'Requires confirmation', tone: 'text-ap-brand-dark' },
+                    { label: 'Refused', tone: 'text-ap-text-dim' },
+                  ].map((row, i) => (
+                    <div
+                      key={row.label}
+                      className={`flex items-center justify-between gap-3 px-3 py-2 rounded-[7px] border ${
+                        row.tone === 'text-ap-brand-dark'
+                          ? 'border-ap-amber/30 bg-ap-amber-soft'
+                          : row.tone === 'text-ap-text-dim'
+                          ? 'border-ap-line/60 bg-ap-bone/50'
+                          : 'border-ap-line bg-white'
+                      }`}
+                    >
+                      <span className={`font-ap-mono text-[10px] uppercase tracking-[0.1em] ${row.tone}`}>
+                        {row.label}
+                      </span>
+                      <span className="font-ap-mono text-[9px] uppercase tracking-[0.12em] text-ap-text-faint">
+                        Policy decision
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </Reveal>
+
+        {/* Front / left panel: incoming agent question. */}
+        <Reveal delay={180} className="absolute left-[12%] top-[56px] h-[340px] w-[86%] sm:left-[16%] sm:top-[80px] sm:h-[520px] sm:w-[78%]">
+          <div className="h-full overflow-hidden rounded-[14px] border border-ap-line bg-white">
+            {chrome('Incoming agent question')}
+            <div className="p-4 sm:p-6">
+              <div className="space-y-3">
+                <p className="font-ap-mono text-[9px] uppercase tracking-[0.14em] text-ap-text-faint">
+                  Agent request received
+                </p>
+                <p className="font-ap-display text-[15px] leading-snug text-ap-ink sm:text-[19px]">
+                  &ldquo;Can I request a consultation?&rdquo;
+                </p>
+                <p className="mt-2 max-w-[46ch] text-[12px] leading-relaxed text-ap-text-dim sm:text-[13px]">
+                  An external AI agent is asking whether this business offers
+                  consultation. AgentPort evaluates the request against your
+                  configured rules before anything is exposed or acted on.
                 </p>
               </div>
-            </div>
-          </div>
-        </Reveal>
-
-        {/* Right panel: access permissions. */}
-        <Reveal delay={90} direction="left" className="absolute right-0 top-[34px] w-[56%] sm:top-[52px] sm:w-[42%] lg:w-[38%]">
-          <div className="overflow-hidden rounded-[14px] border border-ap-line bg-white">
-            <div className="border-b border-ap-line px-4 py-3">
-              <p className="font-ap-mono text-[9px] uppercase tracking-[0.14em] text-ap-text-faint">Access permissions</p>
-            </div>
-            <div className="space-y-2 p-3 sm:p-4">
-              {[
-                { label: 'Information retrieval', value: 'Allowed' },
-                { label: 'Capability discovery', value: 'Allowed' },
-                { label: 'Consultation request', value: 'Requires confirmation' },
-                { label: 'Account changes', value: 'Refused' },
-              ].map((row) => (
-                <div key={row.label} className="flex items-center justify-between gap-2 rounded-[7px] border border-ap-line px-2.5 py-2">
-                  <span className="min-w-0 truncate text-[11px] text-ap-text">{row.label}</span>
-                  <span className={`shrink-0 rounded-[7px] border px-2 py-0.5 font-ap-mono text-[9px] uppercase tracking-[0.08em] ${
-                    row.value === 'Allowed'
-                      ? 'border-ap-brand-line/50 bg-ap-brand-soft text-ap-brand-dark'
-                      : row.value === 'Refused'
-                        ? 'border-ap-line bg-ap-bone-dim text-ap-text-dim'
-                        : 'border-ap-amber/30 bg-ap-amber-soft text-ap-amber'
-                  }`}>
-                    {row.value}
-                  </span>
+              <div className="mt-6 rounded-[14px] border border-ap-line bg-ap-bone p-4">
+                <p className="font-ap-mono text-[9px] uppercase tracking-[0.14em] text-ap-text-faint">
+                  Access rules
+                </p>
+                <div className="mt-3 space-y-2">
+                  {[
+                    { label: 'Consultation capability', value: 'Exposed', tone: 'text-ap-ink' },
+                    { label: 'Human confirmation', value: 'Required', tone: 'text-ap-brand-dark' },
+                  ].map((row, i) => (
+                    <div
+                      key={row.label}
+                      className={`rounded-[7px] border px-3 py-2 flex items-center justify-between ${
+                        row.tone === 'text-ap-brand-dark'
+                          ? 'border-ap-brand-line/40 bg-ap-brand-soft'
+                          : 'border-ap-line bg-white'
+                      }`}
+                    >
+                      <span className={`font-ap-mono text-[10px] uppercase tracking-[0.1em] ${row.tone}`}>
+                        {row.label}
+                      </span>
+                      <span className={`font-ap-mono text-[9px] uppercase tracking-[0.12em] ${row.tone}`}>
+                        {row.value}
+                      </span>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-          </div>
-        </Reveal>
-
-        {/* Bottom-left panel: incoming agent request. */}
-        <Reveal delay={160} className="absolute bottom-[18px] left-[2%] w-[58%] sm:bottom-[10px] sm:left-[4%] sm:w-[46%]">
-          <div className="overflow-hidden rounded-[14px] border border-ap-line bg-white">
-            <div className="flex items-center justify-between gap-2 border-b border-ap-line px-4 py-3">
-              <p className="font-ap-mono text-[9px] uppercase tracking-[0.14em] text-ap-text-faint">Incoming agent request</p>
-              <span className="rounded-[7px] border border-ap-amber/30 bg-ap-amber-soft px-2 py-0.5 font-ap-mono text-[9px] uppercase tracking-[0.08em] text-ap-amber">
-                Held for confirmation
-              </span>
-            </div>
-            <div className="p-4">
-              <p className="font-ap-mono text-[9px] uppercase tracking-[0.1em] text-ap-text-faint">Research agent</p>
-              <p className="mt-2 text-[13px] leading-relaxed text-ap-ink sm:text-[14px]">
-                &ldquo;Can I request a consultation for enterprise onboarding?&rdquo;
-              </p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                <span className="rounded-[7px] border border-ap-line bg-ap-bone px-2 py-1 font-ap-mono text-[9px] uppercase tracking-[0.08em] text-ap-text-dim">Capability: consultation</span>
-                <span className="rounded-[7px] border border-ap-line bg-ap-bone px-2 py-1 font-ap-mono text-[9px] uppercase tracking-[0.08em] text-ap-text-dim">Type: write request</span>
               </div>
-            </div>
-          </div>
-        </Reveal>
-
-        {/* Bottom-right panel: controlled request/interaction. */}
-        <Reveal delay={230} direction="left" className="absolute bottom-0 right-[2%] w-[46%] sm:right-[4%] sm:w-[40%]">
-          <div className="overflow-hidden rounded-[14px] border border-ap-line bg-ap-bone">
-            <div className="border-b border-ap-line px-4 py-3">
-              <p className="font-ap-mono text-[9px] uppercase tracking-[0.14em] text-ap-text-faint">Controlled interaction</p>
-            </div>
-            <div className="p-4">
-              <dl className="space-y-2">
-                {[
-                  { label: 'Policy check', value: 'Matched' },
-                  { label: 'Decision', value: 'Awaiting confirmation' },
-                  { label: 'Execution', value: 'Not run' },
-                ].map((row) => (
-                  <div key={row.label} className="flex items-baseline justify-between gap-3">
-                    <dt className="font-ap-mono text-[10px] text-ap-text-dim">{row.label}</dt>
-                    <dd className="font-ap-mono text-[10px] font-medium text-ap-ink">{row.value}</dd>
-                  </div>
-                ))}
-              </dl>
-              <p className="mt-3 text-[10px] leading-relaxed text-ap-text-faint">
-                Approval is a hold, not proof the downstream call succeeded.
-              </p>
             </div>
           </div>
         </Reveal>

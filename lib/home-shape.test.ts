@@ -89,7 +89,7 @@ describe('homepage positioning stays honest', () => {
   it('leads with the business-accessible-to-agents narrative', () => {
     const title = home.match(/export const metadata[\s\S]*?\btitle:\s*'([^']+)'/)?.[1] ?? ''
     expect(title).toMatch(/make your business accessible to ai agents/i)
-    expect(home).toMatch(/AI agents are discovering businesses\. Is yours ready\?/i)
+    expect(home).toMatch(/Your business should be accessible to AI agents\. On your terms\./i)
   })
 
   it('states that publishing is advisory and promises no universal discovery', () => {

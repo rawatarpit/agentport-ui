@@ -1,33 +1,39 @@
 /**
  * FAQ panel: full-width native accordion with clean dividers.
  *
- * Answers are grounded in current product behavior and custody boundaries.
+ * Answers are concise and factual. Native <details>/<summary> gives keyboard
+ * accessibility without JavaScript; `name="agentport-faq"` keeps one item open
+ * at a time.
  */
 export function FaqPanel() {
   const faqs = [
     {
       q: 'What is AgentPort?',
-      a: 'AgentPort is a business access layer. It lets a business publish selected information and capabilities that compatible AI agents can discover and request, while the business keeps control over what is exposed and how requests are handled.',
+      a: 'AgentPort is a business access layer. It lets a business make selected information discoverable to compatible AI agents, expose supported capabilities, and control the requests those agents can make.',
     },
     {
-      q: 'How do AI agents access business information?',
-      a: 'A business chooses which information sources and capabilities to expose. Compatible agents can then retrieve selected structured information and supporting source references, and they can request only the capabilities the business has made available.',
+      q: 'How can AI agents access business information?',
+      a: 'A business chooses which information sources to expose. Compatible agents can then retrieve selected structured information and supporting source references through AgentPort, which evaluates every request against the business&apos;s rules.',
     },
     {
-      q: 'Can a business control what information is exposed?',
-      a: 'Yes. The business defines what information is available, which capabilities are discoverable, and which permissions apply. Information or actions that are not configured are not exposed by default.',
+      q: 'Does a business control what information is exposed?',
+      a: 'Yes. The business selects what information is available, which capabilities are discoverable, and which permissions apply. Information or actions that are not configured are not exposed by default.',
     },
     {
-      q: 'How are business actions handled?',
-      a: 'Read requests can return configured information. Write actions can require confirmation and are decided through the hosted path where the credential lives. AgentPort does not provide a browser approve button for those decisions.',
+      q: 'What is the difference between information retrieval and business actions?',
+      a: 'Information retrieval returns selected structured information to an agent. A business action is a request the agent makes to do something, such as booking a consultation. Actions are evaluated against business rules and may require confirmation before they run.',
+    },
+    {
+      q: 'Can businesses require human confirmation?',
+      a: 'Yes. A business can mark capabilities or requests as requiring confirmation, so they are held until a person approves them. Nothing runs automatically without the business&apos;s defined rules.',
     },
     {
       q: 'Does approval guarantee that an action succeeds?',
-      a: 'No. Approval is a hold that allows an action to proceed under the configured rules. It is not proof that the downstream call succeeded. The outcome is recorded separately after execution is attempted.',
+      a: 'No. Approval is a hold that lets a request proceed under the configured rules. It is not proof that the downstream call succeeded; the outcome is recorded separately after execution is attempted.',
     },
     {
-      q: 'What does Industry Intelligence provide?',
-      a: 'Industry Intelligence provides a sourced research brief based on public evidence. It includes sections such as industry overview, adoption and penetration analysis, competitive landscape, opportunity ranking, evidence and sources, and confidence indicators. Gaps remain unknown, and it does not measure AI traffic or search visibility.',
+      q: 'What is Industry Intelligence?',
+      a: 'Industry Intelligence is a sourced research brief. It covers how AI is changing an industry, adoption and penetration, the competitive landscape, opportunity ranking, evidence, source references, and confidence indicators. Gaps remain unknown and it does not measure AI traffic or search visibility.',
     },
   ] as const
 
@@ -37,15 +43,12 @@ export function FaqPanel() {
         <details key={item.q} name="agentport-faq" className="group border-b border-ap-line" open={i === 0}>
           <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-left text-[16px] font-medium text-ap-ink [&::-webkit-details-marker]:hidden sm:py-6 sm:text-[17px]">
             <span className="min-w-0">{item.q}</span>
-            <span
-              aria-hidden="true"
-              className="shrink-0 font-ap-mono text-[18px] leading-none text-ap-text-faint transition-transform duration-200 ease-out group-open:rotate-45"
-            >
-              +
+            <span className="shrink-0 rounded-[7px] border border-ap-line bg-ap-bone px-2.5 py-1 font-ap-mono text-[9px] uppercase tracking-[0.1em] text-ap-text-faint">
+              {i === 0 ? 'Open' : 'Closed'}
             </span>
           </summary>
-          <div className="max-w-[72ch] pb-6 pr-10 text-[14px] leading-relaxed text-ap-text-dim sm:text-[15px]">
-            <p>{item.a}</p>
+          <div className="px-6 pb-6 text-[14px] leading-relaxed text-ap-text-dim sm:text-[15px]">
+            {item.a}
           </div>
         </details>
       ))}
