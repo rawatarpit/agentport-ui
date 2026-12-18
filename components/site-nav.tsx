@@ -1,76 +1,81 @@
 import Link from 'next/link'
 import { AgentPortLogo } from '@/components/brand/agentport-logo'
-import { ThemeToggle } from '@/components/theme-toggle'
 
-/** The canonical public IA — compact: logo, Product, Intelligence, CTA. */
-export const LINKS: ReadonlyArray<{ href: string; label: string }> = [
-  { href: '#actions', label: 'Product' },
+/** Canonical public IA: one product destination, one research destination. */
+export const LINKS = [
+  { href: '/home#actions', label: 'Product' },
   { href: '/intelligence', label: 'Industry Intelligence' },
 ] as const
 
 const LINK_CLASS =
-  'rounded-[8px] px-3 py-2 font-sans text-[13px] font-medium text-bone-dim transition-[transform,background-color,color] duration-200 ease-quint hover:bg-surface-muted hover:text-bone active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70'
+  'font-ap-body text-[13px] font-medium text-ap-text-dim transition-colors duration-200 ease-quint hover:text-ap-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ap-brand/50 focus-visible:ring-offset-2 focus-visible:ring-offset-white'
 
-/**
- * Minimal public header: logo, section links, and the primary CTA.
- * The links are the same two destinations the public IA defines, so the
- * header and the homepage section anchors cannot drift apart.
- */
+/** One compact row: gateway + wordmark on the left, the four public actions on the right. */
 export function SiteNav() {
   return (
-    <header className="sticky top-0 z-40 border-b border-ink-line/60 bg-ink/90 backdrop-blur-xl">
-      <div className="mx-auto flex w-full max-w-[1200px] items-center justify-between gap-3 px-5 py-3 sm:px-8">
-        <Link href="/home" aria-label="AgentPort home" className="shrink-0">
-          <AgentPortLogo size={28} />
+    <header className="site-nav sticky top-0 z-40">
+      <div className="ap-container flex h-[76px] items-center justify-between gap-4 lg:h-[80px]">
+        <Link href="/home" aria-label="AgentPort home" className="flex shrink-0 items-center">
+          <AgentPortLogo size={36} tone="light" />
         </Link>
 
-        <nav aria-label="Main navigation" className="hidden items-center gap-1 lg:flex">
-          {LINKS.map((link) => (
-            <Link key={link.href} href={link.href} className={LINK_CLASS}>
-              {link.label}
+        <div className="flex items-center gap-6">
+          <nav aria-label="Main navigation" className="hidden items-center gap-7 sm:flex">
+            {LINKS.map((link) => (
+              <Link key={link.href} href={link.href} className={LINK_CLASS}>
+                {link.label}
+              </Link>
+            ))}
+            <Link href="/login" className={LINK_CLASS}>
+              Sign in
             </Link>
-          ))}
-        </nav>
+          </nav>
 
-        <div className="flex items-center gap-2">
-          <div className="hidden w-[92px] sm:block">
-            <ThemeToggle />
-          </div>
-          <Link href="/login" className="btn btn-quiet btn-sm hidden px-3 py-1.5 sm:inline-flex">
-            Sign in
-          </Link>
-          <Link href="/signup" className="btn btn-sm hidden px-3 py-1.5 sm:inline-flex">
-            Get started
-          </Link>
-          <Link href="/intelligence" className="btn btn-primary btn-sm hidden px-3 py-1.5 sm:inline-flex">
-            Get your Industry Report
+          <Link
+            href="/intelligence"
+            className="ap-btn ap-btn-primary hidden min-h-0 px-5 py-2.5 text-[13px] sm:inline-flex"
+          >
+            Get Industry Report
           </Link>
 
-          <details className="relative lg:hidden">
+          <details className="relative sm:hidden">
             <summary
               aria-label="Open navigation menu"
-              className={`${LINK_CLASS} inline-flex cursor-pointer list-none items-center border border-ink-line [&::-webkit-details-marker]:hidden`}
+              className="inline-flex cursor-pointer list-none items-center gap-2 rounded-[7px] border border-ap-line px-3 py-2 font-ap-body text-[13px] font-medium text-ap-text [&::-webkit-details-marker]:hidden"
             >
+              <span className="flex flex-col gap-[3px]" aria-hidden="true">
+                <span className="block h-px w-4 bg-ap-ink" />
+                <span className="block h-px w-4 bg-ap-ink" />
+                <span className="block h-px w-4 bg-ap-ink" />
+              </span>
               Menu
             </summary>
             <nav
               aria-label="Mobile navigation"
-              className="absolute right-0 top-full mt-2 w-[min(18rem,calc(100vw-2.5rem))] rounded-[8px] border border-ink-line bg-ink-soft p-2 shadow-card"
+              className="absolute right-0 top-full z-50 mt-2 w-[min(19rem,calc(100vw-2.5rem))] rounded-[12px] border border-ap-line bg-white p-2"
             >
               <ul className="space-y-0.5">
-                <li className="border-t border-ink-line pt-1.5">
-                  <Link href="/login" className={`${LINK_CLASS} block`}>
+                {LINKS.map((link) => (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      className={`${LINK_CLASS} block rounded-[7px] px-3 py-2.5 hover:bg-ap-bone-dim`}
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+                <li>
+                  <Link
+                    href="/login"
+                    className={`${LINK_CLASS} block rounded-[7px] px-3 py-2.5 hover:bg-ap-bone-dim`}
+                  >
                     Sign in
                   </Link>
                 </li>
-                <li>
-                  <Link href="/signup" className={`${LINK_CLASS} block`}>
-                    Get started
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/intelligence" className={`${LINK_CLASS} block text-ring`}>
-                    Get your Industry Report
+                <li className="border-t border-ap-line pt-2">
+                  <Link href="/intelligence" className="ap-btn ap-btn-primary flex w-full justify-center">
+                    Get Industry Report
                   </Link>
                 </li>
               </ul>

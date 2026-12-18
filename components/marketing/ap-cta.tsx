@@ -11,7 +11,7 @@ export function APCTA({
   primaryHref = '/intelligence',
   primaryEvent,
   primaryLabel = 'Get your Industry Intelligence Report',
-  secondaryHref = '/intelligence',
+  secondaryHref = '#retrieval',
   secondaryEvent,
   secondaryLabel = 'Explore AgentPort',
 }: {
@@ -23,7 +23,7 @@ export function APCTA({
   secondaryLabel?: string
 }) {
   return (
-    <div className="mt-10 flex flex-wrap items-center justify-center gap-4 sm:justify-start">
+    <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
       <TrackedCta
         href={primaryHref}
         event={primaryEvent}
@@ -42,7 +42,7 @@ export function APCTADark({
   primaryHref = '/intelligence',
   primaryEvent,
   primaryLabel = 'Get your Industry Intelligence Report',
-  secondaryHref = '/intelligence',
+  secondaryHref = '#retrieval',
   secondaryEvent,
   secondaryLabel = 'Explore AgentPort',
 }: {
@@ -54,7 +54,7 @@ export function APCTADark({
   secondaryLabel?: string
 }) {
   return (
-    <div className="mt-10 flex flex-wrap items-center justify-center gap-4 sm:justify-start">
+    <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
       <TrackedCta
         href={primaryHref}
         event={primaryEvent}
@@ -62,7 +62,10 @@ export function APCTADark({
       >
         {primaryLabel}
       </TrackedCta>
-      <Link href={secondaryHref} className="ap-btn ap-btn-secondary">
+      <Link
+        href={secondaryHref}
+        className="ap-btn border border-white/25 bg-transparent text-white hover:border-white/50 hover:bg-white/10 hover:text-white"
+      >
         {secondaryLabel}
       </Link>
     </div>

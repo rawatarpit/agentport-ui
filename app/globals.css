@@ -2,13 +2,24 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Inter is self-hosted at /fonts so the public CSP (font-src 'self') needs no
+   exception and the build never depends on a remote font host. One variable
+   file covers 100-900; the weight range stays continuous for the display scale. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/inter-latin-variable.woff2') format('woff2');
+}
+
 /*
  * One neutral scale for the whole product. `ink` is always surface, `bone` is
  * always text; the console no longer gets a second, navy palette. Saying the
  * words "surface" and "text" in token names keeps theme flips mechanical.
  */
 :root {
-  --font-display: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-display: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
 
   --ink: 255 255 255;
@@ -28,12 +39,12 @@
   --accent: 255 154 77;
   --ring: 43 78 166;
 
-  /* AgentPort marketing brand layer. Console tokens (ink, bone, verdant,
-     amber, rust, error, accent, ring) are preserved untouched; these apply
-     only to public marketing surfaces. Brand palette: official dark #0D0C0A,
-     AgentPort green #2F9C68, warm white #F8F8F4. */
-  --font-ap-display: ui-serif, Georgia, Cambria, 'Times New Roman', serif;
-  --font-ap-body: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  /* AgentPort brand layer. The identity is Midnight Navy / Electric Cobalt on
+     white and off-white. Cobalt is an accent, never a full-bleed field. Console
+     tokens (ink, bone, verdant, amber, rust, error, accent, ring) are preserved
+     untouched; the [data-public] scope below overrides these for public pages. */
+  --font-ap-display: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-ap-body: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-ap-mono: ui-monospace, 'SF Mono', Menlo, monospace;
 
   --ap-ink: 23 107 73;
@@ -59,6 +70,7 @@
 
   --ap-radius: 10px;
   --ap-radius-sm: 6px;
+  --ap-radius-strong: 10px;
   --ap-shadow-card: 0 1px 2px rgb(0 0 0 / 0.06), 0 12px 28px -12px rgb(0 0 0 / 0.18);
   --ap-shadow-lift: 0 2px 4px rgb(0 0 0 / 0.05), 0 20px 40px -16px rgb(0 0 0 / 0.22);
   --ap-ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -380,14 +392,20 @@ body {
   margin-left: auto;
   margin-right: auto;
   width: 100%;
-  max-width: 1320px;
-  padding-left: 1.5rem;
-  padding-right: 1.5rem;
+  max-width: 1440px;
+  padding-left: 18px;
+  padding-right: 18px;
 }
 @media (min-width: 640px) {
   .ap-container {
-    padding-left: 2rem;
-    padding-right: 2rem;
+    padding-left: 28px;
+    padding-right: 28px;
+  }
+}
+@media (min-width: 1024px) {
+  .ap-container {
+    padding-left: 40px;
+    padding-right: 40px;
   }
 }
 
@@ -395,26 +413,32 @@ body {
   margin-left: auto;
   margin-right: auto;
   width: 100%;
-  max-width: 1360px;
-  padding-left: 1.5rem;
-  padding-right: 1.5rem;
+  max-width: 1480px;
+  padding-left: 18px;
+  padding-right: 18px;
 }
 @media (min-width: 640px) {
   .ap-container-wide {
-    padding-left: 2rem;
-    padding-right: 2rem;
+    padding-left: 28px;
+    padding-right: 28px;
+  }
+}
+@media (min-width: 1024px) {
+  .ap-container-wide {
+    padding-left: 40px;
+    padding-right: 40px;
   }
 }
 
 .ap-section {
-  border-top: 1px rgb(var(--ink-line) / 0.45);
-  padding-top: 5rem;
-  padding-bottom: 7rem;
+  border-top: 1px solid rgb(var(--ap-line) / 0.7);
+  padding-top: 104px;
+  padding-bottom: 112px;
 }
 @media (min-width: 1024px) {
   .ap-section {
-    padding-top: 7rem;
-    padding-bottom: 8.75rem;
+    padding-top: 120px;
+    padding-bottom: 128px;
   }
 }
 .ap-section:first-of-type {
@@ -428,14 +452,14 @@ body {
 }
 
 .ap-section-wide {
-  border-top: 1px rgb(var(--ink-line) / 0.45);
-  padding-top: 7rem;
-  padding-bottom: 10rem;
+  border-top: 1px solid rgb(var(--ap-line) / 0.7);
+  padding-top: 120px;
+  padding-bottom: 128px;
 }
 @media (min-width: 1024px) {
   .ap-section-wide {
-    padding-top: 9rem;
-    padding-bottom: 12rem;
+    padding-top: 128px;
+    padding-bottom: 144px;
   }
 }
 .ap-section-wide:first-of-type {
@@ -449,20 +473,20 @@ body {
 }
 
 .ap-panel {
-  border: 1px rgb(var(--ink-line) / 0.45);
-  background: rgb(var(--ap-bone));
-  border-radius: var(--ap-radius);
+  border: 1px solid rgb(var(--ap-line));
+  background: #ffffff;
+  border-radius: var(--ap-radius-card);
 }
 .ap-panel-strong {
-  border: 1px rgb(var(--ink-line) / 0.45);
-  background: rgb(var(--ap-bone));
+  border: 1px solid rgb(var(--ap-line));
+  background: #ffffff;
   border-radius: var(--ap-radius-strong);
   box-shadow: var(--ap-shadow-card);
 }
 .ap-panel-muted {
-  border: 1px rgb(var(--ink-line) / 0.45);
-  background: rgb(var(--surface-muted));
-  border-radius: var(--ap-radius);
+  border: 1px solid rgb(var(--ap-line));
+  background: rgb(var(--ap-bone-dim));
+  border-radius: var(--ap-radius-card);
 }
 
 .ap-label {
@@ -587,7 +611,6 @@ body {
   background: rgb(var(--ap-brand));
   border-color: rgb(var(--ap-brand));
   color: rgb(var(--ap-bone));
-  box-shadow: 0 1px 0 rgb(var(--ap-brand-dark) / 0.35) inset;
 }
 .ap-btn-primary:hover {
   background: rgb(var(--ap-brand-dark));
@@ -597,7 +620,6 @@ body {
   background: rgb(var(--ap-ink));
   border-color: rgb(var(--ap-ink));
   color: rgb(var(--ap-bone));
-  box-shadow: 0 1px 0 rgb(var(--ap-brand) / 0.35) inset;
 }
 .ap-btn-primary-dark:hover {
   background: rgb(var(--ap-brand-dark));
@@ -607,7 +629,6 @@ body {
   background: transparent;
   border-color: rgb(var(--ap-line));
   color: rgb(var(--ap-text));
-  box-shadow: 0 1px 0 rgb(var(--ap-text) / 0.03) inset;
 }
 .ap-btn-secondary:hover {
   background: rgb(var(--ap-brand-soft));
@@ -648,5 +669,206 @@ body {
   }
   .ap-btn:active {
     transform: none !important;
+  }
+}
+
+/*
+ * Public marketing scope. The (site) layout sets data-public on its root so the
+ * public pages render on the Midnight Navy / Electric Cobalt identity while the
+ * console and auth surfaces keep their own tokens unchanged. The legacy token
+ * names are remapped, not renamed: intel components keep working and inherit
+ * the new palette (ink = surface, bone = text) without a second design system.
+ * This block must come after .dark and after @layer components to win on order.
+ */
+[data-public] {
+  color-scheme: light;
+  --ink: 255 255 255;
+  --ink-soft: 247 248 250;
+  --ink-line: 227 232 239;
+  --surface-muted: 233 237 245;
+
+  --bone: 16 24 39;
+  --bone-dim: 100 116 139;
+  --bone-faint: 100 116 139;
+
+  --verdant: 49 87 213;
+  --verdant-soft: 23 43 80;
+  --amber: 180 83 9;
+  --rust: 180 35 24;
+  --error: 180 35 24;
+  --accent: 49 87 213;
+  --ring: 49 87 213;
+
+  --ap-ink: 16 24 39;
+  --ap-ink-soft: 23 43 80;
+  --ap-ink-line: 227 232 239;
+  --ap-bone: 247 248 250;
+  --ap-bone-dim: 233 237 245;
+  --ap-brand: 49 87 213;
+  --ap-brand-dark: 23 43 80;
+  --ap-brand-soft: 233 237 245;
+  --ap-brand-line: 49 87 213;
+  --ap-secondary: 100 116 139;
+  --ap-text: 16 24 39;
+  --ap-text-dim: 100 116 139;
+  --ap-text-faint: 100 116 139;
+  --ap-line: 227 232 239;
+  --ap-link: 49 87 213;
+  --ap-link-dim: 23 43 80;
+  --ap-amber: 180 83 9;
+  --ap-amber-soft: 254 243 199;
+  --ap-danger: 180 35 24;
+  --ap-danger-soft: 254 242 242;
+
+  --ap-radius: 7px;
+  --ap-radius-sm: 6px;
+  --ap-radius-card: 14px;
+  --ap-radius-strong: 16px;
+  --ap-shadow-card: none;
+  --ap-shadow-lift: none;
+  --shadow-card: none;
+  --shadow-lift: none;
+
+  --radius: 12px;
+  background: rgb(var(--ap-bone));
+  color: rgb(var(--ap-text));
+}
+
+/* Editorial surfaces: one dark break for analytics and the closing CTA, two
+   pale fields for activity and FAQ. Contrast, not decoration, makes the rhythm. */
+.ap-surface-white { background: #ffffff; }
+.ap-surface-offwhite { background: #f7f8fa; }
+.ap-surface-grey { background: #e9edf5; }
+.ap-surface-navy { background: #101827; color: #ffffff; }
+.ap-surface-navy h1,
+.ap-surface-navy h2,
+.ap-surface-navy h3,
+.ap-surface-navy p { color: inherit; }
+.ap-surface-deep { background: #172b50; color: #ffffff; }
+
+.ap-section-line {
+  border-top: 1px solid #e3e8ef;
+}
+
+/* One visible focus treatment across public surfaces. */
+[data-public] :focus-visible {
+  outline: 2px solid #3157d5;
+  outline-offset: 3px;
+}
+
+/* Neutralize decorative elevation inside the public scope. Focus rings are
+   outline/ring-based and remain intact. */
+[data-public] .panel,
+[data-public] .panel-strong,
+[data-public] .ap-panel-strong,
+[data-public] .btn-primary:not(:focus-visible),
+[data-public] .btn-secondary:not(:focus-visible),
+[data-public] .ap-btn-primary:not(:focus-visible),
+[data-public] .ap-btn-primary-dark:not(:focus-visible),
+[data-public] .ap-btn-secondary:not(:focus-visible) {
+  box-shadow: none;
+}
+
+[data-public] .panel,
+[data-public] .panel-strong,
+[data-public] .panel-muted {
+  border-color: rgb(var(--ink-line));
+}
+
+[data-public] .ap-btn-primary {
+  color: #ffffff;
+}
+
+[data-public] .ap-btn-primary-dark {
+  background: rgb(var(--ap-ink));
+  border-color: rgb(var(--ap-ink));
+  color: #f7f7f1;
+}
+
+[data-public] .ap-btn-primary-dark:hover {
+  background: rgb(var(--ap-brand-dark));
+  border-color: rgb(var(--ap-brand-dark));
+}
+
+/* Keep the page backdrop light even when the root carries .dark. */
+body:has([data-public]) {
+  background: #f7f8fa;
+  background-image: none;
+}
+
+/* Public shell: light, flat, almost invisible. */
+[data-public] .site-nav {
+  background: rgb(255 255 255 / 0.94);
+  border-bottom: 1px solid #e3e8ef;
+  backdrop-filter: blur(14px);
+}
+[data-public] .site-nav[data-scrolled='true'] {
+  background: rgb(255 255 255 / 0.97);
+}
+[data-public] .ap-btn-primary-dark {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #101827;
+}
+[data-public] .ap-btn-primary-dark:hover {
+  background: #e9edf5;
+  border-color: #e9edf5;
+}
+
+/*
+ * Viewport-triggered entrance motion. `reveal-ready` is set by a tiny inline
+ * script before first paint, so content is never hidden when JS is off; the
+ * observer adds `is-visible` once per element and unobserves it. Reduced motion
+ * leaves everything visible and the global reduce block neutralises transitions.
+ */
+[data-reveal] {
+  transition: opacity 560ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 560ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal-ready [data-reveal]:not(.is-visible) {
+  opacity: 0;
+  transform: translateY(16px);
+}
+.reveal-ready [data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+[data-reveal='left'] {
+  --reveal-shift: -16px;
+}
+.reveal-ready [data-reveal='left']:not(.is-visible) {
+  transform: translateX(var(--reveal-shift));
+}
+[data-reveal='right'] {
+  --reveal-shift: 16px;
+}
+.reveal-ready [data-reveal='right']:not(.is-visible) {
+  transform: translateX(var(--reveal-shift));
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal-ready [data-reveal]:not(.is-visible) {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Chart bars animate once from their baseline to their displayed height. */
+[data-reveal-bar] {
+  transform-origin: bottom;
+}
+.reveal-ready [data-reveal-bar]:not(.is-visible) {
+  transform: scaleY(0);
+  transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal-ready [data-reveal-bar].is-visible {
+  transform: scaleY(1);
+  transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal-ready [data-reveal-bar]:not(.is-visible) {
+    transform: scaleY(1);
   }
 }

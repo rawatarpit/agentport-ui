@@ -4,15 +4,16 @@ import { join } from 'node:path'
 export const dynamic = 'force-static'
 
 /**
- * GET /favicon.ico — legacy browsers request this path unprompted. Serves
- * the same vector mark as /icon.svg (SVG bytes, svg content type — modern
- * browsers render it fine). One source of truth: app/icon.svg.
+ * GET /favicon.ico — legacy browsers request this path unprompted. Serves the
+ * generated multi-size ICO (16, 32 and 48) from one source: public/icons.
+ * The vector mark is app/icon.svg; both are generated from the approved Gateway
+ * geometry, never from a second drawing.
  */
 export async function GET() {
-  const svg = await readFile(join(process.cwd(), 'app', 'icon.svg'))
-  return new Response(svg, {
+  const ico = await readFile(join(process.cwd(), 'public', 'icons', 'favicon.ico'))
+  return new Response(ico, {
     headers: {
-      'content-type': 'image/svg+xml',
+      'content-type': 'image/x-icon',
       'cache-control': 'public, max-age=86400',
     },
   })

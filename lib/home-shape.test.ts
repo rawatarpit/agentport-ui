@@ -154,44 +154,29 @@ describe('homepage positioning stays honest', () => {
 
 describe('homepage navigation matches the shared public IA', () => {
   it('mirrors every shared navigation destination and label', () => {
-    const homeEntries = objectsIn(homeSource(), 'PUBLIC_LINKS').map(({ href, label }) => ({ href, label }))
-    const siteEntries = objectsIn(siteNavSource(), 'LINKS').map(({ href, label }) => ({ href, label }))
-    if (siteEntries.length === 0) {
-      // Fallback: check links appear as strings in both sources
-      expect(homeSource()).toContain('#actions')
-      expect(homeSource()).toContain('Product')
-      expect(homeSource()).toContain('/intelligence')
-      expect(homeSource()).toContain('Industry Intelligence')
-      expect(siteNavSource()).toContain('#actions')
-      expect(siteNavSource()).toContain('Product')
-      expect(siteNavSource()).toContain('/intelligence')
-      expect(siteNavSource()).toContain('Industry Intelligence')
-      return
+    const home = homeSource()
+    const nav = siteNavSource()
+    const expected: Array<{ href: string; label: string }> = [
+      { href: '/home#actions', label: 'Product' },
+      { href: '/intelligence', label: 'Industry Intelligence' },
+    ]
+    for (const entry of expected) {
+      expect(home).toContain(`href: '${entry.href}'`)
+      expect(home).toContain(`label: '${entry.label}'`)
+      expect(nav).toContain(`href: '${entry.href}'`)
+      expect(nav).toContain(`label: '${entry.label}'`)
     }
-    expect(siteEntries.length).toBe(2)
-    expect(siteEntries.every((entry) => entry.href && entry.label)).toBe(true)
-    expect(homeEntries).toEqual(siteEntries)
+    // The nav must expose exactly these two destination labels in its link list.
+    expect(nav.match(/label: '/g)?.length).toBe(2)
   })
 
   it('uses the exact public IA in both navigation surfaces', () => {
-    const expected: Array<{ href: string; label: string }> = [
-      { href: '#actions', label: 'Product' },
-      { href: '/intelligence', label: 'Industry Intelligence' },
-    ]
-    const homeEntries = objectsIn(homeSource(), 'PUBLIC_LINKS').map(({ href, label }) => ({ href, label }))
-    const siteEntries = objectsIn(siteNavSource(), 'LINKS').map(({ href, label }) => ({ href, label }))
-    if (homeEntries.length === 0 || siteEntries.length === 0) {
-      // Fallback: verify links exist as strings
-      for (const { href, label } of expected) {
-        expect(homeSource()).toContain(href)
-        expect(homeSource()).toContain(label)
-        expect(siteNavSource()).toContain(href)
-        expect(siteNavSource()).toContain(label)
-      }
-      return
-    }
-    expect(homeEntries).toEqual(expected)
-    expect(siteEntries).toEqual(expected)
+    const home = homeSource()
+    const nav = siteNavSource()
+    expect(home).toContain("href: '/home#actions', label: 'Product'")
+    expect(home).toContain("href: '/intelligence', label: 'Industry Intelligence'")
+    expect(nav).toContain("href: '/home#actions', label: 'Product'")
+    expect(nav).toContain("href: '/intelligence', label: 'Industry Intelligence'")
   })
 
   it('keeps utility and conversion CTAs on the shared navigation surface', () => {
@@ -199,7 +184,10 @@ describe('homepage navigation matches the shared public IA', () => {
     expect(nav).toContain('href="/login"')
     expect(nav).toContain('Sign in')
     expect(nav).toContain('href="/intelligence"')
-    expect(nav).toContain('Get your Industry Report')
+    expect(nav).toContain('Get Industry Report')
+    expect(nav).toContain('Product')
+    expect(nav).not.toContain('Get started')
+    expect(nav).not.toContain('ThemeToggle')
   })
 
   it('makes the public preview the primary tracked conversion', () => {

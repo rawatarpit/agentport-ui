@@ -111,3 +111,60 @@ test('public pages do not overflow the viewport', async ({ page }) => {
     expect(overflow, `${path} overflowed by ${overflow}px`).toBeLessThanOrEqual(2)
   }
 })
+
+test('public shell renders wide, ivory and shadow-free while keeping honesty visible', async ({ page }) => {
+  // Rebuilt CSS is served by the local dev server; after applying the redesign,
+  // a production build needs a server restart before this visual check is green.
+  if (test.info().project.name === 'desktop') {
+    await page.setViewportSize({ width: 1600, height: 900 })
+  }
+  await page.goto('/home')
+
+  await expect(page.locator('[data-public]')).toHaveCount(1)
+
+  const ivory = await page.locator('[data-public]').evaluate((element) => {
+    let cursor: HTMLElement | null = element as HTMLElement
+    while (cursor) {
+      const match = getComputedStyle(cursor).backgroundColor.match(/\d+(?:\.\d+)?/g)
+      if (match && Number(match[3] ?? 1) > 0.5) return match.slice(0, 3).map(Number)
+      cursor = cursor.parentElement
+    }
+    return []
+  })
+  expect(ivory.length, 'public root has no opaque background').toBe(3)
+  for (const channel of ivory) {
+    expect(channel).toBeGreaterThanOrEqual(238)
+    expect(channel).toBeLessThanOrEqual(255)
+  }
+
+  const representative = [
+    { selector: 'header a[href="/home"]', name: 'header logo' },
+    { selector: 'header summary', name: 'mobile menu' },
+    { selector: 'header a[href="/intelligence"]', name: 'navigation CTA' },
+    { selector: 'a:has-text("Get your Industry Intelligence Report")', name: 'hero CTA' },
+    { selector: 'section[id="actions"] [class*="rounded-"]', name: 'representative card' },
+  ]
+  for (const { selector, name } of representative) {
+    const shadow = await page.locator(selector).first().evaluate((node) => {
+      const value = getComputedStyle(node).boxShadow.toLowerCase().replace(/\s+/g, ' ')
+      const visible = [...value.matchAll(/rgba?\([^)]*?(?:,\s*([\d.]+))?\)/g)].filter((match) => {
+        const alpha = Number(match[1] ?? 1)
+        return Number.isFinite(alpha) && alpha >= 0.1
+      })
+      return visible.length > 0 ? value : ''
+    })
+    expect(shadow, `${name} rendered a decorative shadow`).toBe('')
+  }
+
+  await expect(page.getByText('Draft is never live')).toBeVisible()
+  await expect(page.getByText('unknown is never healthy')).toBeVisible()
+
+  if (test.info().project.name === 'desktop') {
+    const width = await page.evaluate(() => {
+      const main = document.querySelector('main') as HTMLElement | null
+      const container = document.querySelector('.ap-container') as HTMLElement | null
+      return Math.max(main?.getBoundingClientRect().width ?? 0, container?.getBoundingClientRect().width ?? 0)
+    })
+    expect(width, 'desktop public shell is not wide enough').toBeGreaterThanOrEqual(1360)
+  }
+})

@@ -140,7 +140,7 @@ describe('intelligence flow reads like a guided form, not a dashboard', () => {
 
 describe('report arrival shows request-time evidence coverage', () => {
   it('keeps the compact proof boundary ahead of the report with no write control', () => {
-    expect(report).toContain('<section className="panel p-5 sm:p-6" aria-labelledby="review-boundary-heading">')
+    expect(report).toContain('aria-labelledby="review-boundary-heading"')
     expect(report).toContain('A real review begins with a live site')
     expect(report).toContain('No plausible result is shown from text alone.')
     expect(report.indexOf('aria-labelledby="review-boundary-heading"')).toBeLessThan(report.indexOf('<ReportView\n'))

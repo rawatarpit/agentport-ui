@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+  <title id="title">AgentPort gateway symbol</title>
+  <desc id="desc">A geometric open gateway formed from two angular blue architectural wings.</desc>
+  <path fill="#174BE8" d="M40 76 128 28v54l-40 22v65l-48 26V76Z"/>
+  <path fill="#4F86F7" d="m128 28 88 48v119l-48-26v-65l-40-22V28Z"/>
+  <path fill="#2F68EF" d="m40 76 88-48v54L88 104 40 76Z"/>
+  <path fill="#78A2FA" d="m128 28 88 48-48 28-40-22V28Z"/>
+</svg>

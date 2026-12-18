@@ -1,84 +1,98 @@
+import { Reveal } from '@/components/marketing/reveal'
+
 /**
- * Industry Intelligence report spread: the artefact a merchant receives.
+ * Industry Intelligence report spread: illustrative research artifact preview.
  *
- * Every figure renders as unknown until a source is resolved. The panel is
- * labelled as an illustrative sample so no reader can mistake the layout for
- * a research finding.
+ * No invented statistics. Unknown is shown where no sourced evidence exists.
  */
 export function IntelligenceReportSpread() {
+  const sections = [
+    'Industry overview',
+    'Adoption and penetration analysis',
+    'Competitive landscape',
+    'Opportunity ranking',
+    'Evidence and sources',
+    'Confidence indicators',
+  ] as const
+
   return (
-    <div className="relative overflow-hidden rounded-[20px] border border-ap-line bg-ap-bone p-6 sm:p-8">
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,0.46fr)_minmax(0,0.54fr)] lg:items-start">
-        <div>
-          <p className="font-ap-mono text-[11px] uppercase tracking-[0.14em] text-ap-text-faint">
-            Industry intelligence
-          </p>
-          <h3 className="mt-3 font-ap-display text-[clamp(1.5rem,2.6vw,2rem)] font-medium leading-tight tracking-[-0.02em] text-ap-ink">
-            Understand where your industry stands.
-          </h3>
-          <p className="mt-4 text-[14px] leading-relaxed text-ap-text-dim">
-            A sourced preview of how AI is changing your industry, where businesses are adopting
-            it and which opportunities may be emerging.
-          </p>
-          <ul className="mt-6 space-y-3">
-            {['AI ecosystem', 'Consumer behaviour', 'Market signals', 'Geographic intelligence', 'Business implications'].map(
-              (lens) => (
-                <li key={lens} className="flex items-center gap-3 border-b border-ap-line/70 pb-3 last:border-b-0">
-                  <span className="h-1.5 w-1.5 rounded-full bg-ap-brand" aria-hidden="true" />
-                  <span className="text-[13px] text-ap-text">{lens}</span>
-                </li>
-              ),
-            )}
-          </ul>
+    <div className="relative overflow-visible">
+      <Reveal delay={140} direction="right" className="absolute -right-2 top-6 hidden w-[34%] lg:block">
+        <div className="rounded-[14px] border border-ap-line bg-ap-bone-dim/70 p-4">
+          <p className="font-ap-mono text-[9px] uppercase tracking-[0.12em] text-ap-text-faint">Evidence and sources</p>
+          <div className="mt-3 space-y-2">
+            {['Public filings', 'Industry datasets', 'Company pages'].map((item) => (
+              <div key={item} className="rounded-[7px] border border-ap-line bg-white px-3 py-2 text-[11px] text-ap-text-dim">{item}</div>
+            ))}
+          </div>
         </div>
+      </Reveal>
 
-        <div className="relative">
-          <div
-            className="absolute -right-3 -top-3 h-full w-full rounded-[16px] border border-ap-line bg-ap-bone opacity-50"
-            aria-hidden="true"
-          />
-          <div className="relative rounded-[16px] border border-ap-line bg-ap-bone p-5 sm:p-6">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ap-line pb-4">
-              <span className="font-ap-mono text-[10px] uppercase tracking-[0.12em] text-ap-text-faint">
-                Industry intelligence report
-              </span>
-              <span className="rounded-full border border-ap-amber/30 bg-ap-amber-soft px-2.5 py-1 font-ap-mono text-[9px] uppercase tracking-[0.12em] text-ap-amber">
-                Illustrative sample
-              </span>
+      <Reveal delay={80} direction="right" className="absolute -left-2 bottom-6 hidden w-[30%] lg:block">
+        <div className="rounded-[14px] border border-ap-line bg-white p-4">
+          <p className="font-ap-mono text-[9px] uppercase tracking-[0.12em] text-ap-text-faint">Confidence indicators</p>
+          <div className="mt-3 space-y-2">
+            {['Source coverage', 'Evidence quality', 'Market signal strength'].map((item) => (
+              <div key={item} className="flex items-center justify-between gap-2 text-[11px]">
+                <span className="text-ap-text-dim">{item}</span>
+                <span className="font-ap-mono text-[10px] uppercase text-ap-text-faint">Unknown</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </Reveal>
+
+      <Reveal delay={0} direction="right" className="relative">
+        <div className="overflow-hidden rounded-[14px] border border-ap-line bg-white">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ap-line px-5 py-4 sm:px-7">
+            <div>
+              <p className="font-ap-mono text-[10px] uppercase tracking-[0.14em] text-ap-text-faint">Industry Intelligence report</p>
+              <p className="mt-1 font-ap-display text-[20px] font-medium tracking-[-0.02em] text-ap-ink">AI readiness preview</p>
             </div>
-            <h4 className="mt-5 font-ap-display text-[18px] font-medium leading-tight tracking-[-0.01em] text-ap-ink">
-              AI readiness: your industry
-            </h4>
-            <p className="mt-2 text-[12px] leading-relaxed text-ap-text-dim">
-              Figures carry their source. Gaps stay unknown rather than being filled with a
-              plausible number.
-            </p>
+            <span className="rounded-[7px] border border-ap-amber/30 bg-ap-amber-soft px-2.5 py-1 font-ap-mono text-[9px] uppercase tracking-[0.12em] text-ap-amber">
+              Illustrative sample
+            </span>
+          </div>
 
-            <div className="mt-5 grid gap-3 sm:grid-cols-2">
-              {['AI adoption', 'AI penetration', 'Discoverability', 'Confidence'].map((metric) => (
-                <div key={metric} className="rounded-[12px] border border-ap-line p-3.5">
-                  <p className="font-ap-mono text-[10px] uppercase tracking-[0.12em] text-ap-text-faint">{metric}</p>
-                  <p className="mt-1.5 font-ap-display text-[22px] font-medium leading-none text-ap-text-faint">-</p>
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-5">
-              <p className="font-ap-mono text-[10px] uppercase tracking-[0.12em] text-ap-text-faint">
-                Evidence and sources
-              </p>
-              <ul className="mt-3 space-y-2 font-ap-mono text-[11px] text-ap-text-dim">
-                {['World Bank dataset', 'SEC ticker list', 'GitHub public repository search'].map((source) => (
-                  <li key={source} className="flex items-center justify-between gap-3 border-b border-ap-line/50 pb-2 last:border-b-0">
-                    <span>{source}</span>
-                    <span className="text-ap-text-faint">Public</span>
+          <div className="grid gap-0 lg:grid-cols-[minmax(0,0.42fr)_minmax(0,0.58fr)]">
+            <div className="border-b border-ap-line p-5 sm:p-7 lg:border-b-0 lg:border-r">
+              <p className="font-ap-mono text-[9px] uppercase tracking-[0.14em] text-ap-text-faint">Report sections</p>
+              <ul className="mt-4 space-y-3">
+                {sections.map((section, i) => (
+                  <li key={section} className="flex items-start gap-3 border-b border-ap-line/70 pb-3 last:border-b-0 last:pb-0">
+                    <span className="font-ap-mono text-[10px] text-ap-brand">0{i + 1}</span>
+                    <span className="text-[13px] leading-relaxed text-ap-text">{section}</span>
                   </li>
                 ))}
               </ul>
             </div>
+
+            <div className="p-5 sm:p-7">
+              <p className="font-ap-mono text-[9px] uppercase tracking-[0.14em] text-ap-text-faint">Preview fields</p>
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                {[
+                  { label: 'AI adoption', value: 'Unknown', note: 'No sourced figure in this preview' },
+                  { label: 'Market penetration', value: 'Unknown', note: 'Shown only with evidence' },
+                  { label: 'Opportunity ranking', value: 'Illustrative', note: 'Structure sample, not a result' },
+                  { label: 'Confidence', value: 'Unknown', note: 'Depends on source coverage' },
+                ].map((field) => (
+                  <div key={field.label} className="rounded-[12px] border border-ap-line bg-ap-bone p-4">
+                    <p className="font-ap-mono text-[9px] uppercase tracking-[0.12em] text-ap-text-faint">{field.label}</p>
+                    <p className="mt-2 font-ap-display text-[20px] font-medium text-ap-ink">{field.value}</p>
+                    <p className="mt-2 text-[11px] leading-relaxed text-ap-text-dim">{field.note}</p>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-5 rounded-[12px] border border-ap-line p-4">
+                <p className="font-ap-mono text-[9px] uppercase tracking-[0.12em] text-ap-text-faint">Evidence and sources</p>
+                <p className="mt-2 text-[12px] leading-relaxed text-ap-text-dim">
+                  This preview shows report structure only. Real reports include source-backed evidence and keep gaps marked as unknown.
+                </p>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
+      </Reveal>
     </div>
   )
 }

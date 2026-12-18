@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { LINKS, SiteNav } from '@/components/site-nav'
+import { AgentPortLogo } from '@/components/brand/agentport-logo'
+import { SiteNav } from '@/components/site-nav'
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://agentport.relayforge.in'),
@@ -28,57 +29,54 @@ export const metadata: Metadata = {
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen">
+    <div data-public className="min-h-screen bg-ap-bone text-ap-text">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:border focus:border-verdant focus:bg-ink-soft focus:px-3 focus:py-2 focus:font-mono focus:text-[12px] focus:text-bone"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:border focus:border-ap-brand focus:bg-white focus:px-3 focus:py-2 focus:font-mono focus:text-[12px] focus:text-ap-text"
       >
         Skip to content
       </a>
       <SiteNav />
-      <main
-        id="main"
-        tabIndex={-1}
-        className="mx-auto w-full max-w-[1200px] px-5 pb-24 pt-12 focus:outline-none sm:px-8 sm:pt-20"
-      >
+      <main id="main" tabIndex={-1} className="focus:outline-none">
         {children}
       </main>
-      <footer className="border-t border-ink-line bg-ink">
-        <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-10 px-5 py-14 sm:flex-row sm:items-start sm:justify-between sm:px-8">
-          <div className="max-w-sm">
-            <p className="label">AgentPort</p>
-            <p className="mt-4 font-display text-[clamp(1.5rem,3vw,2rem)] leading-[1.05] tracking-[-0.02em] text-bone">
-              Decisions, reasons and outcomes for the agent operations you connect.
+      <footer className="ap-surface-navy">
+        <div className="ap-container grid gap-12 py-16 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:py-20">
+          <div className="max-w-md">
+            <AgentPortLogo size={34} tone="dark" />
+            <p className="mt-6 text-[14px] leading-relaxed text-white/70">
+              Make your business information accessible to AI agents, choose the capabilities they can
+              request, and see what actually happened.
             </p>
-            <p className="mt-4 text-[13px] leading-relaxed text-bone-faint">
+            <p className="mt-3 text-[12px] leading-relaxed text-white/45">
               Discovery is advisory; the hosted governor decides.
             </p>
           </div>
-          <nav
-            aria-label="Footer navigation"
-            className="grid gap-x-8 gap-y-3 font-mono text-[12px] sm:grid-cols-2"
-          >
-            {LINKS.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="text-bone-dim transition-colors duration-200 ease-quint hover:text-bone"
-              >
-                {link.label}
+          <div className="grid gap-8 sm:grid-cols-2">
+            <nav aria-label="Footer navigation" className="flex flex-col gap-3">
+              <p className="ap-label text-white/45">Navigate</p>
+              <Link href="/home#actions" className="text-[14px] text-white/75 transition-colors hover:text-white">
+                Product
               </Link>
-            ))}
-            <Link href="/signup" className="text-bone-dim transition-colors duration-200 ease-quint hover:text-bone">
-              Get started
-            </Link>
-            <Link href="/login" className="text-bone-dim transition-colors duration-200 ease-quint hover:text-bone">
-              Sign in
-            </Link>
-            <Link href="/intelligence" className="text-bone transition-colors duration-200 ease-quint hover:text-bone-faint">
-              Open the preview
-            </Link>
-          </nav>
+              <Link href="/intelligence" className="text-[14px] text-white/75 transition-colors hover:text-white">
+                Industry Intelligence
+              </Link>
+              <Link href="/login" className="text-[14px] text-white/75 transition-colors hover:text-white">
+                Sign in
+              </Link>
+            </nav>
+            <nav aria-label="Company" className="flex flex-col gap-3">
+              <p className="ap-label text-white/45">AgentPort</p>
+              <Link href="/home" className="text-[14px] text-white/75 transition-colors hover:text-white">
+                Home
+              </Link>
+              <span className="text-[13px] leading-relaxed text-white/45">
+                Row-level security is the control. The dashboard is convenience.
+              </span>
+            </nav>
+          </div>
         </div>
-        <div className="mx-auto flex w-full max-w-[1200px] flex-wrap items-center justify-between gap-3 border-t border-ink-line/70 px-5 py-6 font-mono text-[11px] uppercase tracking-[0.12em] text-bone-faint sm:px-8">
+        <div className="ap-container flex flex-wrap items-center justify-between gap-3 border-t border-white/15 py-6 font-ap-mono text-[11px] uppercase tracking-[0.12em] text-white/45">
           <p>© 2026 AgentPort</p>
           <p>Draft is never live · unknown is never healthy</p>
         </div>

@@ -7,9 +7,14 @@ export const metadata: Metadata = {
   description:
     'Governed agent capabilities for a business: what agents may do, what was refused, and what is waiting for a human.',
   icons: {
-    icon: '/icon.svg',
+    icon: [
+      { url: '/icons/favicon-16.png', sizes: '16x16', type: 'image/png' },
+      { url: '/icons/favicon-32.png', sizes: '32x32', type: 'image/png' },
+      { url: '/icons/favicon-48.png', sizes: '48x48', type: 'image/png' },
+      { url: '/icon.svg', type: 'image/svg+xml' },
+    ],
     shortcut: '/favicon.ico',
-    apple: '/icon.svg',
+    apple: '/icons/apple-touch-icon.png',
   },
 }
 
@@ -25,7 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script
           nonce={nonce}
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{if(localStorage.getItem('agentport-theme')!=='light'){document.documentElement.classList.add('dark')}}catch(e){document.documentElement.classList.add('dark')}})()`,
+            __html: `(function(){try{if(localStorage.getItem('agentport-theme')!=='light'){document.documentElement.classList.add('dark')}}catch(e){document.documentElement.classList.add('dark')}try{if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('reveal-ready')}}catch(e){}})()`,
           }}
         />
       </head>

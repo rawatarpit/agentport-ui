@@ -1,52 +1,52 @@
 /**
- * FAQ panel: native details elements so the accordion works without client
- * JavaScript and stays keyboard accessible.
+ * FAQ panel: full-width native accordion with clean dividers.
  *
- * Answers are grounded in product behaviour. None of them promise a response
- * time, a fee, or an outcome the hosted governor has not yet decided.
+ * Answers are grounded in current product behavior and custody boundaries.
  */
 export function FaqPanel() {
   const faqs = [
     {
       q: 'What is AgentPort?',
-      a: 'AgentPort is a business access layer that lets compatible AI agents discover and interact with your business information and capabilities, on your terms and under your rules.',
+      a: 'AgentPort is a business access layer. It lets a business publish selected information and capabilities that compatible AI agents can discover and request, while the business keeps control over what is exposed and how requests are handled.',
     },
     {
       q: 'How do AI agents access business information?',
-      a: 'You configure which information and capabilities to expose. Compatible agents can then retrieve answers from what you choose to make available. Nothing private or unconfigured is automatically accessible.',
+      a: 'A business chooses which information sources and capabilities to expose. Compatible agents can then retrieve selected structured information and supporting source references, and they can request only the capabilities the business has made available.',
     },
     {
       q: 'Can a business control what information is exposed?',
-      a: 'Yes. You define which information is accessible, which capabilities agents can request, and which operations require confirmation before they run.',
+      a: 'Yes. The business defines what information is available, which capabilities are discoverable, and which permissions apply. Information or actions that are not configured are not exposed by default.',
     },
     {
       q: 'How are business actions handled?',
-      a: 'Agents can request exposed capabilities. Write operations require confirmation before they run. An allowed decision is not proof that the downstream call succeeded.',
+      a: 'Read requests can return configured information. Write actions can require confirmation and are decided through the hosted path where the credential lives. AgentPort does not provide a browser approve button for those decisions.',
     },
     {
       q: 'Does approval guarantee that an action succeeds?',
-      a: 'No. Approval is a hold, not successful execution. The hosted governor decides whether the action runs, and the outcome is recorded separately after the call.',
+      a: 'No. Approval is a hold that allows an action to proceed under the configured rules. It is not proof that the downstream call succeeded. The outcome is recorded separately after execution is attempted.',
     },
     {
       q: 'What does Industry Intelligence provide?',
-      a: 'A sourced preview of AI adoption, penetration, discoverability and opportunities in your industry. Every figure carries its source, and gaps stay unknown.',
+      a: 'Industry Intelligence provides a sourced research brief based on public evidence. It includes sections such as industry overview, adoption and penetration analysis, competitive landscape, opportunity ranking, evidence and sources, and confidence indicators. Gaps remain unknown, and it does not measure AI traffic or search visibility.',
     },
   ] as const
 
   return (
-    <div className="overflow-hidden rounded-[20px] border border-ap-line bg-ap-bone">
-      {faqs.map((item) => (
-        <details key={item.q} className="group border-b border-ap-line last:border-b-0">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-6 px-5 py-5 text-[15px] font-medium text-ap-ink [&::-webkit-details-marker]:hidden sm:px-7">
-            <span>{item.q}</span>
+    <div className="border-t border-ap-line">
+      {faqs.map((item, i) => (
+        <details key={item.q} name="agentport-faq" className="group border-b border-ap-line" open={i === 0}>
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-left text-[16px] font-medium text-ap-ink [&::-webkit-details-marker]:hidden sm:py-6 sm:text-[17px]">
+            <span className="min-w-0">{item.q}</span>
             <span
               aria-hidden="true"
-              className="shrink-0 font-ap-mono text-[16px] leading-none text-ap-text-faint transition-transform duration-200 ease-quint group-open:rotate-45"
+              className="shrink-0 font-ap-mono text-[18px] leading-none text-ap-text-faint transition-transform duration-200 ease-out group-open:rotate-45"
             >
               +
             </span>
           </summary>
-          <p className="max-w-[64ch] px-5 pb-6 text-[14px] leading-relaxed text-ap-text-dim sm:px-7">{item.a}</p>
+          <div className="max-w-[72ch] pb-6 pr-10 text-[14px] leading-relaxed text-ap-text-dim sm:text-[15px]">
+            <p>{item.a}</p>
+          </div>
         </details>
       ))}
     </div>
