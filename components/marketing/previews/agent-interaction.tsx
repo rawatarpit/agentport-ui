@@ -81,7 +81,7 @@ export function AgentInteractionViewer() {
             type="button"
             onClick={() => setStep((s) => (s === 0 ? stages.length - 1 : s - 1))}
             aria-label="Previous stage"
-            className="ap-btn ap-btn-secondary border border-ap-line text-ap-text disabled:opacity-50 disabled:pointer-events-none"
+            className="ap-btn ap-press ap-btn-secondary border border-ap-line text-ap-text disabled:opacity-50 disabled:pointer-events-none"
           >
             Previous
           </button>
@@ -89,7 +89,7 @@ export function AgentInteractionViewer() {
             type="button"
             onClick={() => setStep((s) => (s === stages.length - 1 ? 0 : s + 1))}
             aria-label="Next stage"
-            className="ap-btn ap-btn-primary"
+            className="ap-btn ap-press ap-btn-primary"
           >
             Next
           </button>
@@ -104,7 +104,7 @@ export function AgentInteractionViewer() {
               type="button"
               onClick={() => setStep(i)}
               aria-pressed={i === step}
-              className={`w-full rounded-[10px] border px-4 py-4 text-left transition-colors ${
+              className={`ap-press w-full rounded-[10px] border px-4 py-4 text-left transition-colors ${
                 i === step
                   ? 'border-ap-brand-line bg-ap-brand-soft'
                   : 'border-ap-line bg-white hover:border-ap-brand-line/60 hover:bg-ap-bone'
@@ -131,7 +131,7 @@ export function AgentInteractionViewer() {
           ))}
         </div>
 
-        <div className="rounded-[14px] border border-ap-line bg-white p-6 sm:p-8 lg:col-span-2">
+        <div key={step} className="ap-swap rounded-[14px] border border-ap-line bg-white p-6 sm:p-8 lg:col-span-2">
           <div className="flex items-start justify-between gap-4 mb-5">
             <div>
               <p className="font-ap-mono text-[10px] uppercase tracking-[0.14em] text-ap-text-faint">
@@ -157,6 +157,26 @@ export function AgentInteractionViewer() {
                 ? 'The outcome is recorded in the ledger, and the business can review it in the dashboard. No action runs automatically without your defined rules.'
                 : 'The agent waits for AgentPort&apos;s evaluation before proceeding. Nothing is exposed or executed until your rules permit it.'}
             </p>
+            {step >= 4 && (
+              <div key={step} className="ap-swap mt-4">
+                <p className="font-ap-mono text-[9px] uppercase tracking-[0.14em] text-ap-text-faint">
+                  Decision states
+                </p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {['Allowed', 'Requires confirmation', 'Refused'].map((state) => (
+                    <span
+                      key={state}
+                      className="rounded-[6px] border border-ap-line bg-white px-2.5 py-1 font-ap-mono text-[10px] text-ap-text-dim"
+                    >
+                      {state}
+                    </span>
+                  ))}
+                </div>
+                <p className="mt-3 font-ap-mono text-[10px] leading-relaxed text-ap-text-faint">
+                  Example request, not a live event. No decision counts or outcomes are shown.
+                </p>
+              </div>
+            )}
           </div>
         </div>
       </div>

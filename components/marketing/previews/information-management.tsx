@@ -74,7 +74,7 @@ export function InformationManagement() {
           return (
             <div
               key={cat.id}
-              className={`rounded-[12px] border p-5 ${
+              className={`rounded-[12px] border p-5 transition-colors duration-200 ease-quint ${
                 isExposed
                   ? 'border-ap-brand-line/40 bg-ap-brand-soft'
                   : 'border-ap-line bg-white'
@@ -94,7 +94,7 @@ export function InformationManagement() {
                   onClick={() => toggle(cat.id)}
                   aria-pressed={isExposed}
                   aria-label={`Toggle ${cat.label}`}
-                  className={`rounded-[7px] border px-2.5 py-1 font-ap-mono text-[9px] uppercase tracking-[0.1em] ${
+                  className={`ap-press rounded-[7px] border px-2.5 py-1 font-ap-mono text-[9px] uppercase tracking-[0.1em] ${
                     isExposed
                       ? 'border-ap-brand-line bg-ap-brand-soft text-ap-brand-dark'
                       : 'border-ap-line bg-white text-ap-text-dim'

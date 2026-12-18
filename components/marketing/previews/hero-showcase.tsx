@@ -17,7 +17,7 @@ export function HeroShowcase() {
 
   return (
     <div className="flex flex-col gap-5 lg:flex-col lg:gap-8">
-      <div className="flex items-center justify-between gap-3">
+      <div data-visual-layer="1" className="flex items-center justify-between gap-3">
         <p className="font-ap-mono text-[10px] uppercase tracking-[0.12em] text-ap-text-faint">
           Product experience
         </p>
@@ -26,7 +26,7 @@ export function HeroShowcase() {
             type="button"
             onClick={() => setView('dashboard')}
             aria-pressed={view === 'dashboard'}
-            className={`rounded-md px-3 py-1.5 text-[12px] transition-colors ${
+            className={`ap-press ap-tab rounded-md px-3 py-1.5 text-[12px] transition-colors ${
               view === 'dashboard'
                 ? 'border-ap-brand bg-ap-brand text-white'
                 : 'border-transparent bg-transparent text-ap-text-dim hover:border-ap-brand-line/60'
@@ -38,7 +38,7 @@ export function HeroShowcase() {
             type="button"
             onClick={() => setView('interaction')}
             aria-pressed={view === 'interaction'}
-            className={`rounded-md px-3 py-1.5 text-[12px] transition-colors ${
+            className={`ap-press ap-tab rounded-md px-3 py-1.5 text-[12px] transition-colors ${
               view === 'interaction'
                 ? 'border-ap-brand bg-ap-brand text-white'
                 : 'border-transparent bg-transparent text-ap-text-dim hover:border-ap-brand-line/60'
@@ -49,8 +49,10 @@ export function HeroShowcase() {
         </div>
       </div>
 
-      <div className="rounded-[14px] border border-ap-line overflow-hidden min-h-[520px]">
-        {view === 'dashboard' ? <DashboardShowcase /> : <AgentInteractionViewer />}
+      <div data-visual-layer="2" className="rounded-[14px] border border-ap-line overflow-hidden min-h-[520px]">
+        <div key={view} className={view === 'dashboard' ? 'ap-swap-left' : 'ap-swap-right'}>
+          {view === 'dashboard' ? <DashboardShowcase /> : <AgentInteractionViewer />}
+        </div>
       </div>
     </div>
   )

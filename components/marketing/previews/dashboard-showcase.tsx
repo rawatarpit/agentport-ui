@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { Reveal } from '@/components/marketing/reveal'
 
 /**
  * Full AgentPort dashboard showcase (marketing preview).
@@ -19,7 +20,7 @@ export function DashboardShowcase() {
   )
 
   return (
-    <div className="flex flex-col gap-8">
+    <div data-visual-layer="3" className="flex flex-col gap-8">
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-[10px] border border-ap-line bg-ap-bone flex items-center justify-center">
@@ -62,7 +63,7 @@ export function DashboardShowcase() {
             type="button"
             onClick={() => setView('overview')}
             aria-pressed={view === 'overview'}
-            className={`ap-btn ${
+            className={`ap-btn ap-press ap-tab ${
               view === 'overview'
                 ? 'ap-btn-primary'
                 : 'ap-btn-secondary border border-ap-line text-ap-text'
@@ -74,7 +75,7 @@ export function DashboardShowcase() {
             type="button"
             onClick={() => setView('capabilities')}
             aria-pressed={view === 'capabilities'}
-            className={`ap-btn ${
+            className={`ap-btn ap-press ap-tab ${
               view === 'capabilities'
                 ? 'ap-btn-primary'
                 : 'ap-btn-secondary border border-ap-line text-ap-text'
@@ -86,7 +87,7 @@ export function DashboardShowcase() {
             type="button"
             onClick={() => setView('ledger')}
             aria-pressed={view === 'ledger'}
-            className={`ap-btn ${
+            className={`ap-btn ap-press ap-tab ${
               view === 'ledger'
                 ? 'ap-btn-primary'
                 : 'ap-btn-secondary border border-ap-line text-ap-text'
@@ -97,9 +98,10 @@ export function DashboardShowcase() {
         </div>
       </div>
 
+      <div key={view} className="ap-swap-soft">
       {view === 'overview' && (
         <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-          <div className="space-y-6">
+          <Reveal variant="stagger" className="space-y-6">
             <div className="rounded-[14px] border border-ap-line bg-ap-bone p-6 sm:p-8">
               <p className="font-ap-mono text-[10px] uppercase tracking-[0.14em] text-ap-text-faint">
                 What this shows
@@ -167,7 +169,7 @@ export function DashboardShowcase() {
                 </p>
               </div>
             </div>
-          </div>
+          </Reveal>
 
           <aside className="space-y-6">
             <div className="rounded-[14px] border border-ap-line bg-ap-bone p-6 sm:p-8">
@@ -263,6 +265,7 @@ export function DashboardShowcase() {
           </div>
         </div>
       )}
+      </div>
     </div>
   )
 }

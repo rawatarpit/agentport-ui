@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { Reveal } from '@/components/marketing/reveal'
 
 /**
  * Industry Intelligence report explorer (marketing preview).
@@ -69,7 +70,7 @@ export function ReportExplorer() {
       </div>
 
       <div className="grid gap-8 lg:grid-cols-[1fr_420px]">
-        <nav className="space-y-2">
+        <Reveal as="nav" variant="stagger" className="space-y-2">
           {sections.map((s) => {
             const active = section === s.id
             return (
@@ -78,7 +79,7 @@ export function ReportExplorer() {
                 type="button"
                 onClick={() => setSection(s.id)}
                 aria-pressed={active}
-                className={`w-full rounded-[10px] border px-4 py-4 text-left transition-colors ${
+                className={`ap-press ap-tab w-full rounded-[10px] border px-4 py-4 text-left transition-colors ${
                   active
                     ? 'border-ap-brand-line bg-ap-brand-soft'
                     : 'border-ap-line bg-white hover:border-ap-brand-line/60 hover:bg-ap-bone'
@@ -104,9 +105,9 @@ export function ReportExplorer() {
               </button>
             )
           })}
-        </nav>
+        </Reveal>
 
-        <div className="rounded-[14px] border border-ap-line bg-white p-6 sm:p-8">
+        <div key={section} className="ap-swap rounded-[14px] border border-ap-line bg-white p-6 sm:p-8">
           <div className="flex items-start justify-between gap-4 mb-5">
             <div>
               <p className="font-ap-mono text-[10px] uppercase tracking-[0.14em] text-ap-text-faint">

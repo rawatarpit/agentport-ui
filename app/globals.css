@@ -875,3 +875,192 @@ body:has([data-public]) {
     transform: scaleY(1);
   }
 }
+
+/*
+ * AgentPort motion system. This extends the reveal language above rather than
+ * replacing it: one curve family, transform/opacity only, and every entrance
+ * opt-in through `reveal-ready`, which the root layout sets before paint only
+ * when motion is allowed. With JS off or reduced motion, all content is final.
+ *
+ * Motion is explanation and feedback here, never evidence. Nothing in this
+ * block pulses, counts, or resolves to a value, so an illustrative panel can
+ * never animate into a live-looking result.
+ */
+[data-public] {
+  --ap-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ap-motion-fast: 200ms;
+  --ap-motion-ui: 260ms;
+  --ap-motion-enter: 520ms;
+  --ap-motion-visual: 720ms;
+}
+
+@keyframes ap-rise-in {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ap-lift-in {
+  from { opacity: 0; transform: translateY(26px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ap-layer-in {
+  from { opacity: 0; transform: translateY(22px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ap-enter-left {
+  from { opacity: 0; transform: translateX(-18px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ap-enter-right {
+  from { opacity: 0; transform: translateX(18px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ap-swap-in {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes ap-soft-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Variant entrances. Distances and durations differ by role so sections do
+   not all perform the same fade-up. */
+.reveal-ready [data-reveal-variant='headline']:not(.is-visible) {
+  opacity: 0;
+  transform: translateY(26px);
+}
+.reveal-ready [data-reveal-variant='headline'] {
+  transition: opacity 480ms var(--ap-ease-out), transform 480ms var(--ap-ease-out);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal-ready [data-reveal-variant='visual']:not(.is-visible) {
+  opacity: 0;
+  transform: translateY(24px) scale(0.98);
+}
+.reveal-ready [data-reveal-variant='visual'] {
+  transition: opacity var(--ap-motion-visual) var(--ap-ease-out),
+    transform var(--ap-motion-visual) var(--ap-ease-out);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal-ready [data-reveal-stagger]:not(.is-visible) > * {
+  opacity: 0;
+}
+
+/* A group staggers its children only once the group is visible. The stagger is
+   driven by nth-child, not an inherited CSS variable, so changing it never
+   recalculates styles for unrelated descendants. */
+.reveal-ready [data-reveal-stagger].is-visible > * {
+  animation: ap-rise-in var(--ap-motion-enter) var(--ap-ease-out) both;
+  animation-delay: calc(var(--stagger-step, 70ms) * var(--stagger-index, 0));
+}
+.reveal-ready [data-reveal-stagger].is-visible > *:nth-child(1) { --stagger-index: 0; }
+.reveal-ready [data-reveal-stagger].is-visible > *:nth-child(2) { --stagger-index: 1; }
+.reveal-ready [data-reveal-stagger].is-visible > *:nth-child(3) { --stagger-index: 2; }
+.reveal-ready [data-reveal-stagger].is-visible > *:nth-child(4) { --stagger-index: 3; }
+.reveal-ready [data-reveal-stagger].is-visible > *:nth-child(5) { --stagger-index: 4; }
+.reveal-ready [data-reveal-stagger].is-visible > *:nth-child(6) { --stagger-index: 5; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Hero first paint: eyebrow, headline, supporting copy, CTA, then the
+     product visual. Every step is compositor-only and ends in its final
+     position; under reduced motion this whole block is absent. */
+  .ap-hero-load [data-hero-step='1'] { animation: ap-rise-in 420ms var(--ap-ease-out) both; animation-delay: 40ms; }
+  .ap-hero-load [data-hero-step='2'] { animation: ap-lift-in 500ms var(--ap-ease-out) both; animation-delay: 130ms; }
+  .ap-hero-load [data-hero-step='3'] { animation: ap-rise-in 460ms var(--ap-ease-out) both; animation-delay: 220ms; }
+  .ap-hero-load [data-hero-step='4'] { animation: ap-rise-in 440ms var(--ap-ease-out) both; animation-delay: 310ms; }
+  .ap-hero-load [data-hero-step='5'] { animation: ap-layer-in var(--ap-motion-visual) var(--ap-ease-out) both; animation-delay: 400ms; }
+  .ap-hero-load [data-hero-step='6'] { animation: ap-soft-in 380ms var(--ap-ease-out) both; animation-delay: 520ms; }
+
+  /* The two CTA buttons enter a beat apart, after their group has landed. */
+  .ap-hero-load [data-hero-step='4'] .ap-btn:nth-child(1) { animation: ap-rise-in 420ms var(--ap-ease-out) both; animation-delay: 340ms; }
+  .ap-hero-load [data-hero-step='4'] .ap-btn:nth-child(2) { animation: ap-rise-in 420ms var(--ap-ease-out) both; animation-delay: 420ms; }
+
+  /* State changes a visitor explicitly triggers. Short, symmetric, and never
+     used to imply a value was fetched or an action was executed. */
+  [data-public] .ap-swap { animation: ap-swap-in var(--ap-motion-ui) var(--ap-ease-out) both; }
+  [data-public] .ap-swap-left { animation: ap-enter-left var(--ap-motion-ui) var(--ap-ease-out) both; }
+  [data-public] .ap-swap-right { animation: ap-enter-right var(--ap-motion-ui) var(--ap-ease-out) both; }
+  [data-public] .ap-swap-soft { animation: ap-soft-in var(--ap-motion-fast) var(--ap-ease-out) both; }
+
+  /* Layered product surfaces: toolbar settles, then the panels behind the
+     foreground settle a beat later. Used only inside labelled illustrations. */
+  [data-public] [data-visual-layer='1'] { animation: ap-rise-in 420ms var(--ap-ease-out) both; animation-delay: 80ms; }
+  [data-public] [data-visual-layer='2'] { animation: ap-layer-in 560ms var(--ap-ease-out) both; animation-delay: 180ms; }
+  [data-public] [data-visual-layer='3'] { animation: ap-layer-in 620ms var(--ap-ease-out) both; animation-delay: 300ms; }
+}
+
+/* Press feedback on controls a visitor can activate. Pointer-gated so touch
+   does not fire a false hover, and reduced motion removes it via the global
+   reduce block above. */
+@media (hover: hover) and (pointer: fine) {
+  [data-public] .ap-press:hover { transform: translateY(-1px); }
+}
+[data-public] .ap-press:active { transform: translateY(1px); }
+
+/* Nav links carry an underline that grows from the trigger edge on hover and
+   stays fully visible when focused. It is decoration; it is not an "active"
+   or "enforcing" state. */
+[data-public] .ap-nav-link {
+  position: relative;
+  transition: color var(--ap-motion-fast) var(--ap-ease-out);
+}
+[data-public] .ap-nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--ap-motion-fast) var(--ap-ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-public] .ap-nav-link:hover::after,
+  [data-public] .ap-nav-link:focus-visible::after {
+    transform: scaleX(1);
+  }
+}
+
+/* Tab-like controls expose the selected state with a short bar, never with a
+   colour that reads as deployed policy. */
+[data-public] .ap-tab { position: relative; }
+[data-public] .ap-tab::after {
+  content: '';
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: -2px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transition: transform var(--ap-motion-fast) var(--ap-ease-out);
+}
+[data-public] .ap-tab[aria-pressed='true']::after { transform: scaleX(1); }
+
+/* Native accordion: the answer fades and lifts in place. The disclosure
+   itself stays a native <details>, so keyboard operation is unchanged. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-public] details[open] .ap-accordion-answer {
+    animation: ap-swap-in var(--ap-motion-ui) var(--ap-ease-out) both;
+  }
+}
+[data-public] details .ap-accordion-mark {
+  transition: transform var(--ap-motion-fast) var(--ap-ease-out);
+}
+[data-public] details[open] .ap-accordion-mark {
+  transform: rotate(45deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-ready [data-reveal-variant]:not(.is-visible),
+  .reveal-ready [data-reveal-stagger]:not(.is-visible) > * {
+    opacity: 1;
+    transform: none;
+    clip-path: none;
+  }
+  [data-public] .ap-press:active,
+  [data-public] .ap-press:hover { transform: none; }
+}

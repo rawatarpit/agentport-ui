@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { Reveal } from '@/components/marketing/reveal'
 
 /**
  * Analytics dashboard preview (marketing preview).
@@ -42,7 +43,7 @@ export function AnalyticsDashboardPreview() {
           <p className="font-ap-mono text-[10px] uppercase tracking-[0.12em] text-ap-text-faint">
             Evidence window
           </p>
-          <p className="font-ap-mono text-[12px] font-medium text-ap-ink">
+          <p key={range} className="ap-swap-soft font-ap-mono text-[12px] font-medium text-ap-ink">
             {range === '4w' ? 'Last 4 weeks' : range === '12w' ? 'Last 12 weeks' : 'Last 26 weeks'}
           </p>
         </div>
@@ -53,7 +54,7 @@ export function AnalyticsDashboardPreview() {
               type="button"
               onClick={() => setRange(r)}
               aria-pressed={range === r}
-              className={`rounded-md px-3 py-1.5 text-[12px] transition-colors ${
+              className={`ap-press ap-tab rounded-md px-3 py-1.5 text-[12px] transition-colors ${
                 range === r
                   ? 'border-ap-brand bg-ap-brand text-white'
                   : 'border-transparent bg-transparent text-ap-text-dim hover:border-ap-brand-line/60'
@@ -65,8 +66,32 @@ export function AnalyticsDashboardPreview() {
         </div>
       </div>
 
+      {/* Switching a breakdown changes the explanation, never a value. */}
+      <div className="-mt-4 flex flex-wrap items-center gap-3">
+        <p className="font-ap-mono text-[10px] uppercase tracking-[0.12em] text-ap-text-faint">
+          Breakdown
+        </p>
+        <div className="flex items-center gap-1 rounded-[8px] border border-ap-line bg-ap-bone p-1">
+          {(['overview', 'capabilities', 'outcomes'] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              onClick={() => setView(v)}
+              aria-pressed={view === v}
+              className={`ap-press ap-tab rounded-md px-3 py-1.5 text-[12px] transition-colors ${
+                view === v
+                  ? 'border-ap-brand bg-ap-brand text-white'
+                  : 'border-transparent bg-transparent text-ap-text-dim hover:border-ap-brand-line/60'
+              }`}
+            >
+              {v === 'overview' ? 'Overview' : v === 'capabilities' ? 'Capabilities' : 'Outcomes'}
+            </button>
+          ))}
+        </div>
+      </div>
+
       {/* KPI cards — empty states describing what each measures. */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
+      <Reveal variant="stagger" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
         {[
           { label: 'Asked', desc: 'Every governed request in the window.' },
           { label: 'Refused', desc: 'Blocked by your rules before execution.' },
@@ -93,7 +118,7 @@ export function AnalyticsDashboardPreview() {
             </p>
           </div>
         ))}
-      </div>
+      </Reveal>
 
       <div className="grid gap-8 lg:grid-cols-[1fr_400px]">
         <div className="space-y-8">
@@ -190,15 +215,15 @@ export function AnalyticsDashboardPreview() {
         </aside>
       </div>
 
-      {view === 'capabilities' && (
-        <div className="rounded-[14px] border border-ap-line bg-white p-6 sm:p-8">
+      {view !== 'overview' && (
+        <div key={view} className="ap-swap rounded-[14px] border border-ap-line bg-white p-6 sm:p-8">
           <div className="flex items-start justify-between gap-4 mb-6">
             <div>
               <p className="font-ap-mono text-[10px] uppercase tracking-[0.12em] text-ap-text-faint">
-                Capability breakdown
+                {view === 'capabilities' ? 'Capability breakdown' : 'Outcome breakdown'}
               </p>
               <p className="mt-1 font-ap-display text-[16px] font-medium text-ap-ink">
-                Requests by capability
+                {view === 'capabilities' ? 'Requests by capability' : 'Allowed / held / refused'}
               </p>
             </div>
             <p className="font-ap-mono text-[11px] uppercase tracking-[0.12em] text-ap-text-faint">
@@ -207,9 +232,9 @@ export function AnalyticsDashboardPreview() {
           </div>
           <div className="rounded-[10px] border border-ap-line bg-ap-bone p-5">
             <p className="text-[13px] leading-relaxed text-ap-text-dim">
-              Capability-level breakdowns appear here once requests are
-              evaluated. Each row shows asked, refused, held and executed
-              counts per capability — counts only, never amounts or detail.
+              {view === 'capabilities'
+                ? 'Capability-level breakdowns appear here once requests are evaluated. Each row shows asked, refused, held and executed counts per capability — counts only, never amounts or detail.'
+                : 'Outcome breakdowns appear here once requests are evaluated. An allowed decision is not proof the downstream call succeeded; the outcome is recorded separately.'}
             </p>
           </div>
         </div>

@@ -98,7 +98,7 @@ export function CapabilityCatalogue() {
             type="button"
             onClick={() => setFilter(f)}
             aria-pressed={filter === f}
-            className={`rounded-[7px] border px-3 py-1.5 font-ap-mono text-[10px] uppercase tracking-[0.1em] transition-colors ${
+            className={`ap-press ap-tab rounded-[7px] border px-3 py-1.5 font-ap-mono text-[10px] uppercase tracking-[0.1em] transition-colors ${
               filter === f
                 ? 'border-ap-brand bg-ap-brand text-white'
                 : 'border-ap-line bg-white text-ap-text-dim hover:border-ap-brand-line/60'
@@ -120,7 +120,7 @@ export function CapabilityCatalogue() {
               <th className="label px-5 py-3 font-normal">Access</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-ap-line">
+          <tbody key={filter} className="ap-swap-soft divide-y divide-ap-line">
             {filtered.map((cap) => (
               <tr key={cap.id} className="hover:bg-ap-bone/30">
                 <td className="px-5 py-4">

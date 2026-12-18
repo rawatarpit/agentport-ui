@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { Reveal } from '@/components/marketing/reveal'
 
 /**
  * Policy explorer + request lifecycle (marketing preview).
@@ -87,16 +88,20 @@ export function PolicyExplorer() {
           return (
             <div
               key={p.id}
-              className={`rounded-[12px] border p-6 sm:p-8 transition-colors ${
+              className={`ap-press rounded-[12px] border p-6 sm:p-8 transition-colors ${
                 active
                   ? 'border-ap-brand bg-white ring-1 ring-ap-brand'
                   : 'border-ap-line bg-white hover:border-ap-brand-line/60'
               }`}
               onClick={() => setPolicy(p.id)}
               role="button"
+              aria-pressed={active}
               tabIndex={0}
               onKeyDown={(e) => {
-                if (e.key === 'Enter') setPolicy(p.id)
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault()
+                  setPolicy(p.id)
+                }
               }}
             >
               <div className={`flex items-center justify-between gap-3 mb-4 ${p.tone}`}>
@@ -140,7 +145,7 @@ export function PolicyExplorer() {
             Truthful states only
           </p>
         </div>
-        <div className="grid gap-4 sm:grid-cols-3">
+        <Reveal variant="stagger" className="grid gap-4 sm:grid-cols-3">
           {stages.map((stage, i) => (
             <div key={stage} className="rounded-[10px] border p-5">
               <div className="flex items-start justify-between gap-3 mb-3">
@@ -159,7 +164,7 @@ export function PolicyExplorer() {
               </p>
             </div>
           ))}
-        </div>
+        </Reveal>
       </div>
     </div>
   )

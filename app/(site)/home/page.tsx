@@ -53,29 +53,29 @@ export default function HomePage() {
   return (
     <>
       {/* 01: Hero. */}
-      <section className="ap-surface-white py-20 sm:py-24 lg:py-28">
+      <section className="ap-hero-load ap-surface-white py-20 sm:py-24 lg:py-28">
         <div className="ap-container">
           <div className="grid gap-12 lg:grid-cols-[minmax(0,0.55fr)_minmax(0,0.45fr)] lg:items-start lg:gap-16">
             <div className="flex flex-col">
-              <Reveal delay={0} className="ap-reveal-text">
+              <Reveal delay={0} step={1} className="ap-reveal-text">
                 <p className="ap-label text-ap-brand">
                   THE BUSINESS ACCESS LAYER FOR AI AGENTS
                 </p>
               </Reveal>
-              <Reveal delay={90} className="ap-reveal-text">
+              <Reveal delay={90} step={2} variant="headline" className="ap-reveal-text">
                 <h1 className="mt-5 max-w-[13ch] font-ap-display text-[clamp(4rem,6vw,4.75rem)] font-bold leading-[1.02] tracking-[-0.04em] text-ap-ink sm:text-[clamp(4.25rem,7vw,5rem)]">
                   Your business should be accessible to AI agents. On your
                   terms.
                 </h1>
               </Reveal>
-              <Reveal delay={180} className="ap-reveal-text">
+              <Reveal delay={180} step={3} className="ap-reveal-text">
                 <p className="mx-auto mt-7 max-w-[520px] text-[18px] leading-[1.75] text-ap-text-dim sm:text-[19px]">
                   AgentPort gives businesses a controlled way to make selected
                   information accessible to compatible AI agents, expose
                   supported capabilities and define how requests are handled.
                 </p>
               </Reveal>
-              <Reveal delay={270}>
+              <Reveal delay={270} step={4}>
                 <div className="flex flex-wrap items-center justify-center gap-4 sm:justify-start">
                   <APCTA
                     primaryEvent="hero_primary_cta_clicked"
@@ -88,13 +88,15 @@ export default function HomePage() {
               </Reveal>
             </div>
 
-            <div className="hidden lg:block">
+            <Reveal delay={360} step={5} variant="visual" className="hidden lg:block">
               <HeroShowcase />
-            </div>
+            </Reveal>
           </div>
-          <p className="mt-10 text-center font-ap-mono text-[11px] uppercase tracking-[0.14em] text-ap-text-faint">
-            Illustrative product view. Not live data.
-          </p>
+          <Reveal delay={520} step={6}>
+            <p className="mt-10 text-center font-ap-mono text-[11px] uppercase tracking-[0.14em] text-ap-text-faint">
+              Illustrative product view. Not live data.
+            </p>
+          </Reveal>
         </div>
       </section>
 
@@ -113,9 +115,11 @@ export default function HomePage() {
               external agents interact with them.
             </p>
           </Reveal>
-          <div className="mt-14">
-            <InformationManagement />
-          </div>
+          <Reveal delay={90} direction="right">
+            <div className="mt-14">
+              <InformationManagement />
+            </div>
+          </Reveal>
         </div>
       </section>
 
@@ -132,9 +136,11 @@ export default function HomePage() {
               selected business information and request supported capabilities.
             </p>
           </Reveal>
-          <div className="mt-14">
-            <AccessLayerDiagram />
-          </div>
+          <Reveal delay={90} variant="visual">
+            <div className="mt-14">
+              <AccessLayerDiagram />
+            </div>
+          </Reveal>
         </div>
       </section>
 
@@ -151,9 +157,11 @@ export default function HomePage() {
               business supports and decide how each interaction is handled.
             </p>
           </Reveal>
-          <div className="mt-14">
-            <HowItWorksConsole />
-          </div>
+          <Reveal delay={90} variant="visual">
+            <div className="mt-14">
+              <HowItWorksConsole />
+            </div>
+          </Reveal>
         </div>
       </section>
 
@@ -172,8 +180,12 @@ export default function HomePage() {
             </p>
           </Reveal>
           <div className="mt-14 grid gap-12 lg:grid-cols-2">
-            <InformationManagement />
-            <CapabilityCatalogue />
+            <Reveal delay={0} direction="left">
+              <InformationManagement />
+            </Reveal>
+            <Reveal delay={110} direction="right">
+              <CapabilityCatalogue />
+            </Reveal>
           </div>
           <div className="mt-14 rounded-[16px] border border-ap-line bg-ap-bone p-7 sm:p-10">
             <p className="font-ap-mono text-[11px] uppercase tracking-[0.14em] text-ap-text-faint">
@@ -229,9 +241,11 @@ export default function HomePage() {
               they run.
             </p>
           </Reveal>
-          <div className="mt-14">
-            <PolicyExplorer />
-          </div>
+          <Reveal delay={90} variant="visual">
+            <div className="mt-14">
+              <PolicyExplorer />
+            </div>
+          </Reveal>
           <p className="mt-10 max-w-[520px] text-[14px] leading-relaxed text-ap-text-dim">
             An allowed decision is not proof that the downstream call
             succeeded. The outcome is recorded separately after execution is
@@ -334,7 +348,7 @@ export default function HomePage() {
       {/* 10: Final CTA. */}
       <section id="start" className="ap-surface-navy py-20 sm:py-24 lg:py-28">
         <div className="ap-container">
-          <Reveal delay={0}>
+          <Reveal delay={0} variant="visual">
             <ClosingCtaPanel>
               <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-start sm:gap-12">
                 <div className="w-[150px] h-[150px] sm:w-[180px] sm:h-[180px] shrink-0">

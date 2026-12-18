@@ -27,11 +27,11 @@ export function APCTA({
       <TrackedCta
         href={primaryHref}
         event={primaryEvent}
-        className="ap-btn ap-btn-primary"
+        className="ap-btn ap-press ap-btn-primary"
       >
         {primaryLabel}
       </TrackedCta>
-      <Link href={secondaryHref} className="ap-btn ap-btn-secondary">
+      <Link href={secondaryHref} className="ap-btn ap-press ap-btn-secondary">
         {secondaryLabel}
       </Link>
     </div>
@@ -58,13 +58,13 @@ export function APCTADark({
       <TrackedCta
         href={primaryHref}
         event={primaryEvent}
-        className="ap-btn ap-btn-primary-dark"
+        className="ap-btn ap-press ap-btn-primary-dark"
       >
         {primaryLabel}
       </TrackedCta>
       <Link
         href={secondaryHref}
-        className="ap-btn border border-white/25 bg-transparent text-white hover:border-white/50 hover:bg-white/10 hover:text-white"
+        className="ap-btn ap-press border border-white/25 bg-transparent text-white hover:border-white/50 hover:bg-white/10 hover:text-white"
       >
         {secondaryLabel}
       </Link>

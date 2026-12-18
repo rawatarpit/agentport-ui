@@ -1,4 +1,7 @@
+'use client'
+
 import Link from 'next/link'
+import { useEffect, useRef } from 'react'
 import { AgentPortLogo } from '@/components/brand/agentport-logo'
 
 /** Canonical public IA: one product destination, one research destination. */
@@ -8,12 +11,27 @@ export const LINKS = [
 ] as const
 
 const LINK_CLASS =
-  'font-ap-body text-[13px] font-medium text-ap-text-dim transition-colors duration-200 ease-quint hover:text-ap-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ap-brand/50 focus-visible:ring-offset-2 focus-visible:ring-offset-white'
+  'ap-nav-link font-ap-body text-[13px] font-medium text-ap-text-dim transition-colors duration-200 ease-quint hover:text-ap-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ap-brand/50 focus-visible:ring-offset-2 focus-visible:ring-offset-white'
 
 /** One compact row: gateway + wordmark on the left, the four public actions on the right. */
 export function SiteNav() {
+  const headerRef = useRef<HTMLElement | null>(null)
+
+  // Scroll depth only changes the bar's translucency. It is never system
+  // state: no destination becomes "active" or "enforcing" by scrolling.
+  useEffect(() => {
+    const node = headerRef.current
+    if (!node) return
+    const sync = () => {
+      node.dataset.scrolled = window.scrollY > 8 ? 'true' : 'false'
+    }
+    sync()
+    window.addEventListener('scroll', sync, { passive: true })
+    return () => window.removeEventListener('scroll', sync)
+  }, [])
+
   return (
-    <header className="site-nav sticky top-0 z-40">
+    <header ref={headerRef} data-scrolled="false" className="site-nav sticky top-0 z-40">
       <div className="ap-container flex h-[76px] items-center justify-between gap-4 lg:h-[80px]">
         <Link href="/home" aria-label="AgentPort home" className="flex shrink-0 items-center">
           <AgentPortLogo size={36} tone="light" />
@@ -33,7 +51,7 @@ export function SiteNav() {
 
           <Link
             href="/intelligence"
-            className="ap-btn ap-btn-primary hidden min-h-0 px-5 py-2.5 text-[13px] sm:inline-flex"
+            className="ap-btn ap-press ap-btn-primary hidden min-h-0 px-5 py-2.5 text-[13px] sm:inline-flex"
           >
             Get Industry Report
           </Link>
@@ -74,7 +92,7 @@ export function SiteNav() {
                   </Link>
                 </li>
                 <li className="border-t border-ap-line pt-2">
-                  <Link href="/intelligence" className="ap-btn ap-btn-primary flex w-full justify-center">
+                  <Link href="/intelligence" className="ap-btn ap-press ap-btn-primary flex w-full justify-center">
                     Get Industry Report
                   </Link>
                 </li>

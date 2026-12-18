@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { Reveal } from '@/components/marketing/reveal'
 
 /**
  * How it works: five numbered steps with a matching product preview.
@@ -92,21 +93,29 @@ const STEPS = [
 
 export function HowItWorksConsole() {
   const [active, setActive] = useState(0)
+  const [direction, setDirection] = useState<'left' | 'right'>('right')
   const step = STEPS[active]
   const panel = step.panel
 
+  // Direction follows the visitor's explicit selection, never scroll position.
+  // Advancing a step here only changes the explanation; it authors nothing.
+  const select = (index: number) => {
+    setDirection(index >= active ? 'right' : 'left')
+    setActive(index)
+  }
+
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,0.42fr)_minmax(0,0.58fr)] lg:gap-10">
-      <ol className="space-y-2">
+    <div className="grid gap-8 lg:items-start lg:grid-cols-[minmax(0,0.42fr)_minmax(0,0.58fr)] lg:gap-10">
+      <Reveal as="ol" variant="stagger" className="space-y-2">
         {STEPS.map((item, i) => {
           const selected = i === active
           return (
             <li key={item.n}>
               <button
                 type="button"
-                onClick={() => setActive(i)}
+                onClick={() => select(i)}
                 aria-pressed={selected}
-                className={`w-full rounded-[14px] border px-4 py-4 text-left transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ap-brand/40 ${
+                className={`ap-press w-full rounded-[14px] border px-4 py-4 text-left transition-colors duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ap-brand/40 ${
                   selected
                     ? 'border-ap-brand-line bg-ap-brand-soft'
                     : 'border-ap-line bg-white hover:border-ap-brand-line/60 hover:bg-ap-bone'
@@ -127,9 +136,9 @@ export function HowItWorksConsole() {
             </li>
           )
         })}
-      </ol>
+      </Reveal>
 
-      <div className="overflow-hidden rounded-[14px] border border-ap-line bg-white">
+      <div className="overflow-hidden rounded-[14px] border border-ap-line bg-white lg:sticky lg:top-28">
         <div className="flex h-10 items-center gap-2 border-b border-ap-line bg-ap-bone px-4">
           <div className="flex gap-1.5" aria-hidden="true">
             <span className="h-2 w-2 rounded-[2px] bg-ap-line" />
@@ -143,7 +152,7 @@ export function HowItWorksConsole() {
             Step {step.n}
           </span>
         </div>
-        <div className="p-5 transition-opacity duration-200 ease-out sm:p-7" key={step.n}>
+        <div key={step.n} className={`ap-swap-${direction} p-5 sm:p-7`}>
           <p className="font-ap-mono text-[9px] uppercase tracking-[0.14em] text-ap-text-faint">{panel.tag}</p>
           <dl className="mt-4 divide-y divide-ap-line border-y border-ap-line">
             {panel.rows.map((row) => (
