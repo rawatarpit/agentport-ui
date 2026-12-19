@@ -556,7 +556,7 @@ export default function HomePage() {
               <p className="mt-7 max-w-[520px] text-[17px] leading-[1.75] text-white/72 sm:text-[18px]">
                 Track what agents discover, which information they retrieve, which
                 capabilities they request and how your business rules handle those
-                interactions. All figures come from the hosted governor's ledger
+                interactions. All figures come from the hosted governor&apos;s ledger
                 projection for your tenant; nothing is inferred.
               </p>
               <p className="mt-5 text-[14px] text-white/60">
@@ -682,7 +682,7 @@ export default function HomePage() {
                 Make your business ready for a new way of being discovered.
               </h2>
               <p className="mx-auto mt-6 max-w-[560px] text-[17px] leading-[1.75] text-white/70 sm:text-left sm:mx-0">
-                Understand your industry's opportunity. Decide what information
+                Understand your industry&apos;s opportunity. Decide what information
                 and capabilities your business wants to make accessible to AI
                 agents.
               </p>
