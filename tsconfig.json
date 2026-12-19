@@ -17,5 +17,5 @@
     "paths": { "@/*": ["./*"] }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
-  "exclude": ["node_modules", ".next", "broker", "**/broker/**"]
+  "exclude": ["node_modules", ".next", "broker", "**/broker/**", "vitest.config.ts"]
 }
