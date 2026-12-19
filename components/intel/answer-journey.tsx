@@ -30,7 +30,7 @@ export function AnswerJourney() {
         answers are saved once as a tenant-scoped report snapshot; industry and sector reach tenant metadata only
         if you save them there, and the carried website is not set as your discovery origin. Never persisted in
         either tier: CVV, passwords, API keys, raw credentials.{' '}
-        <Link href="/home#intelligence" className="link">
+        <Link href="/home#industry-intelligence" className="link">
           Full details
         </Link>
       </p>

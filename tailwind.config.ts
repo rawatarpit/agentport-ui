@@ -62,6 +62,10 @@ const config: Config = {
       transitionTimingFunction: {
         quint: 'var(--ease-out-quint)',
       },
+      padding: {
+        sectionCompact: '4rem',
+        sectionRegular: '6.5rem',
+      },
     },
   },
   plugins: [],

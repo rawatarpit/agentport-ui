@@ -44,9 +44,6 @@ export function FaqPanel() {
           <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-left text-[16px] font-medium text-ap-ink [&::-webkit-details-marker]:hidden sm:py-6 sm:text-[17px]">
             <span className="min-w-0">{item.q}</span>
             <span className="flex shrink-0 items-center gap-3">
-              <span className="shrink-0 rounded-[7px] border border-ap-line bg-ap-bone px-2.5 py-1 font-ap-mono text-[9px] uppercase tracking-[0.1em] text-ap-text-faint">
-                {i === 0 ? 'Open' : 'Closed'}
-              </span>
               <span aria-hidden="true" className="ap-accordion-mark font-ap-mono text-[18px] leading-none text-ap-text-faint">+</span>
             </span>
           </summary>

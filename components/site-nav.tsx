@@ -6,7 +6,8 @@ import { AgentPortLogo } from '@/components/brand/agentport-logo'
 
 /** Canonical public IA: one product destination, one research destination. */
 export const LINKS = [
-  { href: '/home#actions', label: 'Product' },
+  { href: '/home#access-layer', label: 'Product' },
+  { href: '/home#how-it-works', label: 'How it works' },
   { href: '/intelligence', label: 'Industry Intelligence' },
 ] as const
 

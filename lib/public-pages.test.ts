@@ -161,6 +161,14 @@ describe('public conversion page structure', () => {
       'components/site-nav.tsx',
       'components/ui/jump-nav.tsx',
       'components/landing/decision-demo.tsx',
+      'components/marketing/graphics/gateway-mark.tsx',
+      'components/marketing/visuals/analytics-narrative.tsx',
+      'components/marketing/visuals/discovery-shift-visual.tsx',
+      'components/marketing/visuals/gateway-flow.tsx',
+      'components/marketing/visuals/how-it-works-walkthrough.tsx',
+      'components/marketing/visuals/information-capabilities-visual.tsx',
+      'components/marketing/visuals/intelligence-report-composition.tsx',
+      'components/marketing/visuals/request-lifecycle-flow.tsx',
       'components/landing/section-view-tracker.tsx',
       'components/landing/tracked-cta.tsx',
       'components/intel/answer-journey.tsx',
@@ -177,7 +185,7 @@ describe('public conversion page structure', () => {
 
   it('keeps exactly the public routes in the middleware allowlist', () => {
     const middleware = source('middleware.ts')
-    for (const route of ['/home', '/intelligence']) {
+    for (const route of ['/home', '/intelligence', '/fonts']) {
       expect(middleware, `${route} must be publicly open`).toContain(`'${route}'`)
     }
     // Removed marketing routes are permanent redirects to /home, not public pages.

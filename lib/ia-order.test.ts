@@ -44,12 +44,15 @@ describe('information architecture is clear without weakening truth', () => {
 
   it('adds a public page map without changing the public navigation contract', () => {
     for (const id of [
-      'landscape',
-      'retrieval',
-      'actions',
-      'personalized',
+      'discovery-shift',
+      'access-layer',
+      'how-it-works',
+      'information-capabilities',
+      'request-control',
       'analytics',
-      'intelligence',
+      'personalized',
+      'industry-intelligence',
+      'faq',
       'start',
     ]) {
       expect(home).toContain(`id="${id}"`)

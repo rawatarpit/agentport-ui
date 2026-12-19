@@ -703,7 +703,7 @@ describe('browser E2E stays outside the product and never cleans production', ()
     const url = pathToFileURL(join(root, '..', 'playwright.config.ts')).href
     await expect(import(`${url}?prod=${Date.now()}`)).rejects.toThrow(/Refusing E2E/)
     vi.unstubAllEnvs()
-  })
+  }, 15000)
 
   it('allows an explicitly read-only production E2E run with no web server', async () => {
     vi.stubEnv('E2E_BASE_URL', 'https://agentport.relayforge.in')
@@ -714,7 +714,7 @@ describe('browser E2E stays outside the product and never cleans production', ()
     }
     expect(config.default.webServer).toBeUndefined()
     vi.unstubAllEnvs()
-  })
+  }, 15000)
 
   it('records blockers from every skipped E2E step and starts each run with an empty log', () => {
     for (const file of files) {

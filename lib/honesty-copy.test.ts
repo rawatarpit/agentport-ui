@@ -153,12 +153,11 @@ describe('the overview push tile keeps provenance', () => {
 
 describe('public authority claims stay with the merchant', () => {
   const home = visibleCopy(read('app/(site)/home/page.tsx'))
-  const install = visibleCopy(read('components/marketing/visuals/install-demo.tsx'))
   const report = read('app/(site)/intelligence/report/page.tsx')
 
   it('does not say the worker signs the publish artifact', () => {
     expect(home).not.toMatch(/Signed by our worker/i)
-    expect(install).toMatch(/review and adoption, not enforcement/i)
+    expect(home).toMatch(/review and adoption, not enforcement/i)
   })
 
   it('names the dashboard link by its actual destination', () => {

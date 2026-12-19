@@ -14,14 +14,15 @@ const publicPages = [
 ] as const
 
 const marketingVisuals = [
-  'components/marketing/visuals/agent-activity-feed.tsx',
-  'components/marketing/visuals/analytics-console.tsx',
-  'components/marketing/visuals/business-bento.tsx',
-  'components/marketing/visuals/closing-cta-panel.tsx',
+  'components/marketing/graphics/gateway-mark.tsx',
+  'components/marketing/visuals/analytics-narrative.tsx',
+  'components/marketing/visuals/discovery-shift-visual.tsx',
   'components/marketing/visuals/faq-panel.tsx',
-  'components/marketing/visuals/hero-browser-cards.tsx',
-  'components/marketing/visuals/how-it-works-console.tsx',
-  'components/marketing/visuals/intelligence-report-spread.tsx',
+  'components/marketing/visuals/gateway-flow.tsx',
+  'components/marketing/visuals/how-it-works-walkthrough.tsx',
+  'components/marketing/visuals/information-capabilities-visual.tsx',
+  'components/marketing/visuals/intelligence-report-composition.tsx',
+  'components/marketing/visuals/request-lifecycle-flow.tsx',
 ] as const
 
 describe('public shell visual contract', () => {
@@ -50,14 +51,14 @@ describe('public shell visual contract', () => {
     }
   })
 
-  it('keeps the hero preview sellable without technical copy or fabricated data', () => {
-    const file = 'components/marketing/previews/dashboard-showcase.tsx'
+  it('keeps the hero gateway explanatory without technical copy or fabricated data', () => {
+    const file = 'components/marketing/visuals/gateway-flow.tsx'
     const src = rendered(read(file))
     const copy = src.replace(/\s+/g, ' ')
     const text = visibleText(read(file))
 
-    for (const label of ['Overview', 'Access', 'Activity']) {
-      expect(src, `${label} tab is missing`).toContain(label)
+    for (const label of ['AI agents', 'AgentPort', 'Business']) {
+      expect(src, `${label} is missing`).toContain(label)
     }
     for (const phrase of [
       'hosted governor',
@@ -68,13 +69,13 @@ describe('public shell visual contract', () => {
       'Empty state',
       '—',
     ]) {
-      expect(src, `${phrase} returned to the preview`).not.toContain(phrase)
+      expect(src, `${phrase} returned to the gateway`).not.toContain(phrase)
     }
     for (const claim of [
-      'You decide what agents can reach.',
-      'Sensitive values stay hidden.',
-      'Preview only.',
-      'No activity is shown until the first real request arrives.',
+      'Ask a question. Request a supported action.',
+      'Controlled access layer',
+      'Selected facts, policies and source references.',
+      'The actions you allow agents to request.',
     ]) {
       expect(copy, claim).toContain(claim)
     }
@@ -96,8 +97,9 @@ describe('public shell visual contract', () => {
   it('defines a public scope and wide container tokens in globals', () => {
     const css = read('app/globals.css')
     expect(css).toContain('[data-public]')
-    expect(css).toMatch(/\.ap-container\s*\{[\s\S]*?max-width:\s*1440px/)
-    expect(css).toMatch(/\.ap-container-wide\s*\{[\s\S]*?max-width:\s*1480px/)
+    expect(css).toMatch(/\.ap-container\s*\{[\s\S]*?max-width:\s*1240px/)
+    expect(css).toMatch(/\.ap-container-wide\s*\{[\s\S]*?max-width:\s*1360px/)
+    expect(css).not.toMatch(/\.ap-section[^{]*\{[^}]*padding-(?:top|bottom):\s*(?:120|128|144)px/)
     expect(css).toMatch(/--ap-shadow-card:\s*none/)
     expect(css).toMatch(/--ap-shadow-lift:\s*none/)
     expect(css).not.toContain('border: 1px rgb(var(--ink-line) / 0.45);')

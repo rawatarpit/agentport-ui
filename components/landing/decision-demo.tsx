@@ -50,12 +50,6 @@ export function DecisionDemo() {
   return (
     <div className="grid items-start gap-5 lg:grid-cols-[0.92fr_1.08fr]">
       <div className="panel overflow-hidden shadow-card">
-        <div className="flex items-center justify-between gap-3 border-b border-ink-line px-5 py-4">
-          <span className="label">Sample requests</span>
-          <span className="rounded-full border border-amber/30 bg-amber/5 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-amber">
-            Illustrative
-          </span>
-        </div>
 
         <ul className="divide-y divide-ink-line/70">
           {ORDER.map((capability) => {
@@ -96,10 +90,6 @@ export function DecisionDemo() {
           })}
         </ul>
 
-        <p className="border-t border-ink-line bg-ink/40 px-5 py-4 text-[11px] leading-relaxed text-bone-faint">
-          A sample policy, not a live merchant environment. Amounts and rules are
-          examples only.
-        </p>
       </div>
 
       <div className="panel-strong overflow-hidden" aria-live="polite">

@@ -114,7 +114,7 @@ describe('homepage positioning stays honest', () => {
     expect(prose).not.toMatch(/<blockquote\b/i)
     expect(prose).not.toMatch(/\b\d+(?:\.\d+)?\s*%/)
     expect(prose).not.toMatch(/\b(?:trusted by|our customers say|case study)\b/i)
-    expect(home).toMatch(/Illustrative sample/i)
+    expect(home).not.toMatch(/Illustrative sample/i)
   })
 
   it('keeps planned capabilities out of the available-now surfaces', () => {
@@ -124,8 +124,8 @@ describe('homepage positioning stays honest', () => {
   })
 
   it('states that an approval decision is not proof of execution', () => {
-    const actions = sectionById(homeSource(), 'actions')
-    expect(flat(actions)).toMatch(/not proof that the downstream call succeeded/i)
+    const requestControl = sectionById(homeSource(), 'request-control')
+    expect(flat(requestControl)).toMatch(/not proof that the downstream call succeeded/i)
     expect(home).toMatch(/An allowed decision is not proof that the downstream call succeeded/i)
   })
 
@@ -153,29 +153,24 @@ describe('homepage positioning stays honest', () => {
 })
 
 describe('homepage navigation matches the shared public IA', () => {
-  it('mirrors every shared navigation destination and label', () => {
-    const home = homeSource()
+  it('mirrors every shared navigation destination and label via the layout SiteNav', () => {
     const nav = siteNavSource()
     const expected: Array<{ href: string; label: string }> = [
-      { href: '/home#actions', label: 'Product' },
+      { href: '/home#access-layer', label: 'Product' },
+      { href: '/home#how-it-works', label: 'How it works' },
       { href: '/intelligence', label: 'Industry Intelligence' },
     ]
     for (const entry of expected) {
-      expect(home).toContain(`href: '${entry.href}'`)
-      expect(home).toContain(`label: '${entry.label}'`)
       expect(nav).toContain(`href: '${entry.href}'`)
       expect(nav).toContain(`label: '${entry.label}'`)
     }
-    // The nav must expose exactly these two destination labels in its link list.
-    expect(nav.match(/label: '/g)?.length).toBe(2)
+    expect(nav.match(/label: '/g)?.length).toBe(expected.length)
   })
 
-  it('uses the exact public IA in both navigation surfaces', () => {
-    const home = homeSource()
+  it('uses the exact public IA in the layout navigation', () => {
     const nav = siteNavSource()
-    expect(home).toContain("href: '/home#actions', label: 'Product'")
-    expect(home).toContain("href: '/intelligence', label: 'Industry Intelligence'")
-    expect(nav).toContain("href: '/home#actions', label: 'Product'")
+    expect(nav).toContain("href: '/home#access-layer', label: 'Product'")
+    expect(nav).toContain("href: '/home#how-it-works', label: 'How it works'")
     expect(nav).toContain("href: '/intelligence', label: 'Industry Intelligence'")
   })
 

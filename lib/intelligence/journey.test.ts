@@ -73,8 +73,8 @@ describe('intelligence answer journey is stated at the point of disclosure', () 
   })
 
   it('links the disclosure to a section that exists on the public home page', () => {
-    expect(journey).toContain('href="/home#intelligence"')
-    expect(home).toContain('<section id="intelligence"')
+    expect(journey).toContain('href="/home#industry-intelligence"')
+    expect(home).toContain('<section id="industry-intelligence"')
   })
 
   it('keeps one tracked hero primary CTA emitter', () => {

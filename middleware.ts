@@ -20,6 +20,7 @@ const PUBLIC = [
   '/intelligence',
   '/icon.svg',
   '/favicon.ico',
+  '/fonts',
 ]
 
 export async function middleware(req: NextRequest) {

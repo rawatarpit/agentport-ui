@@ -42,13 +42,13 @@ describe('marketing motion stays truthful and cheap', () => {
     const css = read('app/globals.css')
     expect(css).toContain('transition: none !important')
     expect(css).toContain('animation-duration: 0.01ms !important')
-    const reduceStart = css.lastIndexOf('@media (prefers-reduced-motion: reduce)')
-    const reduceBlock = css.slice(reduceStart)
-    expect(reduceStart).toBeGreaterThan(-1)
-    expect(reduceBlock).toContain('.reveal-ready [data-reveal-stagger]:not(.is-visible) > *')
-    expect(reduceBlock).toContain('opacity: 1;')
-    expect(reduceBlock).toContain('transform: none;')
-    expect(reduceBlock).toContain('[data-public] .ap-press:active')
+    const reduceBlocks =
+      css.match(/@media \(prefers-reduced-motion: reduce\)\s*\{[\s\S]*?\n\}/g)?.join('\n') ?? ''
+    expect(reduceBlocks).not.toBe('')
+    expect(reduceBlocks).toContain('.reveal-ready [data-reveal-stagger]:not(.is-visible) > *')
+    expect(reduceBlocks).toContain('opacity: 1;')
+    expect(reduceBlocks).toContain('transform: none;')
+    expect(reduceBlocks).toContain('[data-public] .ap-press:active')
   })
 
   it('emits the exact stagger attribute its CSS animates', () => {
@@ -70,10 +70,11 @@ describe('marketing motion stays truthful and cheap', () => {
   })
 
   it('never ties any interactive preview state to scroll or a timer', () => {
-    const steps = read('components/marketing/visuals/how-it-works-console.tsx')
-    expect(steps).toContain('onClick={() => select(i)}')
+    const steps = read('components/marketing/visuals/how-it-works-walkthrough.tsx')
+    expect(steps).toContain('onClick={() => select(index)}')
     const previews = [
-      'components/marketing/visuals/how-it-works-console.tsx',
+      'components/marketing/visuals/how-it-works-walkthrough.tsx',
+      'components/marketing/visuals/request-lifecycle-flow.tsx',
       'components/marketing/previews/agent-interaction.tsx',
       'components/marketing/previews/hero-showcase.tsx',
       'components/marketing/previews/dashboard-showcase.tsx',

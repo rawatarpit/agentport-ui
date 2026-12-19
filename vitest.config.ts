@@ -5,8 +5,9 @@ export default defineConfig({
   resolve: {
     alias: { '@': path.resolve(__dirname, '.') },
   },
-  oxc: {
-    jsx: { runtime: 'automatic', importSource: 'react' },
+  esbuild: {
+    jsx: 'automatic',
+    jsxImportSource: 'react',
   },
   test: {
     environment: 'node',
