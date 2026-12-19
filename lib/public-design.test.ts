@@ -5,6 +5,7 @@ import { join } from 'node:path'
 const root = process.cwd()
 const read = (path: string): string => readFileSync(join(root, path), 'utf8')
 const rendered = (src: string): string => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
+const visibleText = (src: string): string => rendered(src).replace(/<[^>]*>/g, ' ')
 
 const publicPages = [
   'app/(site)/home/page.tsx',
@@ -47,6 +48,40 @@ describe('public shell visual contract', () => {
       const src = rendered(read(file))
       expect(src, file).not.toMatch(/\bshadow-card\b|\bshadow-lift\b|\bshadow-\[/)
     }
+  })
+
+  it('keeps the hero preview sellable without technical copy or fabricated data', () => {
+    const file = 'components/marketing/previews/dashboard-showcase.tsx'
+    const src = rendered(read(file))
+    const copy = src.replace(/\s+/g, ' ')
+    const text = visibleText(read(file))
+
+    for (const label of ['Overview', 'Access', 'Activity']) {
+      expect(src, `${label} tab is missing`).toContain(label)
+    }
+    for (const phrase of [
+      'hosted governor',
+      'row-level security',
+      'ledger projection',
+      'capability calls',
+      'governed events',
+      'Empty state',
+      '—',
+    ]) {
+      expect(src, `${phrase} returned to the preview`).not.toContain(phrase)
+    }
+    for (const claim of [
+      'You decide what agents can reach.',
+      'Sensitive values stay hidden.',
+      'Preview only.',
+      'No activity is shown until the first real request arrives.',
+    ]) {
+      expect(copy, claim).toContain(claim)
+    }
+
+    expect(text).not.toMatch(/\b\d+(?:\.\d+)?%/)
+    expect(text).not.toMatch(/\b\d+\s*\+?\s*(?:requests?|agents?|calls?|events?|decisions?)\b/i)
+    expect(text).not.toMatch(/\bLive now\b|\bActive now\b/i)
   })
 
   it('uses wide containers and no legacy narrow wrappers on public pages', () => {

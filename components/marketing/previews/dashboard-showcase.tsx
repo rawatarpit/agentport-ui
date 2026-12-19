@@ -4,18 +4,14 @@ import { useState } from 'react'
 import { Reveal } from '@/components/marketing/reveal'
 
 /**
- * Full AgentPort dashboard showcase (marketing preview).
+ * Marketing preview of the merchant control panel.
  *
- * Renders the shape of the real dashboard — sidebar, header, overview,
- * capability activity and recent activity — using real product terminology.
- * No tenant data is read and no numbers are fabricated. Empty states describe
- * what each area measures without presenting invented values as results.
- *
- * Interactivity: switch between the Overview, Capabilities and Ledger views.
- * All switching is local and safe.
+ * This is a visual explanation, not a data surface. It uses plain business
+ * language, keeps empty states honest, and shows no values, status badges or
+ * browser decisions.
  */
 export function DashboardShowcase() {
-  const [view, setView] = useState<'overview' | 'capabilities' | 'ledger'>(
+  const [view, setView] = useState<'overview' | 'access' | 'activity'>(
     'overview',
   )
 
@@ -54,7 +50,7 @@ export function DashboardShowcase() {
               Your business
             </p>
             <p className="font-ap-mono text-[11px] uppercase tracking-[0.12em] text-ap-text-faint">
-              AgentPort dashboard preview
+              AgentPort control panel
             </p>
           </div>
         </div>
@@ -73,198 +69,250 @@ export function DashboardShowcase() {
           </button>
           <button
             type="button"
-            onClick={() => setView('capabilities')}
-            aria-pressed={view === 'capabilities'}
+            onClick={() => setView('access')}
+            aria-pressed={view === 'access'}
             className={`ap-btn ap-press ap-tab ${
-              view === 'capabilities'
+              view === 'access'
                 ? 'ap-btn-primary'
                 : 'ap-btn-secondary border border-ap-line text-ap-text'
             }`}
           >
-            Capabilities
+            Access
           </button>
           <button
             type="button"
-            onClick={() => setView('ledger')}
-            aria-pressed={view === 'ledger'}
+            onClick={() => setView('activity')}
+            aria-pressed={view === 'activity'}
             className={`ap-btn ap-press ap-tab ${
-              view === 'ledger'
+              view === 'activity'
                 ? 'ap-btn-primary'
                 : 'ap-btn-secondary border border-ap-line text-ap-text'
             }`}
           >
-            Ledger
+            Activity
           </button>
         </div>
       </div>
 
       <div key={view} className="ap-swap-soft">
-      {view === 'overview' && (
-        <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-          <Reveal variant="stagger" className="space-y-6">
-            <div className="rounded-[14px] border border-ap-line bg-ap-bone p-6 sm:p-8">
-              <p className="font-ap-mono text-[10px] uppercase tracking-[0.14em] text-ap-text-faint">
-                What this shows
-              </p>
-              <h3 className="mt-3 font-ap-display text-[20px] font-medium text-ap-ink sm:text-[24px]">
-                A complete business access dashboard
-              </h3>
-              <p className="mt-4 max-w-[46ch] text-[14px] leading-relaxed text-ap-text-dim sm:text-[15px]">
-                This is the structure of the AgentPort dashboard a merchant
-                sees after connecting. Every panel maps to a real product
-                capability: what agents discovered, what they requested, and
-                how your rules handled each interaction.
-              </p>
-              <p className="mt-5 font-ap-mono text-[11px] leading-relaxed text-ap-text-faint">
-                No live tenant data is shown here. Values appear only after the
-                first governed capability call reaches the hosted governor.
-              </p>
-            </div>
+        {view === 'overview' && (
+          <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+            <Reveal variant="stagger" className="space-y-6">
+              <div className="rounded-[14px] border border-ap-line bg-ap-bone p-6 sm:p-8">
+                <p className="font-ap-mono text-[10px] uppercase tracking-[0.14em] text-ap-text-faint">
+                  Your control panel
+                </p>
+                <h3 className="mt-3 font-ap-display text-[20px] font-medium text-ap-ink sm:text-[24px]">
+                  You decide what agents can reach.
+                </h3>
+                <p className="mt-4 max-w-[46ch] text-[14px] leading-relaxed text-ap-text-dim sm:text-[15px]">
+                  Choose what information and actions AI agents can use. See
+                  what was asked, what your rules decided, and what happened.
+                </p>
+                <p className="mt-5 font-ap-mono text-[11px] leading-relaxed text-ap-text-faint">
+                  Preview only. Your own activity appears here after you
+                  connect.
+                </p>
+              </div>
 
-            <div className="rounded-[14px] border border-ap-line bg-white p-6 sm:p-8">
-              <div className="flex items-start justify-between gap-4 mb-5">
-                <div>
-                  <p className="font-ap-mono text-[10px] uppercase tracking-[0.12em] text-ap-text-faint">
-                    Capability activity
-                  </p>
-                  <p className="mt-1 font-ap-display text-[16px] font-medium text-ap-ink">
-                    Requests by capability
-                  </p>
-                </div>
-                <p className="font-ap-mono text-[11px] uppercase tracking-[0.12em] text-ap-text-faint">
-                  Empty state
-                </p>
-              </div>
-              <div className="rounded-[10px] border border-ap-line bg-ap-bone p-5">
-                <p className="text-[13px] leading-relaxed text-ap-text-dim">
-                  No capability calls recorded yet. When an agent requests a
-                  supported capability, each request appears here with its
-                  decision — allowed, held for confirmation, or refused — and
-                  the execution outcome where supported.
-                </p>
-              </div>
-            </div>
-
-            <div className="rounded-[14px] border border-ap-line bg-white p-6 sm:p-8">
-              <div className="flex items-start justify-between gap-4 mb-5">
-                <div>
-                  <p className="font-ap-mono text-[10px] uppercase tracking-[0.12em] text-ap-text-faint">
-                    Recent activity
-                  </p>
-                  <p className="mt-1 font-ap-display text-[16px] font-medium text-ap-ink">
-                    Governed events
-                  </p>
-                </div>
-                <p className="font-ap-mono text-[11px] uppercase tracking-[0.12em] text-ap-text-faint">
-                  Empty state
-                </p>
-              </div>
-              <div className="rounded-[10px] border border-ap-line bg-ap-bone p-5">
-                <p className="text-[13px] leading-relaxed text-ap-text-dim">
-                  The ledger records every agent interaction after the hosted
-                  governor evaluates your business rules. Counts, agent names
-                  and decision outcomes only — parameters, amounts and detail
-                  are never projected. Until the first interaction lands, this
-                  list stays empty.
-                </p>
-              </div>
-            </div>
-          </Reveal>
-
-          <aside className="space-y-6">
-            <div className="rounded-[14px] border border-ap-line bg-ap-bone p-6 sm:p-8">
-              <p className="font-ap-mono text-[10px] uppercase tracking-[0.14em] text-ap-text-faint">
-                What the dashboard measures
-              </p>
-              <ul className="mt-4 space-y-4">
+              <div className="grid gap-4 sm:grid-cols-3">
                 {[
                   {
-                    label: 'Asked',
-                    desc: 'Every governed request an agent submitted.',
+                    label: 'Ask',
+                    title: 'What they requested',
+                    body: 'The request appears in plain words.',
                   },
                   {
-                    label: 'Refused',
-                    desc: 'Requests blocked by your business rules before execution.',
+                    label: 'Decision',
+                    title: 'What your rules said',
+                    body: 'Allowed, held, or refused, with the reason kept with the record.',
                   },
                   {
-                    label: 'Held',
-                    desc: 'Requests waiting on human confirmation.',
-                  },
-                  {
-                    label: 'Executed',
-                    desc: 'Allowed requests that completed where supported.',
+                    label: 'Outcome',
+                    title: 'What happened next',
+                    body: 'A completed action is recorded apart from the decision.',
                   },
                 ].map((item) => (
-                  <li key={item.label} className="flex items-start gap-3">
-                    <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-ap-brand" />
-                    <div>
-                      <p className="font-ap-mono text-[12px] font-semibold text-ap-ink">
-                        {item.label}
-                      </p>
-                      <p className="mt-1 text-[12px] text-ap-text-dim">
-                        {item.desc}
-                      </p>
-                    </div>
-                  </li>
+                  <div
+                    key={item.label}
+                    className="rounded-[12px] border border-ap-line bg-white p-5"
+                  >
+                    <p className="font-ap-mono text-[10px] uppercase tracking-[0.14em] text-ap-text-faint">
+                      {item.label}
+                    </p>
+                    <p className="mt-3 font-ap-display text-[15px] font-medium text-ap-ink">
+                      {item.title}
+                    </p>
+                    <p className="mt-2 text-[12px] leading-relaxed text-ap-text-dim">
+                      {item.body}
+                    </p>
+                  </div>
                 ))}
-              </ul>
-            </div>
-          </aside>
-        </div>
-      )}
+              </div>
 
-      {view === 'capabilities' && (
-        <div className="rounded-[14px] border border-ap-line bg-white p-6 sm:p-8">
-          <div className="flex items-start justify-between gap-4 mb-6">
-            <div>
-              <p className="font-ap-mono text-[10px] uppercase tracking-[0.12em] text-ap-text-faint">
-                Capability catalogue
-              </p>
-              <p className="mt-1 font-ap-display text-[16px] font-medium text-ap-ink">
-                Supported capabilities
-              </p>
-            </div>
-            <p className="font-ap-mono text-[11px] uppercase tracking-[0.12em] text-ap-text-faint">
-              Empty state
-            </p>
-          </div>
-          <div className="rounded-[10px] border border-ap-line bg-ap-bone p-5">
-            <p className="text-[13px] leading-relaxed text-ap-text-dim">
-              Supported capabilities appear here once they are defined and
-              applied. Each entry shows the capability name, type (read or
-              write), availability and the access rules that govern it. Until a
-              capability is configured, this list stays empty.
-            </p>
-          </div>
-        </div>
-      )}
+              <div className="rounded-[14px] border border-ap-line bg-white p-6 sm:p-8">
+                <p className="font-ap-mono text-[10px] uppercase tracking-[0.14em] text-ap-text-faint">
+                  Privacy built in
+                </p>
+                <h3 className="mt-3 font-ap-display text-[18px] font-medium text-ap-ink">
+                  Sensitive values stay hidden.
+                </h3>
+                <p className="mt-3 text-[13px] leading-relaxed text-ap-text-dim">
+                  You see who asked, what was decided, and what happened.
+                  Amounts and private details stay out of this view.
+                </p>
+              </div>
+            </Reveal>
 
-      {view === 'ledger' && (
-        <div className="rounded-[14px] border border-ap-line bg-white p-6 sm:p-8">
-          <div className="flex items-start justify-between gap-4 mb-6">
-            <div>
-              <p className="font-ap-mono text-[10px] uppercase tracking-[0.12em] text-ap-text-faint">
-                Ledger
-              </p>
-              <p className="mt-1 font-ap-display text-[16px] font-medium text-ap-ink">
-                Governed events
+            <aside className="space-y-6">
+              <div className="rounded-[14px] border border-ap-line bg-ap-bone p-6 sm:p-8">
+                <p className="font-ap-mono text-[10px] uppercase tracking-[0.14em] text-ap-text-faint">
+                  At a glance
+                </p>
+                <h3 className="mt-3 font-ap-display text-[18px] font-medium text-ap-ink">
+                  Four questions you can answer
+                </h3>
+                <ul className="mt-5 space-y-4">
+                  {[
+                    {
+                      label: 'Asked',
+                      desc: 'What an agent requested.',
+                    },
+                    {
+                      label: 'Held',
+                      desc: 'Paused for your approval. Nothing runs yet.',
+                    },
+                    {
+                      label: 'Refused',
+                      desc: 'Blocked by your rules, with the reason recorded.',
+                    },
+                    {
+                      label: 'Carried out',
+                      desc: 'Completed requests, recorded apart from the decision.',
+                    },
+                  ].map((item) => (
+                    <li key={item.label} className="flex items-start gap-3">
+                      <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-ap-brand" />
+                      <div>
+                        <p className="font-ap-mono text-[12px] font-semibold text-ap-ink">
+                          {item.label}
+                        </p>
+                        <p className="mt-1 text-[12px] text-ap-text-dim">
+                          {item.desc}
+                        </p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </aside>
+          </div>
+        )}
+
+        {view === 'access' && (
+          <div className="rounded-[14px] border border-ap-line bg-white p-6 sm:p-8">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="font-ap-mono text-[10px] uppercase tracking-[0.12em] text-ap-text-faint">
+                  Access
+                </p>
+                <h3 className="mt-1 font-ap-display text-[18px] font-medium text-ap-ink">
+                  What agents can ask for
+                </h3>
+              </div>
+              <p className="font-ap-mono text-[11px] uppercase tracking-[0.12em] text-ap-text-faint">
+                Set up first
               </p>
             </div>
-            <p className="font-ap-mono text-[11px] uppercase tracking-[0.12em] text-ap-text-faint">
-              Empty state
-            </p>
+            <div className="mt-6 rounded-[10px] border border-ap-line bg-ap-bone p-5">
+              <p className="text-[13px] leading-relaxed text-ap-text-dim">
+                Choose what is available and what needs your approval. Nothing
+                appears here until you set it up. A saved draft is not active.
+              </p>
+            </div>
+            <div className="mt-6 grid gap-4 sm:grid-cols-3">
+              {[
+                {
+                  label: 'Information',
+                  body: 'Share what helps the agent answer well. Keep the rest closed.',
+                },
+                {
+                  label: 'Actions',
+                  body: 'Let an agent ask. Keep the final step with your business.',
+                },
+                {
+                  label: 'Limits',
+                  body: 'Set what stays off limits before anything is available.',
+                },
+              ].map((item) => (
+                <div
+                  key={item.label}
+                  className="rounded-[10px] border border-ap-line bg-white p-5"
+                >
+                  <p className="font-ap-mono text-[11px] font-semibold text-ap-ink">
+                    {item.label}
+                  </p>
+                  <p className="mt-2 text-[12px] leading-relaxed text-ap-text-dim">
+                    {item.body}
+                  </p>
+                </div>
+              ))}
+            </div>
           </div>
-          <div className="rounded-[10px] border border-ap-line bg-ap-bone p-5">
-            <p className="text-[13px] leading-relaxed text-ap-text-dim">
-              Every governed interaction is recorded here: who asked, what
-              capability, what your rules decided, and the outcome. Rows come
-              from the hosted governor&apos;s ledger projection read through
-              row-level security. Counts, agent names and decision outcomes
-              only — parameters, amounts and detail are never projected.
-            </p>
+        )}
+
+        {view === 'activity' && (
+          <div className="rounded-[14px] border border-ap-line bg-white p-6 sm:p-8">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="font-ap-mono text-[10px] uppercase tracking-[0.12em] text-ap-text-faint">
+                  Activity
+                </p>
+                <h3 className="mt-1 font-ap-display text-[18px] font-medium text-ap-ink">
+                  A record of every request
+                </h3>
+              </div>
+              <p className="font-ap-mono text-[11px] uppercase tracking-[0.12em] text-ap-text-faint">
+                Waiting for first request
+              </p>
+            </div>
+            <div className="mt-6 rounded-[10px] border border-ap-line bg-ap-bone p-5">
+              <p className="text-[13px] leading-relaxed text-ap-text-dim">
+                See what was asked, what your rules decided, and what happened.
+                Amounts and private details stay out of this view. No activity
+                is shown until the first real request arrives.
+              </p>
+            </div>
+            <div className="mt-6 grid gap-4 sm:grid-cols-3">
+              {[
+                {
+                  label: 'Asked',
+                  body: 'The question or action an agent brought to your business.',
+                },
+                {
+                  label: 'Decided',
+                  body: 'The choice your rules made, kept with its reason.',
+                },
+                {
+                  label: 'Happened',
+                  body: 'The result, recorded separately from the decision.',
+                },
+              ].map((item) => (
+                <div
+                  key={item.label}
+                  className="rounded-[10px] border border-ap-line bg-white p-5"
+                >
+                  <p className="font-ap-mono text-[11px] font-semibold text-ap-ink">
+                    {item.label}
+                  </p>
+                  <p className="mt-2 text-[12px] leading-relaxed text-ap-text-dim">
+                    {item.body}
+                  </p>
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
-      )}
+        )}
       </div>
     </div>
   )
