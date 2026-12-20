@@ -115,6 +115,11 @@ export default function HomePage() {
                   Industry Intelligence
                 </Link>
               </div>
+              <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 font-ap-mono text-[11px] uppercase tracking-[0.08em] text-[#64748B]">
+                <span className="inline-flex items-center gap-2"><span className="h-1 w-1 rounded-full bg-[#3157D5]" aria-hidden="true" />Selected access</span>
+                <span className="inline-flex items-center gap-2"><span className="h-1 w-1 rounded-full bg-[#3157D5]" aria-hidden="true" />Rules you define</span>
+                <span className="inline-flex items-center gap-2"><span className="h-1 w-1 rounded-full bg-[#3157D5]" aria-hidden="true" />Outcomes recorded</span>
+              </div>
             </Reveal>
           </div>
           <Reveal step={4} variant="visual" className="min-w-0">
@@ -322,6 +327,13 @@ export default function HomePage() {
               <TrackedCta href="/intelligence" event="closing_primary_cta_clicked" className="ap-btn ap-btn-primary-dark">
                 Get your Industry Intelligence Report.
               </TrackedCta>
+            </div>
+            <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 font-ap-mono text-[10px] uppercase tracking-[0.1em] text-[#9CB4F0]">
+              <span>Selected access</span>
+              <span aria-hidden="true" className="text-[#4B6FB8]">/</span>
+              <span>Rules you define</span>
+              <span aria-hidden="true" className="text-[#4B6FB8]">/</span>
+              <span>Outcomes recorded</span>
             </div>
           </Reveal>
         </div>
