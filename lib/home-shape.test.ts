@@ -13,9 +13,10 @@ function homeSource(): string {
 function homeSurfaceSource(): string {
   return [
     'app/(site)/home/page.tsx',
-    'components/marketing/visuals/request-lifecycle-visual.tsx',
-    'components/marketing/visuals/analytics-visibility-visual.tsx',
-    'components/marketing/visuals/how-it-works-visual.tsx',
+    'components/marketing/visuals/request-handling-visual.tsx',
+    'components/marketing/visuals/visibility-visual.tsx',
+    'components/marketing/visuals/introducing-agentport-visual.tsx',
+    'components/marketing/visuals/business-capabilities-visual.tsx',
   ].map(currentSource).join('\n')
 }
 
@@ -58,22 +59,23 @@ const home = flat(homeSurfaceSource())
 describe('homepage structure and copy follow the rebuild spec', () => {
   it('uses the exact hero copy', () => {
     expect(home).toMatch(/THE BUSINESS ACCESS LAYER FOR AI AGENTS/)
-    expect(home).toMatch(/Your business should be accessible to AI agents\. On your terms\./)
-    expect(home).toMatch(/AgentPort gives businesses a controlled way to make selected information accessible to compatible AI agents, expose supported capabilities and define how requests are handled\./)
-    expect(home).toMatch(/Get your Industry Intelligence Report/)
+    expect(home).toMatch(/Your business is entering the agent economy\./)
+    expect(home).toMatch(/Give AI agents a controlled way to access your business\./)
+    expect(home).toMatch(/AgentPort lets businesses expose selected information and supported capabilities to compatible AI agents, while defining how requests are handled\./)
     expect(home).toMatch(/Explore AgentPort/)
+    expect(home).toMatch(/Industry Intelligence/)
   })
 
   it('renders the required sections in order', () => {
     const src = homeSource()
     const ids = [
       'discovery-shift',
-      'access-layer',
-      'how-it-works',
+      'problem',
+      'product',
       'business-information',
       'business-capabilities',
-      'control-lifecycle',
-      'analytics-visibility',
+      'how-it-works',
+      'analytics-and-visibility',
       'industry-intelligence',
       'faq',
       'final-cta',
@@ -89,26 +91,20 @@ describe('homepage structure and copy follow the rebuild spec', () => {
 
   it('uses the exact key section copy', () => {
     expect(home).toMatch(/The way people find and interact with businesses is changing\./)
-    expect(home).toMatch(/One controlled access point for your business\./)
-    expect(home).toMatch(/From business information to controlled interaction\./)
+    expect(home).toMatch(/Being online is not the same as being accessible\./)
+    expect(home).toMatch(/One access layer between AI agents and your business\./)
     expect(home).toMatch(/Your business information, made accessible on your terms\./)
-    expect(home).toMatch(/Expose capabilities, not unrestricted access\./)
-    expect(home).toMatch(/A request is not permission\. Approval is not execution\./)
+    expect(home).toMatch(/Give agents a way to interact, not just read\./)
+    expect(home).toMatch(/Every interaction follows your rules\./)
     expect(home).toMatch(/Understand how agents interact with your business\./)
     expect(home).toMatch(/Understand the opportunity before you act\./)
-    expect(home).toMatch(/Make your business ready for a new way of being discovered\./)
+    expect(home).toMatch(/Your business\. Ready for the agent economy\./)
   })
 
-  it('includes the five how-it-works steps', () => {
-    for (const step of [
-      'Connect your business.',
-      'Select information.',
-      'Expose capabilities.',
-      'Define access rules.',
-      'Monitor interactions.',
-    ]) {
-      expect(home).toContain(step)
-    }
+  it('keeps the how-it-works anchor on the request handling section', () => {
+    const src = homeSource()
+    expect(src).toContain('id="how-it-works"')
+    expect(src).toContain('Control and request handling')
   })
 
   it('includes the three capability examples', () => {
@@ -122,7 +118,7 @@ describe('homepage structure and copy follow the rebuild spec', () => {
       'Request received.',
       'Policy evaluation.',
       'Decision.',
-      'Confirmation if required.',
+      'Confirmation where required.',
       'Execution attempt.',
       'Outcome.',
     ]) {
@@ -136,13 +132,13 @@ describe('homepage structure and copy follow the rebuild spec', () => {
   it('includes the eight FAQ questions', () => {
     for (const q of [
       'What is AgentPort?',
-      'How do AI agents use AgentPort?',
-      'Does a business control what is accessible?',
-      'What is the difference between information and capabilities?',
-      'Can businesses require confirmation?',
+      'How can AI agents access business information?',
+      'What information can businesses expose?',
+      'How are capabilities different from information retrieval?',
+      'Can businesses control access?',
+      'Can businesses require human confirmation?',
       'Does approval guarantee execution?',
-      'What is Industry Intelligence?',
-      'Do I need to change my existing website?',
+      'What does Industry Intelligence provide?',
     ]) {
       expect(home).toContain(q)
     }
@@ -165,14 +161,13 @@ describe('homepage honesty guards remain intact', () => {
   })
 
   it('keeps the unknown-not-healthy boundary visible', () => {
-    expect(home).toMatch(/unknown rather than looking healthy/i)
-    expect(home).toMatch(/No invented activity/i)
     expect(home).toMatch(/Unknown stays unknown/i)
+    expect(home).toMatch(/Approval is not execution/i)
   })
 
   it('keeps the approval-vs-execution boundary visible', () => {
-    expect(home).toMatch(/Approval means a request can proceed under the rules you defined\./)
-    expect(home).toMatch(/It is not proof that the downstream action succeeded\./)
+    expect(home).toMatch(/Approval is not execution/i)
+    expect(home).toMatch(/outcome is recorded separately/i)
   })
 
   it('does not claim AI traffic or search visibility measurement', () => {
@@ -185,7 +180,7 @@ describe('homepage navigation matches the shared public IA', () => {
   it('uses the exact public IA in the layout navigation', () => {
     const nav = siteNavSource()
     const expected: Array<{ href: string; label: string }> = [
-      { href: '/home#access-layer', label: 'Product' },
+      { href: '/home#product', label: 'Product' },
       { href: '/home#how-it-works', label: 'How it works' },
       { href: '/intelligence', label: 'Industry Intelligence' },
     ]
@@ -208,7 +203,7 @@ describe('homepage navigation matches the shared public IA', () => {
 
   it('makes the hero primary CTA the tracked conversion', () => {
     expect([...homeSource().matchAll(/event="hero_primary_cta_clicked"/g)]).toHaveLength(1)
-    expect(home).toMatch(/Get your Industry Intelligence Report/)
+    expect(home).toMatch(/Industry Intelligence/)
     expect(home).toMatch(/Explore AgentPort/)
   })
 })

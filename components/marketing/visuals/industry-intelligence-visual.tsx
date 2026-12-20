@@ -1,37 +1,45 @@
 export function IndustryIntelligenceVisual() {
   return (
-    <div className="rounded-[24px] border border-[#DCE4F1] bg-white p-6 sm:p-7">
-      <div className="flex items-start justify-between gap-4 border-b border-[#E3E8EF] pb-5">
-        <div>
-          <p className="font-ap-mono text-[11px] uppercase tracking-[0.16em] text-[#64748B]">Research brief</p>
-          <h3 className="mt-3 font-ap-display text-[28px] font-semibold tracking-[-0.03em] text-[#101827]">Industry Intelligence Report</h3>
-          <p className="mt-2 text-[14px] leading-6 text-[#64748B]">Built from public sources and the context you provide.</p>
-        </div>
-        <span className="rounded-full bg-[#F7F8FA] px-3 py-1 text-[11px] text-[#64748B]">Evidence based</span>
-      </div>
-
-      <div className="mt-5 space-y-0">
-        {[
-          { label: 'Market context', status: 'Sourced' },
-          { label: 'Customer behaviour signals', status: 'Sourced' },
-          { label: 'Competitive patterns', status: 'Sourced' },
-          { label: 'Opportunity areas', status: 'Assessed' },
-          { label: 'Unknowns and gaps', status: 'Marked unknown' },
-        ].map((row) => (
-          <div key={row.label} className="flex items-center justify-between gap-4 border-b border-[#EDF1F6] py-4 last:border-b-0 last:pb-0">
-            <div className="flex items-center gap-3">
-              <span className="font-ap-mono text-[10px] text-[#3157D5]">0{['Market context', 'Customer behaviour signals', 'Competitive patterns', 'Opportunity areas', 'Unknowns and gaps'].indexOf(row.label) + 1}</span>
-              <span className="text-[14px] text-[#172B50]">{row.label}</span>
-            </div>
-            <span className="text-[11px] uppercase tracking-[0.12em] text-[#64748B]">{row.status}</span>
+    <div className="relative mx-auto max-w-[620px]">
+      <div className="absolute -right-3 top-6 h-[88%] w-[88%] rounded-[24px] border border-[#DCE4F0] bg-[#F4F7FB]" aria-hidden="true" />
+      <div className="relative rounded-[26px] border border-[#D5DEEA] bg-white p-6 sm:p-8">
+        <div className="flex items-start justify-between gap-6 border-b border-[#E3E8EF] pb-6">
+          <div>
+            <p className="font-ap-mono text-[11px] uppercase tracking-[0.16em] text-[#3157D5]">Industry Intelligence</p>
+            <h3 className="mt-4 max-w-[360px] font-ap-display text-[2rem] leading-[1.08] tracking-[-0.03em] text-[#101827]">
+              Agent economy readiness brief
+            </h3>
+            <p className="mt-4 max-w-[360px] text-[14px] leading-7 text-[#64748B]">
+              A research publication built from public sources and the context you provide.
+            </p>
           </div>
-        ))}
-      </div>
+          <div className="hidden rounded-[16px] border border-[#E3E8EF] bg-[#F8FAFC] px-4 py-3 sm:block">
+            <p className="font-ap-mono text-[10px] uppercase tracking-[0.1em] text-[#64748B]">Status</p>
+            <p className="mt-2 text-[13px] font-medium text-[#101827]">Public-source brief</p>
+          </div>
+        </div>
 
-      <div className="mt-6 rounded-[16px] border border-[#E3E8EF] bg-[#F7F8FA] p-4">
-        <p className="text-[13px] leading-6 text-[#64748B]">
-          <span className="font-medium text-[#172B50]">Boundary:</span> No invented metrics. Missing evidence stays unknown.
-        </p>
+        <div className="mt-6 grid gap-6 sm:grid-cols-[0.85fr_1.15fr]">
+          <div>
+            <p className="font-ap-mono text-[10px] uppercase tracking-[0.12em] text-[#64748B]">Sections</p>
+            <ol className="mt-4 space-y-3 text-[14px] text-[#172B50]">
+              <li className="flex gap-3"><span className="font-ap-mono text-[11px] text-[#94A3B8]">01</span><span>Market signals</span></li>
+              <li className="flex gap-3"><span className="font-ap-mono text-[11px] text-[#94A3B8]">02</span><span>Consumer behaviour</span></li>
+              <li className="flex gap-3"><span className="font-ap-mono text-[11px] text-[#94A3B8]">03</span><span>Competitive context</span></li>
+              <li className="flex gap-3"><span className="font-ap-mono text-[11px] text-[#94A3B8]">04</span><span>Business implications</span></li>
+            </ol>
+          </div>
+          <div className="rounded-[18px] border border-[#E7EBF2] bg-[#FAFAFA] p-5">
+            <p className="font-ap-mono text-[10px] uppercase tracking-[0.12em] text-[#64748B]">Excerpt</p>
+            <p className="mt-4 text-[15px] leading-8 text-[#172B50]">
+              “Evidence is strongest where public sources align. Where evidence is limited or missing, the brief marks
+              the gap as unknown.”
+            </p>
+            <div className="mt-5 border-t border-[#E3E8EF] pt-4 text-[12px] leading-6 text-[#64748B]">
+              Sources are dated and shown in the report.
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   )

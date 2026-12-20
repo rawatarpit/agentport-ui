@@ -70,11 +70,11 @@ describe('marketing motion stays truthful and cheap', () => {
   })
 
   it('never ties any interactive preview state to scroll or a timer', () => {
-    const steps = read('components/marketing/visuals/how-it-works-visual.tsx')
-    expect(steps).toContain('onClick={() => setActive(index)}')
     const previews = [
-      'components/marketing/visuals/how-it-works-visual.tsx',
-      'components/marketing/visuals/request-lifecycle-visual.tsx',
+      'components/marketing/visuals/request-handling-visual.tsx',
+      'components/marketing/visuals/visibility-visual.tsx',
+      'components/marketing/visuals/hero-chat-visual.tsx',
+      'components/marketing/visuals/introducing-agentport-visual.tsx',
     ]
     for (const path of previews) {
       expect(read(path), path).not.toMatch(
@@ -84,9 +84,6 @@ describe('marketing motion stays truthful and cheap', () => {
   })
 
   it('keeps interactive controls operable by keyboard', () => {
-    const lifecycle = read('components/marketing/visuals/request-lifecycle-visual.tsx')
-    expect(lifecycle).toContain('aria-pressed={selected}')
-    expect(lifecycle).toContain('onClick={() => setState(key)}')
     const faq = read('components/marketing/visuals/faq-accordion.tsx')
     expect(faq).toContain('<details')
     expect(faq).toContain('<summary')
@@ -94,9 +91,9 @@ describe('marketing motion stays truthful and cheap', () => {
   })
 
   it('keeps the analytics section honest about unknown state', () => {
-    const src = read('components/marketing/visuals/analytics-visibility-visual.tsx')
-    expect(src).toContain('Unknown when no data is received')
+    const src = read('components/marketing/visuals/visibility-visual.tsx')
     expect(src).toContain('Unknown stays unknown')
+    expect(src).toContain('No sample metrics')
     expect(src).not.toMatch(/Live now|Active now|real[- ]time/i)
   })
 

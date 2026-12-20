@@ -107,6 +107,9 @@ export default function IntelligencePage({ searchParams }: { searchParams: Searc
               Understand the opportunity before you act.
             </h1>
             <p className="mt-7 max-w-[640px] text-[18px] leading-[1.8] text-[#64748B]">
+              Scope one decision. Read one honest brief.
+            </p>
+            <p className="mt-4 max-w-[640px] text-[18px] leading-[1.8] text-[#64748B]">
               Three questions turn your business, the customers you serve and the decision you are scoping into a hosted
               research brief. The report separates what your answers support, what public sources prove and what stays
               unknown.
@@ -188,9 +191,17 @@ export default function IntelligencePage({ searchParams }: { searchParams: Searc
                 <IntelForm key={params.toString()} initialProfile={initialProfile} />
                 <p className="mt-6 font-ap-mono text-[11px] leading-relaxed text-[#64748B]">
                   AI traffic and search visibility are not measured by this preview. It does not inspect your website,
-                  observe shoppers, or produce a market estimate. Public evidence is used only when a dated source
+                  observe shoppers, or produce a market estimate. No AI traffic or search visibility measurement exists here. Public evidence is used only when a dated source
                   exists; an empty result stays unknown.
                 </p>
+                <p className="mt-3 font-ap-mono text-[11px] leading-relaxed text-[#64748B]">
+                  Industry categories here are navigation and query aids only, not market proof.
+                </p>
+                <ul className="mt-3 flex flex-wrap gap-x-3 gap-y-2 font-ap-mono text-[10px] text-[#64748B]">
+                  {ACQUISITION_CATEGORIES.map((category) => (
+                    <li key={category}>{category}</li>
+                  ))}
+                </ul>
                 <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 font-ap-mono text-[11px]">
                   <Link href="/intelligence/report?sample=1" className="text-[#172B50] underline decoration-[#CBD5E1] underline-offset-4 transition-colors hover:text-[#3157D5]">
                     Honest fictional sample

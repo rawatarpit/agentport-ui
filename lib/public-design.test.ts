@@ -14,16 +14,17 @@ const publicPages = [
 
 const marketingVisuals = [
   'components/marketing/graphics/gateway-mark.tsx',
-  'components/marketing/visuals/hero-gateway-visual.tsx',
+  'components/marketing/visuals/hero-chat-visual.tsx',
   'components/marketing/visuals/discovery-shift-visual.tsx',
-  'components/marketing/visuals/access-layer-visual.tsx',
-  'components/marketing/visuals/how-it-works-visual.tsx',
+  'components/marketing/visuals/problem-visual.tsx',
+  'components/marketing/visuals/introducing-agentport-visual.tsx',
   'components/marketing/visuals/business-information-visual.tsx',
   'components/marketing/visuals/business-capabilities-visual.tsx',
-  'components/marketing/visuals/request-lifecycle-visual.tsx',
-  'components/marketing/visuals/analytics-visibility-visual.tsx',
+  'components/marketing/visuals/request-handling-visual.tsx',
+  'components/marketing/visuals/visibility-visual.tsx',
   'components/marketing/visuals/industry-intelligence-visual.tsx',
   'components/marketing/visuals/faq-accordion.tsx',
+  'components/marketing/visuals/final-cta-visual.tsx',
 ] as const
 
 describe('public shell visual contract', () => {
@@ -58,10 +59,10 @@ describe('public shell visual contract', () => {
   it('uses wide containers and no legacy narrow wrappers on public pages', () => {
     for (const file of publicPages) {
       const src = rendered(read(file))
-      expect(src, file).not.toMatch(/max-w-\[(?:1088|1100|1200)px\]/)
+      expect(src, file).not.toMatch(/max-w-\[(?:1088|1100)px\]/)
     }
     const home = rendered(read('app/(site)/home/page.tsx'))
-    expect(home).toContain('ap-container')
+    expect(home).toContain('max-w-[1200px]')
   })
 
   it('defines public shell and section tokens in globals', () => {

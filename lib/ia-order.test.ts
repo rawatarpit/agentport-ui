@@ -45,12 +45,12 @@ describe('information architecture is clear without weakening truth', () => {
   it('adds a public page map without changing the public navigation contract', () => {
     for (const id of [
       'discovery-shift',
-      'access-layer',
-      'how-it-works',
+      'problem',
+      'product',
       'business-information',
       'business-capabilities',
-      'control-lifecycle',
-      'analytics-visibility',
+      'how-it-works',
+      'analytics-and-visibility',
       'industry-intelligence',
       'faq',
       'final-cta',

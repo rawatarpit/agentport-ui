@@ -5,7 +5,7 @@ import { useEffect, useRef } from 'react'
 import { AgentPortLogo } from '@/components/brand/agentport-logo'
 
 export const LINKS = [
-  { href: '/home#access-layer', label: 'Product' },
+  { href: '/home#product', label: 'Product' },
   { href: '/home#how-it-works', label: 'How it works' },
   { href: '/intelligence', label: 'Industry Intelligence' },
 ] as const

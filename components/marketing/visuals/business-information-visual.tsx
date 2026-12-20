@@ -1,36 +1,45 @@
 const ITEMS = [
-  { name: 'Services', detail: 'What you offer and who it is for', selected: true },
-  { name: 'Pricing', detail: 'Plans, ranges, or pricing rules you choose to share', selected: true },
-  { name: 'Locations', detail: 'Where you operate and serve customers', selected: true },
-  { name: 'Hours', detail: 'Opening times and availability windows', selected: true },
-  { name: 'Policies', detail: 'Returns, cancellations, terms, and service rules', selected: true },
-  { name: 'FAQ', detail: 'Common questions and clear answers', selected: true },
-]
+  { title: 'Business profile', note: 'Name, category, locations, and service area.', selected: true },
+  { title: 'Products and services', note: 'What the business offers and how it is described.', selected: true },
+  { title: 'Business policies', note: 'Hours, booking rules, and service conditions.', selected: true },
+  { title: 'Contact information', note: 'Public contact channels and response paths.', selected: true },
+  { title: 'Operating information', note: 'Availability windows and service coverage.', selected: true },
+  { title: 'Internal records', note: 'Private systems and information not selected for access.', selected: false },
+] as const
 
 export function BusinessInformationVisual() {
   return (
-    <div className="rounded-[24px] border border-[#DCE4F1] bg-white p-6 sm:p-7">
-      <div className="flex items-center justify-between gap-4 border-b border-[#E3E8EF] pb-5">
+    <div className="grid gap-5 rounded-[28px] border border-[#E3E8EF] bg-[#FCFCFD] p-5 sm:p-6">
+      <div className="flex items-center justify-between gap-4 border-b border-[#E3E8EF] pb-4">
         <div>
-          <p className="font-ap-mono text-[11px] uppercase tracking-[0.16em] text-[#64748B]">Information sources</p>
-          <p className="mt-2 text-[14px] text-[#64748B]">Select what compatible AI agents can access.</p>
+          <p className="font-ap-mono text-[11px] uppercase tracking-[0.14em] text-[#64748B]">Knowledge boundary</p>
+          <p className="mt-2 text-[15px] text-[#172B50]">Selected information can be made accessible. The rest stays outside.</p>
         </div>
-        <span className="rounded-full bg-[#EEF3FF] px-3 py-1 text-[11px] font-medium text-[#3157D5]">Selected by you</span>
+        <div className="hidden rounded-full border border-[#D7E2F6] bg-[#F4F8FF] px-3 py-1.5 font-ap-mono text-[10px] uppercase tracking-[0.08em] text-[#3157D5] sm:block">
+          Controlled selection
+        </div>
       </div>
-      <div className="mt-5 space-y-3">
+
+      <div className="grid gap-3">
         {ITEMS.map((item) => (
-          <div key={item.name} className="flex items-start gap-4 rounded-[16px] border border-[#E3E8EF] bg-[#FBFCFE] px-4 py-4">
-            <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-[6px] border border-[#3157D5] bg-[#3157D5] text-white">
-              <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" aria-hidden="true">
-                <path d="M3 8.2 6.4 11.5 13 4.8" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </span>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <p className="text-[15px] font-medium text-[#101827]">{item.name}</p>
-                <span className="text-[11px] uppercase tracking-[0.12em] text-[#64748B]">Available</span>
-              </div>
-              <p className="mt-1 text-[13px] leading-6 text-[#64748B]">{item.detail}</p>
+          <div
+            key={item.title}
+            className={`grid gap-3 rounded-[18px] border px-4 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center ${
+              item.selected ? 'border-[#CFE0D4] bg-white' : 'border-[#E6D8D8] bg-[#FAF7F7]'
+            }`}
+          >
+            <div>
+              <p className={`text-[15px] font-medium ${item.selected ? 'text-[#101827]' : 'text-[#6B7280]'}`}>{item.title}</p>
+              <p className={`mt-1 text-[13px] leading-6 ${item.selected ? 'text-[#64748B]' : 'text-[#8A7B7B]'}`}>{item.note}</p>
+            </div>
+            <div className="flex items-center gap-2">
+              <span
+                className={`h-2.5 w-2.5 rounded-full ${item.selected ? 'bg-[#3E8B5A]' : 'bg-[#C9A3A3]'}`}
+                aria-hidden="true"
+              />
+              <span className={`font-ap-mono text-[10px] uppercase tracking-[0.1em] ${item.selected ? 'text-[#3E7B58]' : 'text-[#9A7A7A]'}`}>
+                {item.selected ? 'Selected for access' : 'Outside access'}
+              </span>
             </div>
           </div>
         ))}

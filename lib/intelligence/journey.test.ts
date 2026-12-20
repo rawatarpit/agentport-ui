@@ -78,7 +78,7 @@ describe('intelligence answer journey is stated at the point of disclosure', () 
   })
 
   it('keeps one tracked hero primary CTA emitter', () => {
-    expect([...home.matchAll(/primaryEvent="hero_primary_cta_clicked"/g)]).toHaveLength(1)
+    expect([...home.matchAll(/event="hero_primary_cta_clicked"/g)]).toHaveLength(1)
   })
 
   it('adds an honest submit state without a fake progress claim', () => {

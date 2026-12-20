@@ -162,16 +162,17 @@ describe('public conversion page structure', () => {
       'components/ui/jump-nav.tsx',
       'components/landing/decision-demo.tsx',
       'components/marketing/graphics/gateway-mark.tsx',
-      'components/marketing/visuals/hero-gateway-visual.tsx',
+      'components/marketing/visuals/hero-chat-visual.tsx',
       'components/marketing/visuals/discovery-shift-visual.tsx',
-      'components/marketing/visuals/access-layer-visual.tsx',
-      'components/marketing/visuals/how-it-works-visual.tsx',
+      'components/marketing/visuals/problem-visual.tsx',
+      'components/marketing/visuals/introducing-agentport-visual.tsx',
       'components/marketing/visuals/business-information-visual.tsx',
       'components/marketing/visuals/business-capabilities-visual.tsx',
-      'components/marketing/visuals/request-lifecycle-visual.tsx',
-      'components/marketing/visuals/analytics-visibility-visual.tsx',
+      'components/marketing/visuals/request-handling-visual.tsx',
+      'components/marketing/visuals/visibility-visual.tsx',
       'components/marketing/visuals/industry-intelligence-visual.tsx',
       'components/marketing/visuals/faq-accordion.tsx',
+      'components/marketing/visuals/final-cta-visual.tsx',
       'components/landing/section-view-tracker.tsx',
       'components/landing/tracked-cta.tsx',
       'components/intel/answer-journey.tsx',
@@ -210,9 +211,8 @@ describe('public conversion page structure', () => {
   })
 
   it('homepage keeps the key honesty boundaries visible', () => {
-    const src = source(PAGE_PATHS.home)
-    expect(src).toContain('unknown rather than looking healthy')
-    expect(src).toContain('Approval means a request can proceed under the rules you defined.')
+    const src = [source(PAGE_PATHS.home), source('components/marketing/visuals/request-handling-visual.tsx'), source('components/marketing/visuals/visibility-visual.tsx')].join('\n')
+    expect(src).toContain('Approval is not execution')
     expect(src).toContain('It is not proof that the downstream action succeeded.')
     expect(src).toContain('Unknown stays unknown')
   })

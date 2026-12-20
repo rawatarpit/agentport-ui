@@ -52,8 +52,11 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
           <div className="grid gap-8 sm:grid-cols-2">
             <nav aria-label="Footer product navigation" className="flex flex-col gap-3">
               <p className="font-ap-mono text-[11px] uppercase tracking-[0.14em] text-[#94A3B8]">Product</p>
-              <Link href="/home#access-layer" className="text-[14px] text-[#E2E8F0] transition-colors hover:text-white">
+              <Link href="/home#product" className="text-[14px] text-[#E2E8F0] transition-colors hover:text-white">
                 Product
+              </Link>
+              <Link href="/home#how-it-works" className="text-[14px] text-[#E2E8F0] transition-colors hover:text-white">
+                How it works
               </Link>
               <Link href="/intelligence" className="text-[14px] text-[#E2E8F0] transition-colors hover:text-white">
                 Industry Intelligence
