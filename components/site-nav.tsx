@@ -4,7 +4,6 @@ import Link from 'next/link'
 import { useEffect, useRef } from 'react'
 import { AgentPortLogo } from '@/components/brand/agentport-logo'
 
-/** Canonical public IA: one product destination, one research destination. */
 export const LINKS = [
   { href: '/home#access-layer', label: 'Product' },
   { href: '/home#how-it-works', label: 'How it works' },
@@ -54,7 +53,7 @@ export function SiteNav() {
             href="/intelligence"
             className="ap-btn ap-press ap-btn-primary hidden min-h-0 px-5 py-2.5 text-[13px] sm:inline-flex"
           >
-            Get Industry Report
+            Get your report
           </Link>
 
           <details className="relative sm:hidden">
@@ -94,7 +93,7 @@ export function SiteNav() {
                 </li>
                 <li className="border-t border-ap-line pt-2">
                   <Link href="/intelligence" className="ap-btn ap-press ap-btn-primary flex w-full justify-center">
-                    Get Industry Report
+                    Get your report
                   </Link>
                 </li>
               </ul>

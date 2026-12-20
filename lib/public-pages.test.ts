@@ -162,13 +162,16 @@ describe('public conversion page structure', () => {
       'components/ui/jump-nav.tsx',
       'components/landing/decision-demo.tsx',
       'components/marketing/graphics/gateway-mark.tsx',
-      'components/marketing/visuals/analytics-narrative.tsx',
+      'components/marketing/visuals/hero-gateway-visual.tsx',
       'components/marketing/visuals/discovery-shift-visual.tsx',
-      'components/marketing/visuals/gateway-flow.tsx',
-      'components/marketing/visuals/how-it-works-walkthrough.tsx',
-      'components/marketing/visuals/information-capabilities-visual.tsx',
-      'components/marketing/visuals/intelligence-report-composition.tsx',
-      'components/marketing/visuals/request-lifecycle-flow.tsx',
+      'components/marketing/visuals/access-layer-visual.tsx',
+      'components/marketing/visuals/how-it-works-visual.tsx',
+      'components/marketing/visuals/business-information-visual.tsx',
+      'components/marketing/visuals/business-capabilities-visual.tsx',
+      'components/marketing/visuals/request-lifecycle-visual.tsx',
+      'components/marketing/visuals/analytics-visibility-visual.tsx',
+      'components/marketing/visuals/industry-intelligence-visual.tsx',
+      'components/marketing/visuals/faq-accordion.tsx',
       'components/landing/section-view-tracker.tsx',
       'components/landing/tracked-cta.tsx',
       'components/intel/answer-journey.tsx',
@@ -206,16 +209,12 @@ describe('public conversion page structure', () => {
     }
   })
 
-  it('homepage keeps the custody ladder, privacy projection and hosted approval boundary', () => {
+  it('homepage keeps the key honesty boundaries visible', () => {
     const src = source(PAGE_PATHS.home)
-    expect(src).toContain('Shared tier')
-    expect(src).toContain('Payloads are in transit')
-    expect(src).toContain('Enterprise tier')
-    expect(src).toContain('aggregates only')
-    expect(src).toContain('Never persisted in either tier: CVV, passwords, API keys, raw credentials.')
-    expect(src).toContain('row-level security')
-    expect(src).toContain('unknown, not zero')
-    expect(src).toContain('no browser approve button')
+    expect(src).toContain('unknown rather than looking healthy')
+    expect(src).toContain('Approval means a request can proceed under the rules you defined.')
+    expect(src).toContain('It is not proof that the downstream action succeeded.')
+    expect(src).toContain('Unknown stays unknown')
   })
 
   it('homepage keeps trust and footer boundaries in the shared layout', () => {

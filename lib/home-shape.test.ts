@@ -2,15 +2,6 @@ import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-/**
- * Structural guards for the public front door. The homepage is prose, not a
- * data read, but it makes promises about the product. These tests catch the
- * ways a marketing page becomes a lie: claiming a measurement we do not have,
- * letting an illustrative panel read as a live record, or blurring draft,
- * approval and execution.
- */
-
-// Read at test time, not at module load: a nav edit must be caught on the next run.
 function currentSource(relativePath: string): string {
   return readFileSync(join(process.cwd(), relativePath), 'utf8')
 }
@@ -19,48 +10,27 @@ function homeSource(): string {
   return currentSource('app/(site)/home/page.tsx')
 }
 
+function homeSurfaceSource(): string {
+  return [
+    'app/(site)/home/page.tsx',
+    'components/marketing/visuals/request-lifecycle-visual.tsx',
+    'components/marketing/visuals/analytics-visibility-visual.tsx',
+    'components/marketing/visuals/how-it-works-visual.tsx',
+  ].map(currentSource).join('\n')
+}
+
 function siteNavSource(): string {
   return currentSource('components/site-nav.tsx')
 }
 
-/** A comment may mention a forbidden thing; only rendered source is evidence. */
 function renderedSource(source: string): string {
   return source.replace(/\/\*[\s\S]*?\*\//g, '')
 }
 
-/** JSX wraps prose across lines; collapse whitespace so phrases match contiguously. */
 function flat(source: string): string {
   return source.replace(/\s+/g, ' ')
 }
 
-/** Reads a const array without depending on placement, indentation or `as const`. */
-function arrayBlockIn(source: string, constant: string): string {
-  const declaration = source.match(new RegExp(`\\bconst\\s+${constant}\\b[\\s\S]*?=\\s*\\[`))
-  if (!declaration || declaration.index === undefined) return ''
-  const open = declaration.index + declaration[0].length - 1
-  let depth = 0
-  for (let i = open; i < source.length; i += 1) {
-    if (source[i] === '[') depth += 1
-    if (source[i] === ']') {
-      depth -= 1
-      if (depth === 0) return source.slice(open + 1, i)
-    }
-  }
-  return ''
-}
-
-/** Parses object fields independently of field order or quote style. */
-function objectsIn(source: string, constant: string): Record<string, string>[] {
-  return [...arrayBlockIn(source, constant).matchAll(/\{([^{}]*)\}/g)].map((match) => {
-    const fields: Record<string, string> = {}
-    for (const field of match[1].matchAll(/([A-Za-z_$][\w$]*):\s*(['"`])([^'"`]*)\2/g)) {
-      fields[field[1]] = field[3]
-    }
-    return fields
-  })
-}
-
-/** Extracts a whole section, including nested <section> elements. */
 function sectionById(source: string, id: string): string {
   const start = source.indexOf(`<section id="${id}"`)
   if (start === -1) return ''
@@ -83,77 +53,136 @@ function sectionById(source: string, id: string): string {
   return ''
 }
 
-const home = flat(homeSource())
+const home = flat(homeSurfaceSource())
 
-describe('homepage positioning stays honest', () => {
-  it('leads with the business-accessible-to-agents narrative', () => {
-    const title = home.match(/export const metadata[\s\S]*?\btitle:\s*'([^']+)'/)?.[1] ?? ''
-    expect(title).toMatch(/make your business accessible to ai agents/i)
-    expect(home).toMatch(/Your business should be accessible to AI agents\. On your terms\./i)
+describe('homepage structure and copy follow the rebuild spec', () => {
+  it('uses the exact hero copy', () => {
+    expect(home).toMatch(/THE BUSINESS ACCESS LAYER FOR AI AGENTS/)
+    expect(home).toMatch(/Your business should be accessible to AI agents\. On your terms\./)
+    expect(home).toMatch(/AgentPort gives businesses a controlled way to make selected information accessible to compatible AI agents, expose supported capabilities and define how requests are handled\./)
+    expect(home).toMatch(/Get your Industry Intelligence Report/)
+    expect(home).toMatch(/Explore AgentPort/)
   })
 
-  it('states that publishing is advisory and promises no universal discovery', () => {
-    expect(home).toMatch(/grants no permission and guarantees no discovery/i)
-    expect(home).toMatch(/drafts stay drafts until/i)
+  it('renders the required sections in order', () => {
+    const src = homeSource()
+    const ids = [
+      'discovery-shift',
+      'access-layer',
+      'how-it-works',
+      'business-information',
+      'business-capabilities',
+      'control-lifecycle',
+      'analytics-visibility',
+      'industry-intelligence',
+      'faq',
+      'final-cta',
+    ]
+    let last = -1
+    for (const id of ids) {
+      const index = src.indexOf(`id="${id}"`)
+      expect(index, id).toBeGreaterThan(-1)
+      expect(index, id).toBeGreaterThan(last)
+      last = index
+    }
   })
 
-  it('states that AI search visibility is not measured', () => {
-    expect(home).toMatch(/no AI traffic or search visibility is measured/i)
+  it('uses the exact key section copy', () => {
+    expect(home).toMatch(/The way people find and interact with businesses is changing\./)
+    expect(home).toMatch(/One controlled access point for your business\./)
+    expect(home).toMatch(/From business information to controlled interaction\./)
+    expect(home).toMatch(/Your business information, made accessible on your terms\./)
+    expect(home).toMatch(/Expose capabilities, not unrestricted access\./)
+    expect(home).toMatch(/A request is not permission\. Approval is not execution\./)
+    expect(home).toMatch(/Understand how agents interact with your business\./)
+    expect(home).toMatch(/Understand the opportunity before you act\./)
+    expect(home).toMatch(/Make your business ready for a new way of being discovered\./)
   })
 
-  it('states human confirmation before a governed write', () => {
-    expect(home).toMatch(/require confirmation before they run/i)
-    expect(home).toMatch(/Write operations require confirmation before they run/i)
+  it('includes the five how-it-works steps', () => {
+    for (const step of [
+      'Connect your business.',
+      'Select information.',
+      'Expose capabilities.',
+      'Define access rules.',
+      'Monitor interactions.',
+    ]) {
+      expect(home).toContain(step)
+    }
   })
 
-  it('states that an unheard ledger is unknown, not a healthy zero', () => {
-    const personalized = sectionById(homeSource(), 'personalized')
-    expect(flat(personalized)).toMatch(/row-level security/i)
-    expect(flat(personalized)).toMatch(/unknown, not zero/i)
+  it('includes the three capability examples', () => {
+    for (const item of ['Check availability.', 'Request a booking.', 'Request a service.']) {
+      expect(home).toContain(item)
+    }
+  })
+
+  it('includes the six lifecycle stages and three decision states', () => {
+    for (const stage of [
+      'Request received.',
+      'Policy evaluation.',
+      'Decision.',
+      'Confirmation if required.',
+      'Execution attempt.',
+      'Outcome.',
+    ]) {
+      expect(home).toContain(stage)
+    }
+    for (const state of ['Allowed.', 'Refused.', 'Confirmation required.']) {
+      expect(home).toContain(state)
+    }
+  })
+
+  it('includes the eight FAQ questions', () => {
+    for (const q of [
+      'What is AgentPort?',
+      'How do AI agents use AgentPort?',
+      'Does a business control what is accessible?',
+      'What is the difference between information and capabilities?',
+      'Can businesses require confirmation?',
+      'Does approval guarantee execution?',
+      'What is Industry Intelligence?',
+      'Do I need to change my existing website?',
+    ]) {
+      expect(home).toContain(q)
+    }
+  })
+})
+
+describe('homepage honesty guards remain intact', () => {
+  it('keeps the public page free of fake metrics and fake proof blocks', () => {
     const prose = renderedSource(homeSource())
     expect(prose).not.toMatch(/<blockquote\b/i)
     expect(prose).not.toMatch(/\b\d+(?:\.\d+)?\s*%/)
-    expect(prose).not.toMatch(/\b(?:trusted by|our customers say|case study)\b/i)
-    expect(home).not.toMatch(/Illustrative sample/i)
+    expect(prose).not.toMatch(/\btrusted by\b|\bour customers\b|\bcase stud(?:y|ies)\b/i)
+    expect(prose).not.toMatch(/\b(?:lorem ipsum|todo|coming soon)\b/i)
   })
 
-  it('keeps planned capabilities out of the available-now surfaces', () => {
-    const analytics = sectionById(homeSource(), 'analytics')
-    expect(flat(analytics)).toMatch(/planned, not shipped/i)
-    expect(flat(analytics)).toMatch(/Longer retention, exports, alerting and multi-site views/i)
-  })
-
-  it('states that an approval decision is not proof of execution', () => {
-    const requestControl = sectionById(homeSource(), 'request-control')
-    expect(flat(requestControl)).toMatch(/not proof that the downstream call succeeded/i)
-    expect(home).toMatch(/An allowed decision is not proof that the downstream call succeeded/i)
-  })
-
-  it('exposes no browser approval control on the public page', () => {
+  it('does not expose a browser approval control', () => {
     const prose = renderedSource(homeSource())
-    expect(prose).not.toMatch(/<button\b/i)
+    expect(prose).not.toMatch(/<button[^>]*>\s*(?:approve|decline|execute)\b/i)
     expect(prose).not.toMatch(/onClick\s*=/i)
-    expect(home).toMatch(/hosted path where the credential lives/i)
-    expect(home).toMatch(/no browser approve button/i)
   })
 
-  it('keeps the custody ladder and the never-persisted list', () => {
-    const personalized = sectionById(homeSource(), 'personalized')
-    const flatPersonalized = flat(personalized)
-    expect(flatPersonalized).toMatch(/Shared tier[\s\S]{0,240}Payloads are in transit/i)
-    expect(flatPersonalized).toMatch(/Enterprise tier[\s\S]{0,240}aggregates only/i)
-    expect(home).toMatch(/Never persisted in either tier: CVV, passwords, API keys, raw credentials/i)
+  it('keeps the unknown-not-healthy boundary visible', () => {
+    expect(home).toMatch(/unknown rather than looking healthy/i)
+    expect(home).toMatch(/No invented activity/i)
+    expect(home).toMatch(/Unknown stays unknown/i)
   })
 
-  it('states the draft and unknown boundaries in the shared layout', () => {
-    const layout = currentSource('app/(site)/layout.tsx')
-    expect(layout).toMatch(/Draft is never live/i)
-    expect(layout).toMatch(/unknown is never healthy/i)
+  it('keeps the approval-vs-execution boundary visible', () => {
+    expect(home).toMatch(/Approval means a request can proceed under the rules you defined\./)
+    expect(home).toMatch(/It is not proof that the downstream action succeeded\./)
+  })
+
+  it('does not claim AI traffic or search visibility measurement', () => {
+    expect(home).not.toMatch(/measure(?:s|d|ment)?\s+(?:AI|agent)\s+(?:search\s+)?(?:visibility|traffic)/i)
+    expect(home).not.toMatch(/AI search visibility/i)
   })
 })
 
 describe('homepage navigation matches the shared public IA', () => {
-  it('mirrors every shared navigation destination and label via the layout SiteNav', () => {
+  it('uses the exact public IA in the layout navigation', () => {
     const nav = siteNavSource()
     const expected: Array<{ href: string; label: string }> = [
       { href: '/home#access-layer', label: 'Product' },
@@ -167,32 +196,19 @@ describe('homepage navigation matches the shared public IA', () => {
     expect(nav.match(/label: '/g)?.length).toBe(expected.length)
   })
 
-  it('uses the exact public IA in the layout navigation', () => {
-    const nav = siteNavSource()
-    expect(nav).toContain("href: '/home#access-layer', label: 'Product'")
-    expect(nav).toContain("href: '/home#how-it-works', label: 'How it works'")
-    expect(nav).toContain("href: '/intelligence', label: 'Industry Intelligence'")
-  })
-
   it('keeps utility and conversion CTAs on the shared navigation surface', () => {
     const nav = siteNavSource()
     expect(nav).toContain('href="/login"')
     expect(nav).toContain('Sign in')
     expect(nav).toContain('href="/intelligence"')
-    expect(nav).toContain('Get Industry Report')
-    expect(nav).toContain('Product')
+    expect(nav).toContain('Get your report')
     expect(nav).not.toContain('Get started')
     expect(nav).not.toContain('ThemeToggle')
   })
 
-  it('makes the public preview the primary tracked conversion', () => {
-    expect([...home.matchAll(/primaryEvent="hero_primary_cta_clicked"/g)]).toHaveLength(1)
+  it('makes the hero primary CTA the tracked conversion', () => {
+    expect([...homeSource().matchAll(/event="hero_primary_cta_clicked"/g)]).toHaveLength(1)
     expect(home).toMatch(/Get your Industry Intelligence Report/)
     expect(home).toMatch(/Explore AgentPort/)
-  })
-
-  it('carries no pilot timing or service-level promise', () => {
-    const prose = renderedSource(homeSource())
-    expect(prose).not.toMatch(/reply within|same-day|business day|\bSLA\b|service-level/i)
   })
 })

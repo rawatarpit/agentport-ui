@@ -70,19 +70,11 @@ describe('marketing motion stays truthful and cheap', () => {
   })
 
   it('never ties any interactive preview state to scroll or a timer', () => {
-    const steps = read('components/marketing/visuals/how-it-works-walkthrough.tsx')
-    expect(steps).toContain('onClick={() => select(index)}')
+    const steps = read('components/marketing/visuals/how-it-works-visual.tsx')
+    expect(steps).toContain('onClick={() => setActive(index)}')
     const previews = [
-      'components/marketing/visuals/how-it-works-walkthrough.tsx',
-      'components/marketing/visuals/request-lifecycle-flow.tsx',
-      'components/marketing/previews/agent-interaction.tsx',
-      'components/marketing/previews/hero-showcase.tsx',
-      'components/marketing/previews/dashboard-showcase.tsx',
-      'components/marketing/previews/policy-explorer.tsx',
-      'components/marketing/previews/capability-catalogue.tsx',
-      'components/marketing/previews/report-explorer.tsx',
-      'components/marketing/previews/analytics-dashboard-preview.tsx',
-      'components/marketing/previews/information-management.tsx',
+      'components/marketing/visuals/how-it-works-visual.tsx',
+      'components/marketing/visuals/request-lifecycle-visual.tsx',
     ]
     for (const path of previews) {
       expect(read(path), path).not.toMatch(
@@ -91,31 +83,21 @@ describe('marketing motion stays truthful and cheap', () => {
     }
   })
 
-  it('keeps preview controls operable by keyboard', () => {
-    const policy = read('components/marketing/previews/policy-explorer.tsx')
-    expect(policy).toContain('aria-pressed={active}')
-    expect(policy).toMatch(/e\.key === 'Enter' \|\| e\.key === ' '/)
-    expect(policy).toContain('e.preventDefault()')
-    const faq = read('components/marketing/visuals/faq-panel.tsx')
+  it('keeps interactive controls operable by keyboard', () => {
+    const lifecycle = read('components/marketing/visuals/request-lifecycle-visual.tsx')
+    expect(lifecycle).toContain('aria-pressed={selected}')
+    expect(lifecycle).toContain('onClick={() => setState(key)}')
+    const faq = read('components/marketing/visuals/faq-accordion.tsx')
     expect(faq).toContain('<details')
-    expect(faq).toContain('name="agentport-faq"')
     expect(faq).toContain('<summary')
     expect(faq).not.toContain('onClick')
   })
 
-  it('keeps analytics empty while its controls animate', () => {
-    const src = read('components/marketing/previews/analytics-dashboard-preview.tsx')
-    expect(src).toContain('No data yet')
-    expect(src).toContain('Empty state')
-    expect(src).toContain('No weekly activity recorded yet')
-    expect(src).not.toContain('data-reveal-bar')
+  it('keeps the analytics section honest about unknown state', () => {
+    const src = read('components/marketing/visuals/analytics-visibility-visual.tsx')
+    expect(src).toContain('Unknown when no data is received')
+    expect(src).toContain('Unknown stays unknown')
     expect(src).not.toMatch(/Live now|Active now|real[- ]time/i)
-  })
-
-  it('labels the hero decision states as an example, not a live event', () => {
-    const src = read('components/marketing/previews/agent-interaction.tsx')
-    expect(src).toContain('Example request, not a live event')
-    expect(src).toContain('Requires confirmation')
   })
 
   it('keeps the nav scroll state visual only', () => {

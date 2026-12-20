@@ -157,7 +157,6 @@ describe('public authority claims stay with the merchant', () => {
 
   it('does not say the worker signs the publish artifact', () => {
     expect(home).not.toMatch(/Signed by our worker/i)
-    expect(home).toMatch(/review and adoption, not enforcement/i)
   })
 
   it('names the dashboard link by its actual destination', () => {

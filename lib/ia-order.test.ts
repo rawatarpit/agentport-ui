@@ -47,13 +47,13 @@ describe('information architecture is clear without weakening truth', () => {
       'discovery-shift',
       'access-layer',
       'how-it-works',
-      'information-capabilities',
-      'request-control',
-      'analytics',
-      'personalized',
+      'business-information',
+      'business-capabilities',
+      'control-lifecycle',
+      'analytics-visibility',
       'industry-intelligence',
       'faq',
-      'start',
+      'final-cta',
     ]) {
       expect(home).toContain(`id="${id}"`)
     }
