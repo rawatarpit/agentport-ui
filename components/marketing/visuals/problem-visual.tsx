@@ -1,47 +1,49 @@
 import { GatewayMark } from '@/components/marketing/graphics/gateway-mark'
 
 const FRAGMENTS = [
-  { label: 'Website pages', x: 'left-[4%]', y: 'top-[8%]', w: 'w-[42%]' },
-  { label: 'Services', x: 'right-[6%]', y: 'top-[16%]', w: 'w-[30%]' },
-  { label: 'Business policies', x: 'left-[10%]', y: 'top-[46%]', w: 'w-[36%]' },
-  { label: 'Operating information', x: 'right-[4%]', y: 'top-[52%]', w: 'w-[38%]' },
-  { label: 'Contact details', x: 'left-[28%]', y: 'bottom-[8%]', w: 'w-[34%]' },
+  'Website pages',
+  'Services',
+  'Business policies',
+  'Operating information',
+  'Contact details',
 ] as const
 
 export function ProblemVisual() {
   return (
-    <div className="relative min-h-[420px] overflow-hidden rounded-[28px] border border-[#E3E8EF] bg-white p-6 sm:p-8">
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,#F8FAFC_0%,#FFFFFF_100%)]" aria-hidden="true" />
-      <div className="absolute left-1/2 top-1/2 h-40 w-40 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#D7E2F6] bg-[#F7FAFF]" aria-hidden="true" />
-      <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-[24px] border border-[#C9D7F3] bg-white/90 p-5">
-        <GatewayMark className="h-24 w-24" />
-        <p className="mt-3 text-center font-ap-mono text-[10px] uppercase tracking-[0.12em] text-[#3157D5]">Structured access</p>
-      </div>
+    <div className="overflow-hidden rounded-[28px] border border-[#E3E8EF] bg-[linear-gradient(180deg,#F8FAFC_0%,#FFFFFF_100%)] p-5 sm:p-7">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,0.9fr)] lg:items-center">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+          {FRAGMENTS.map((label) => (
+            <div key={label} className="rounded-[16px] border border-[#DCE4F0] bg-white/94 px-4 py-3">
+              <p className="font-ap-mono text-[10px] uppercase tracking-[0.1em] text-[#94A3B8]">Fragmented source</p>
+              <p className="mt-1.5 text-[14px] font-medium text-[#172B50]">{label}</p>
+            </div>
+          ))}
+        </div>
 
-      {FRAGMENTS.map((item, index) => (
-        <div
-          key={item.label}
-          className={`absolute ${item.x} ${item.y} ${item.w} rounded-[18px] border border-[#DCE4F0] bg-white/92 p-4`}
-          style={{ transform: `rotate(${index % 2 === 0 ? -2 : 2}deg)` }}
-        >
-          <p className="font-ap-mono text-[10px] uppercase tracking-[0.1em] text-[#94A3B8]">Fragmented source</p>
-          <p className="mt-2 text-[15px] font-medium text-[#172B50]">{item.label}</p>
-          <div className="mt-3 space-y-2" aria-hidden="true">
-            <div className="h-px w-full bg-[#E8EDF5]" />
-            <div className="h-px w-4/5 bg-[#EEF2F7]" />
-            <div className="h-px w-2/3 bg-[#EEF2F7]" />
+        <div className="flex items-center justify-center gap-3 lg:flex-col lg:gap-2" aria-hidden="true">
+          <div className="h-px w-10 bg-[#CBD5E1] lg:h-10 lg:w-px" />
+          <div className="rounded-full border border-[#D7E2F6] bg-[#F4F8FF] px-3 py-1 font-ap-mono text-[10px] uppercase tracking-[0.1em] text-[#3157D5]">
+            Needs structure
+          </div>
+          <div className="h-px w-10 bg-[#CBD5E1] lg:h-10 lg:w-px" />
+        </div>
+
+        <div className="relative rounded-[24px] border border-[#C9D7F3] bg-white p-6">
+          <div className="absolute -right-3 -top-3 h-20 w-20 rounded-full border border-[#3157D5]/10" aria-hidden="true" />
+          <div className="absolute -left-2 bottom-6 h-12 w-12 rounded-full border border-[#E3E8EF]" aria-hidden="true" />
+          <div className="relative">
+            <div className="inline-flex rounded-[18px] border border-[#D7E2F6] bg-[#F8FAFF] p-3">
+              <GatewayMark className="h-16 w-16" />
+            </div>
+            <p className="mt-4 font-ap-mono text-[10px] uppercase tracking-[0.12em] text-[#3157D5]">Structured access</p>
+            <p className="mt-2 text-[18px] font-medium leading-7 text-[#101827]">One controlled access layer</p>
+            <p className="mt-2 text-[13px] leading-6 text-[#64748B]">
+              Selected information and supported actions, made accessible on business terms.
+            </p>
           </div>
         </div>
-      ))}
-
-      <svg className="absolute inset-0 h-full w-full" viewBox="0 0 800 420" fill="none" aria-hidden="true">
-        <path d="M210 120L340 185" stroke="#CBD5E1" strokeWidth="1.5" strokeDasharray="5 7" />
-        <path d="M580 130L470 185" stroke="#CBD5E1" strokeWidth="1.5" strokeDasharray="5 7" />
-        <path d="M230 250L340 235" stroke="#CBD5E1" strokeWidth="1.5" strokeDasharray="5 7" />
-        <path d="M560 270L470 235" stroke="#CBD5E1" strokeWidth="1.5" strokeDasharray="5 7" />
-        <path d="M400 340L400 285" stroke="#CBD5E1" strokeWidth="1.5" strokeDasharray="5 7" />
-        <circle cx="400" cy="210" r="94" stroke="#3157D5" strokeOpacity="0.14" />
-      </svg>
+      </div>
     </div>
   )
 }
