@@ -13,41 +13,41 @@ const SECONDARY_PLATFORMS: PlatformLogo[] = [
   {
     name: 'Claude',
     src: '/brands/claude.svg',
-    alt: 'Claude logo',
-    size: 30,
-    className: 'right-[2%] top-[10%] h-[54px] w-[54px] sm:right-[0%] sm:top-[12%]',
-    imgClassName: 'h-[30px] w-[30px]',
+    alt: 'Claude by Anthropic logo',
+    size: 32,
+    className: 'right-[2%] top-[10%] h-[58px] w-[58px] sm:right-[0%] sm:top-[12%]',
+    imgClassName: 'h-8 w-8',
   },
   {
     name: 'Gemini',
     src: '/brands/gemini.svg',
     alt: 'Google Gemini logo',
-    size: 30,
-    className: 'left-[-1%] bottom-[18%] h-[52px] w-[52px] sm:left-[-2%] sm:bottom-[20%]',
-    imgClassName: 'h-[28px] w-[28px]',
+    size: 32,
+    className: 'left-[-1%] bottom-[18%] h-[56px] w-[56px] sm:left-[-2%] sm:bottom-[20%]',
+    imgClassName: 'h-8 w-8',
   },
   {
     name: 'Copilot',
     src: '/brands/copilot.svg',
     alt: 'Microsoft Copilot logo',
-    size: 30,
-    className: 'right-[4%] bottom-[8%] h-[52px] w-[52px] sm:right-[2%] sm:bottom-[10%]',
-    imgClassName: 'h-[28px] w-[28px]',
+    size: 32,
+    className: 'right-[4%] bottom-[8%] h-[56px] w-[56px] sm:right-[2%] sm:bottom-[10%]',
+    imgClassName: 'h-8 w-8',
   },
   {
     name: 'Perplexity',
     src: '/brands/perplexity.svg',
     alt: 'Perplexity logo',
-    size: 28,
-    className: 'left-[10%] top-[2%] h-[48px] w-[48px] sm:left-[8%] sm:top-[0%]',
-    imgClassName: 'h-[26px] w-[26px]',
+    size: 30,
+    className: 'left-[10%] top-[2%] h-[52px] w-[52px] sm:left-[8%] sm:top-[0%]',
+    imgClassName: 'h-7 w-7',
   },
 ]
 
 function LogoFloat({ platform }: { platform: PlatformLogo }) {
   return (
     <div
-      className={`absolute ${platform.className} hidden items-center justify-center rounded-[16px] border border-[#DCE4F0] bg-white/92 sm:flex`}
+      className={`absolute ${platform.className} hidden items-center justify-center rounded-[18px] border border-[#DCE4F0] bg-white/96 lg:flex`}
       aria-hidden="true"
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -83,6 +83,19 @@ export function HeroChatVisual() {
       {SECONDARY_PLATFORMS.map((platform) => (
         <LogoFloat key={platform.name} platform={platform} />
       ))}
+
+      <div className="mb-4 flex items-center justify-center gap-3 lg:hidden" aria-label="AI systems people use">
+        <div className="flex h-12 w-12 items-center justify-center rounded-[14px] border border-[#D7E1F3] bg-white">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brands/openai.svg" alt="OpenAI logo" width={28} height={28} className="h-7 w-7 object-contain" loading="eager" decoding="async" />
+        </div>
+        {SECONDARY_PLATFORMS.map((platform) => (
+          <div key={platform.name} className="flex h-10 w-10 items-center justify-center rounded-[12px] border border-[#E3E8EF] bg-white/95">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={platform.src} alt={platform.alt} width={24} height={24} className="h-6 w-6 object-contain" loading="eager" decoding="async" />
+          </div>
+        ))}
+      </div>
 
       <div className="relative mx-auto w-full max-w-[640px] rounded-[28px] border border-[#DCE4F0] bg-white">
         <div className="flex items-center justify-between gap-4 border-b border-[#E7EBF2] px-5 py-4">
