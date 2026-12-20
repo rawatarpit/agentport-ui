@@ -14,7 +14,7 @@ export function VisibilityVisual() {
           <p className="font-ap-mono text-[11px] uppercase tracking-[0.14em] text-[#64748B]">Observed activity</p>
           <p className="mt-2 text-[14px] leading-7 text-[#64748B]">Records show what was observed. Unknown stays unknown.</p>
         </div>
-        <span className="rounded-full border border-[#E3E8EF] bg-[#F8FAFC] px-3 py-1.5 font-ap-mono text-[10px] uppercase tracking-[0.08em] text-[#64748B]">No sample metrics</span>
+        <span className="rounded-full border border-[#E3E8EF] bg-[#F8FAFC] px-3 py-1.5 font-ap-mono text-[10px] uppercase tracking-[0.08em] text-[#64748B]">Recorded outcomes</span>
       </div>
       <div className="mt-5 space-y-3">
         {EVENTS.map((event) => (

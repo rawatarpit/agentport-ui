@@ -118,9 +118,6 @@ export default function IntelligencePage({ searchParams }: { searchParams: Searc
               <TrackedCta href="#preview-form" event="intelligence_continue" className="ap-btn ap-btn-primary">
                 Start the three questions
               </TrackedCta>
-              <Link href="/intelligence/report?sample=1" className="ap-btn ap-btn-secondary">
-                Explore fictional sample
-              </Link>
             </div>
             <p className="mt-5 font-ap-mono text-[11px] leading-relaxed text-[#64748B]">
               3 questions · no account needed · no capability executes
@@ -202,11 +199,7 @@ export default function IntelligencePage({ searchParams }: { searchParams: Searc
                     <li key={category}>{category}</li>
                   ))}
                 </ul>
-                <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 font-ap-mono text-[11px]">
-                  <Link href="/intelligence/report?sample=1" className="text-[#172B50] underline decoration-[#CBD5E1] underline-offset-4 transition-colors hover:text-[#3157D5]">
-                    Honest fictional sample
-                  </Link>
-                </div>
+
                 <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-2 font-ap-mono text-[10px] uppercase tracking-[0.08em] text-[#64748B]">
                   {REPORT_CATEGORIES.map((category) => (
                     <li key={category}>{category}</li>
@@ -227,7 +220,7 @@ export default function IntelligencePage({ searchParams }: { searchParams: Searc
               This preview shows the shape of the report, not a result. It is interpretation-only; real figures appear only when a dated public source supports them.
             </p>
             <p className="mt-4 font-ap-mono text-[11px] leading-relaxed text-[#64748B]">
-              No sample statistics, rankings, or market estimates are shown here.
+              No statistics, rankings, or market estimates are shown here.
             </p>
           </Reveal>
 

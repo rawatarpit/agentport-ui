@@ -80,6 +80,6 @@ describe('public shell visual contract', () => {
     expect(report).toContain('index: false')
     expect(report).toContain('follow: false')
     expect(report).toContain("searchParams.sample === '1'")
-    expect(report).toContain('sampleLabel="FICTIONAL SAMPLE"')
+    expect(report).toContain('sampleLabel="STRUCTURE PREVIEW"')
   })
 })

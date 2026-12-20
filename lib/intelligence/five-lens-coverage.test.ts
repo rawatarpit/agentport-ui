@@ -195,7 +195,7 @@ describe('five lens component and pages stay read-only', () => {
     expect(landing).toContain('import { IntelForm } from \'@/components/intel/intel-form\'')
     expect(landing).toContain('<IntelForm key={params.toString()} initialProfile={initialProfile} />')
     expect(landing).toContain('<FiveLensCoverage />')
-    expect(landing).toContain('/intelligence/report?sample=1')
+    expect(landing).not.toContain('/intelligence/report?sample=1')
   })
 
   it('carries required honest acquisition copy and categories', () => {

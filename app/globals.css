@@ -824,14 +824,19 @@ body:has([data-public]) {
   background-image: none;
 }
 
-/* Public shell: light, flat, almost invisible. */
+/* Public shell: floating pill nav with page margins. */
 [data-public] .site-nav {
-  background: rgb(255 255 255 / 0.94);
-  border-bottom: 1px solid #e3e8ef;
-  backdrop-filter: blur(14px);
+  background: transparent;
+  border-bottom: 0;
+  padding-top: 14px;
+  padding-bottom: 10px;
 }
-[data-public] .site-nav[data-scrolled='true'] {
-  background: rgb(255 255 255 / 0.97);
+[data-public] .site-nav-pill {
+  transition: background-color 220ms var(--ap-ease-out), border-color 220ms var(--ap-ease-out);
+}
+[data-public] .site-nav[data-scrolled='true'] .site-nav-pill {
+  background: rgb(255 255 255 / 0.98);
+  border-color: #D7DFEA;
 }
 [data-public] .ap-btn-primary-dark {
   background: #ffffff;

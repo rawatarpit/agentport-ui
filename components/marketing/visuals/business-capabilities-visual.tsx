@@ -49,7 +49,7 @@ export function BusinessCapabilitiesVisual() {
             </div>
           ))}
           <p className="pt-2 text-[12px] leading-6 text-[#64748B]">
-            Illustrative capability categories. Availability depends on the capabilities a business exposes and confirms.
+            Capabilities depend on what the business exposes and the rules it sets.
           </p>
         </div>
       </div>

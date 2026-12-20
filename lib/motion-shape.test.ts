@@ -93,8 +93,8 @@ describe('marketing motion stays truthful and cheap', () => {
   it('keeps the analytics section honest about unknown state', () => {
     const src = read('components/marketing/visuals/visibility-visual.tsx')
     expect(src).toContain('Unknown stays unknown')
-    expect(src).toContain('No sample metrics')
-    expect(src).not.toMatch(/Live now|Active now|real[- ]time/i)
+    expect(src).toContain('Recorded outcomes')
+    expect(src).not.toMatch(/Live now|Active now|real[- ]time|sample metrics/i)
   })
 
   it('keeps the nav scroll state visual only', () => {

@@ -164,6 +164,6 @@ describe('illustrative sample isolation', () => {
     )
     expect(page).toMatch(/sample=1|=== '1'/)
     expect(page).toMatch(/buildSampleReport/)
-    expect(page).toMatch(/FICTIONAL SAMPLE/)
+    expect(page).toMatch(/STRUCTURE PREVIEW/)
   })
 })

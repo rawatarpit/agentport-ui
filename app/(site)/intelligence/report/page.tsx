@@ -16,7 +16,7 @@ export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: 'Intelligence preview',
-  description: 'A hosted research brief, a report from connected public providers, or an explicitly flagged fictional sample.',
+  description: 'A hosted research brief built from your answers and connected public providers, with dated evidence and unknowns shown clearly.',
   alternates: { canonical: '/intelligence' },
   robots: { index: false, follow: false },
 }
@@ -131,7 +131,7 @@ export default async function ReportPage({ searchParams }: { searchParams: Searc
             <dl className="mt-5 grid gap-4 sm:grid-cols-2">
               <div>
                 <dt className="font-ap-mono text-[10px] uppercase tracking-[0.12em] text-[#64748B]">Mode</dt>
-                <dd className="mt-1 text-[14px] text-[#172B50]">{searchParams.sample === '1' ? 'Fictional sample' : 'Sourced preview'}</dd>
+                <dd className="mt-1 text-[14px] text-[#172B50]">{searchParams.sample === '1' ? 'Structure preview' : 'Sourced preview'}</dd>
               </div>
               <div>
                 <dt className="font-ap-mono text-[10px] uppercase tracking-[0.12em] text-[#64748B]">Decision scope</dt>
@@ -180,7 +180,7 @@ export default async function ReportPage({ searchParams }: { searchParams: Searc
 
         <ReportView
           report={report}
-          sampleLabel="FICTIONAL SAMPLE"
+          sampleLabel="STRUCTURE PREVIEW"
           trackGenerated
           arrival={
             <>
