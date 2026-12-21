@@ -2054,3 +2054,52 @@ body:has([data-public]) {
   .ap-walk-step,
   .ap-lifecycle-choice { transition: none; }
 }
+
+/* Marketing visual effects: compositor-only, disabled by existing reduced-motion rule. */
+@keyframes ap-float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes ap-float-slow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-4px); }
+}
+@keyframes ap-pulse-soft {
+  0%, 100% { opacity: 0.45; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+@keyframes ap-dash {
+  to { stroke-dashoffset: -24; }
+}
+@keyframes ap-shimmer-x {
+  0% { transform: translateX(-120%); }
+  100% { transform: translateX(220%); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ap-float { animation: ap-float 5.5s ease-in-out infinite; }
+  .ap-float-slow { animation: ap-float-slow 7s ease-in-out infinite; }
+  .ap-float-delay { animation-delay: 1.2s; }
+  .ap-pulse-soft { animation: ap-pulse-soft 2.4s ease-in-out infinite; }
+  .ap-dash { animation: ap-dash 1.8s linear infinite; }
+  .ap-shimmer-x { animation: ap-shimmer-x 2.8s ease-in-out infinite; }
+}
+
+.ap-hover-lift {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease, background-color 220ms ease, opacity 220ms ease;
+}
+@media (hover: hover) {
+  .ap-hover-lift:hover {
+    transform: translateY(-3px);
+  }
+}
+.ap-hover-glow {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease, background-color 220ms ease;
+}
+@media (hover: hover) {
+  .ap-hover-glow:hover {
+    transform: translateY(-2px);
+    border-color: #9DB7EE;
+    background-color: #F8FAFF;
+  }
+}

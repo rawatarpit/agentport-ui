@@ -1,3 +1,7 @@
+'use client'
+
+import { useState } from 'react'
+
 export const CAPABILITIES = [
   {
     title: 'Check availability.',
@@ -17,6 +21,9 @@ export const CAPABILITIES = [
 ] as const
 
 export function BusinessCapabilitiesVisual() {
+  const [active, setActive] = useState(0)
+  const current = CAPABILITIES[active]
+
   return (
     <div className="rounded-[28px] border border-[#E3E8EF] bg-white p-5 sm:p-6">
       <div className="grid gap-5 lg:grid-cols-[0.9fr_1.1fr]">
@@ -27,16 +34,25 @@ export function BusinessCapabilitiesVisual() {
             Agents can use the business information you choose to share.
           </p>
           <div className="mt-6 space-y-2" aria-hidden="true">
-            <div className="rounded-[10px] bg-white/80 px-3 py-2 text-[12px] text-[#5F7396]">Services and details</div>
-            <div className="rounded-[10px] bg-white/80 px-3 py-2 text-[12px] text-[#5F7396]">Hours and policies</div>
-            <div className="rounded-[10px] bg-white/80 px-3 py-2 text-[12px] text-[#5F7396]">Contact info</div>
+            {['Services and details', 'Hours and policies', 'Contact info'].map((item, i) => (
+              <div key={item} className="ap-hover-glow rounded-[10px] border border-transparent bg-white/80 px-3 py-2 text-[12px] text-[#5F7396]" style={{ animationDelay: `${i * 120}ms` }}>
+                {item}
+              </div>
+            ))}
           </div>
         </div>
 
         <div className="space-y-3">
           <p className="font-ap-mono text-[11px] uppercase tracking-[0.14em] text-[#64748B]">Act</p>
-          {CAPABILITIES.map((item) => (
-            <div key={item.title} className="rounded-[20px] border border-[#E3E8EF] bg-[#FCFCFD] p-4">
+          {CAPABILITIES.map((item, i) => (
+            <button
+              key={item.title}
+              type="button"
+              onMouseEnter={() => setActive(i)}
+              onFocus={() => setActive(i)}
+              onClick={() => setActive(i)}
+              className={`ap-hover-glow w-full rounded-[20px] border p-4 text-left ${active === i ? 'border-[#9DB7EE] bg-[#F8FAFF]' : 'border-[#E3E8EF] bg-[#FCFCFD]'}`}
+            >
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <p className="text-[16px] font-medium text-[#101827]">{item.title}</p>
@@ -46,14 +62,17 @@ export function BusinessCapabilitiesVisual() {
                   {item.kind}
                 </span>
               </div>
-            </div>
+            </button>
           ))}
-          <div className="flex flex-wrap items-center gap-2 rounded-[14px] border border-[#DCE6F7] bg-[#F8FAFF] px-4 py-3 font-ap-mono text-[10px] uppercase tracking-[0.08em] text-[#3157D5]">
-            <span>Request</span>
-            <span aria-hidden="true">→</span>
-            <span>Rule check</span>
-            <span aria-hidden="true">→</span>
-            <span>Allow / confirm / refuse</span>
+          <div className="rounded-[14px] border border-[#DCE6F7] bg-[#F8FAFF] px-4 py-3">
+            <div className="flex flex-wrap items-center gap-2 font-ap-mono text-[10px] uppercase tracking-[0.08em] text-[#3157D5]">
+              <span>Request</span>
+              <span aria-hidden="true">→</span>
+              <span>Rule check</span>
+              <span aria-hidden="true">→</span>
+              <span>Allow / confirm / refuse</span>
+            </div>
+            <p className="mt-3 text-[13px] leading-6 text-[#5F7396]">Selected: <span className="text-[#172B50]">{current.title}</span></p>
           </div>
         </div>
       </div>
