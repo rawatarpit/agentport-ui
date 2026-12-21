@@ -10,7 +10,7 @@ export function IndustryIntelligenceVisual() {
               Agent economy readiness brief
             </h3>
             <p className="mt-4 max-w-[360px] text-[14px] leading-7 text-[#64748B]">
-              A research publication built from public sources and the context you provide.
+              A clear brief built from public sources and your business context.
             </p>
           </div>
           <div className="hidden rounded-[16px] border border-[#E3E8EF] bg-[#F8FAFC] px-4 py-3 sm:block">

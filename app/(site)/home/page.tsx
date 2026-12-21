@@ -16,12 +16,12 @@ import { FinalCtaVisual } from '@/components/marketing/visuals/final-cta-visual'
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://agentport.relayforge.in'),
-  title: 'Your business is entering the agent economy.',
+  title: 'Make your business ready for AI agents.',
   description:
     'AgentPort lets businesses expose selected information and supported capabilities to compatible AI agents, while defining how requests are handled.',
   alternates: { canonical: '/home' },
   openGraph: {
-    title: 'Your business is entering the agent economy.',
+    title: 'Make your business ready for AI agents.',
     description:
       'AgentPort lets businesses expose selected information and supported capabilities to compatible AI agents, while defining how requests are handled.',
     type: 'website',
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary',
-    title: 'Your business is entering the agent economy.',
+    title: 'Make your business ready for AI agents.',
     description:
       'AgentPort lets businesses expose selected information and supported capabilities to compatible AI agents, while defining how requests are handled.',
   },
@@ -83,46 +83,60 @@ export default function HomePage() {
   return (
     <>
       <section className="overflow-hidden border-b border-[#E3E8EF] bg-[#F7F8FA]">
-        <div className="mx-auto grid w-full max-w-[1360px] gap-10 px-5 py-16 sm:px-8 lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)] lg:items-end lg:gap-10 lg:px-12 lg:py-24">
-          <div className="max-w-[620px]">
+        <div className="mx-auto w-full max-w-[1360px] px-5 py-16 sm:px-8 lg:px-12 lg:py-24">
+          <div className="mx-auto max-w-[860px] text-center">
             <Reveal step={1}>
               <p className="font-ap-mono text-[12px] font-medium uppercase tracking-[0.18em] text-[#3157D5]">
-                THE BUSINESS ACCESS LAYER FOR AI AGENTS
+                The access layer for AI agents
               </p>
             </Reveal>
             <Reveal step={2} variant="headline" className="mt-6">
-              <h1 className="max-w-[11ch] font-ap-display text-[clamp(2.7rem,5.8vw,4.9rem)] font-semibold leading-[0.96] tracking-[-0.045em] text-[#101827]">
-                Your business is entering the agent economy.
+              <h1 className="mx-auto max-w-[12ch] font-ap-display text-[clamp(2.8rem,6vw,5.2rem)] font-semibold leading-[0.96] tracking-[-0.045em] text-[#101827]">
+                Make your business ready for AI agents.
               </h1>
             </Reveal>
-            <Reveal step={3} className="mt-6">
-              <p className="max-w-[560px] font-ap-display text-[clamp(1.5rem,2.6vw,2.2rem)] leading-[1.2] tracking-[-0.03em] text-[#172B50]">
-                Give AI agents a controlled way to access your business.
+            <Reveal step={3} className="mt-7">
+              <p className="mx-auto max-w-[680px] text-[19px] leading-[1.8] text-[#475569] sm:text-[20px]">
+                AgentPort gives AI agents a clear, controlled way to use your business information and take supported actions, all under rules you set.
               </p>
             </Reveal>
-            <Reveal step={4} className="mt-7">
-              <p className="max-w-[560px] text-[18px] leading-[1.8] text-[#64748B]">
-                AgentPort lets businesses expose selected information and supported capabilities to compatible AI agents,
-                while defining how requests are handled.
-              </p>
-            </Reveal>
-            <Reveal step={5} className="mt-9">
-              <div className="flex flex-wrap items-center gap-4">
+            <Reveal step={4} className="mt-9">
+              <div className="flex flex-wrap items-center justify-center gap-4">
                 <TrackedCta href="#product" event="hero_primary_cta_clicked" className="ap-btn ap-btn-primary">
                   Explore AgentPort
                 </TrackedCta>
                 <Link href="/intelligence" className="ap-btn ap-btn-secondary">
-                  Industry Intelligence
+                  See Industry Intelligence
                 </Link>
               </div>
-              <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 font-ap-mono text-[11px] uppercase tracking-[0.08em] text-[#64748B]">
-                <span className="inline-flex items-center gap-2"><span className="h-1 w-1 rounded-full bg-[#3157D5]" aria-hidden="true" />Selected access</span>
-                <span className="inline-flex items-center gap-2"><span className="h-1 w-1 rounded-full bg-[#3157D5]" aria-hidden="true" />Rules you define</span>
-                <span className="inline-flex items-center gap-2"><span className="h-1 w-1 rounded-full bg-[#3157D5]" aria-hidden="true" />Outcomes recorded</span>
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-ap-mono text-[11px] uppercase tracking-[0.08em] text-[#64748B]">
+                <span className="inline-flex items-center gap-2"><span className="h-1 w-1 rounded-full bg-[#3157D5]" aria-hidden="true" />You choose what to share</span>
+                <span className="inline-flex items-center gap-2"><span className="h-1 w-1 rounded-full bg-[#3157D5]" aria-hidden="true" />You set the rules</span>
+                <span className="inline-flex items-center gap-2"><span className="h-1 w-1 rounded-full bg-[#3157D5]" aria-hidden="true" />Every request is tracked</span>
+              </div>
+            </Reveal>
+
+            <Reveal step={5} className="mt-10">
+              <p className="font-ap-mono text-[10px] uppercase tracking-[0.14em] text-[#94A3B8]">Built for the AI interfaces people already use</p>
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+                {[
+                  { src: '/brands/openai.webp', alt: 'ChatGPT' },
+                  { src: '/brands/claude.webp', alt: 'Claude' },
+                  { src: '/brands/gemini.webp', alt: 'Gemini' },
+                  { src: '/brands/copilot.webp', alt: 'Copilot' },
+                  { src: '/brands/grok.webp', alt: 'Grok' },
+                  { src: '/brands/muse.webp', alt: 'Muse' },
+                ].map((logo) => (
+                  <div key={logo.alt} className="flex h-12 w-12 items-center justify-center rounded-[14px] border border-[#E3E8EF] bg-white sm:h-14 sm:w-14">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={logo.src} alt={logo.alt} width={28} height={28} className="h-7 w-7 object-contain sm:h-8 sm:w-8" loading="eager" decoding="async" />
+                  </div>
+                ))}
               </div>
             </Reveal>
           </div>
-          <Reveal step={4} variant="visual" className="min-w-0">
+
+          <Reveal step={5} variant="visual" className="mx-auto mt-12 w-full max-w-[1120px]">
             <HeroChatVisual />
           </Reveal>
         </div>
@@ -132,13 +146,12 @@ export default function HomePage() {
         <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-12">
           <div className="grid gap-12 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)] lg:items-start lg:gap-14">
             <Reveal variant="headline">
-              <p className="font-ap-mono text-[12px] font-medium uppercase tracking-[0.16em] text-[#3157D5]">The discovery shift</p>
+              <p className="font-ap-mono text-[12px] font-medium uppercase tracking-[0.16em] text-[#3157D5]">The shift</p>
               <h2 className="mt-5 max-w-[760px] font-ap-display text-[clamp(2rem,4.2vw,3.5rem)] font-semibold leading-[1.06] tracking-[-0.035em] text-[#101827]">
-                The way people find and interact with businesses is changing.
+                Customers are starting with AI agents.
               </h2>
               <p className="mt-6 max-w-[560px] text-[17px] leading-[1.85] text-[#64748B]">
-                AI agents are becoming another interface between people and businesses. Business information and services
-                need a structured, controlled way to be accessed.
+                More people now ask AI agents to find businesses, compare options, and get things done. Your business needs a clear way to show up and respond.
               </p>
             </Reveal>
             <Reveal delay={120} variant="visual">
@@ -154,11 +167,10 @@ export default function HomePage() {
             <Reveal variant="headline">
               <p className="font-ap-mono text-[12px] font-medium uppercase tracking-[0.16em] text-[#3157D5]">The problem</p>
               <h2 className="mt-5 max-w-[720px] font-ap-display text-[clamp(2rem,4.2vw,3.5rem)] font-semibold leading-[1.06] tracking-[-0.035em] text-[#101827]">
-                Being online is not the same as being accessible.
+                A website alone is not enough.
               </h2>
               <p className="mt-6 max-w-[560px] text-[17px] leading-[1.85] text-[#64748B]">
-                Business information often exists across conventional websites, pages and systems. AI agents need a more
-                structured way to discover and access selected information.
+                Your website was built for people to browse. AI agents need clear information and clear actions they can use right away.
               </p>
             </Reveal>
             <Reveal delay={120} variant="visual">
@@ -176,8 +188,7 @@ export default function HomePage() {
               One access layer between AI agents and your business.
             </h2>
             <p className="mt-6 max-w-[640px] text-[17px] leading-[1.85] text-[#CBD5E1]">
-              AgentPort provides a controlled access point for compatible AI agents to discover selected business
-              information and supported capabilities.
+              AgentPort gives AI agents one controlled place to find the right business information and use the actions you allow.
             </p>
           </Reveal>
           <Reveal delay={120} variant="visual" className="mt-14">
@@ -192,11 +203,10 @@ export default function HomePage() {
             <Reveal variant="headline">
               <p className="font-ap-mono text-[12px] font-medium uppercase tracking-[0.16em] text-[#3157D5]">Business information</p>
               <h2 className="mt-5 max-w-[700px] font-ap-display text-[clamp(2rem,4.2vw,3.5rem)] font-semibold leading-[1.06] tracking-[-0.035em] text-[#101827]">
-                Your business information, made accessible on your terms.
+                Share the right information. Keep the rest private.
               </h2>
               <p className="mt-6 max-w-[540px] text-[17px] leading-[1.85] text-[#64748B]">
-                Choose which business information compatible AI agents can access without exposing everything your
-                business holds.
+                Choose what AI agents can see, like your services, hours, policies, and contact details. Everything else stays private.
               </p>
             </Reveal>
             <Reveal delay={120} variant="visual">
@@ -213,12 +223,12 @@ export default function HomePage() {
               <BusinessCapabilitiesVisual />
             </Reveal>
             <Reveal delay={100} variant="headline">
-              <p className="font-ap-mono text-[12px] font-medium uppercase tracking-[0.16em] text-[#3157D5]">Business capabilities</p>
+              <p className="font-ap-mono text-[12px] font-medium uppercase tracking-[0.16em] text-[#3157D5]">Business actions</p>
               <h2 className="mt-5 max-w-[680px] font-ap-display text-[clamp(2rem,4.2vw,3.5rem)] font-semibold leading-[1.06] tracking-[-0.035em] text-[#101827]">
-                Give agents a way to interact, not just read.
+                Let agents do more than read.
               </h2>
               <p className="mt-6 max-w-[540px] text-[17px] leading-[1.85] text-[#64748B]">
-                Expose supported business capabilities and define how requests for those capabilities are handled.
+                Let AI agents take supported actions like checking availability or requesting a booking, with your rules in place.
               </p>
             </Reveal>
           </div>
@@ -228,12 +238,12 @@ export default function HomePage() {
       <section id="how-it-works" className="scroll-mt-32 border-b border-[#E3E8EF] bg-white py-[88px]">
         <div className="mx-auto w-full max-w-[1360px] px-5 sm:px-8 lg:px-12">
           <Reveal variant="headline" className="max-w-[760px]">
-            <p className="font-ap-mono text-[12px] font-medium uppercase tracking-[0.16em] text-[#3157D5]">Control and request handling</p>
+            <p className="font-ap-mono text-[12px] font-medium uppercase tracking-[0.16em] text-[#3157D5]">Control and rules</p>
             <h2 className="mt-5 font-ap-display text-[clamp(2rem,4.2vw,3.5rem)] font-semibold leading-[1.06] tracking-[-0.035em] text-[#101827]">
-              Every interaction follows your rules.
+              Every request follows your rules.
             </h2>
             <p className="mt-6 max-w-[640px] text-[17px] leading-[1.85] text-[#64748B]">
-              Define how requests are evaluated, when confirmation is required and how execution outcomes are handled.
+              Decide what is allowed, what needs confirmation, and what should be blocked before any action moves forward.
             </p>
           </Reveal>
           <Reveal delay={120} variant="visual" className="mt-10">
@@ -246,13 +256,12 @@ export default function HomePage() {
         <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-12">
           <div className="grid gap-12 lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)] lg:items-start lg:gap-14">
             <Reveal variant="headline">
-              <p className="font-ap-mono text-[12px] font-medium uppercase tracking-[0.16em] text-[#3157D5]">Analytics and visibility</p>
+              <p className="font-ap-mono text-[12px] font-medium uppercase tracking-[0.16em] text-[#3157D5]">Visibility</p>
               <h2 className="mt-5 max-w-[700px] font-ap-display text-[clamp(2rem,4.2vw,3.5rem)] font-semibold leading-[1.06] tracking-[-0.035em] text-[#101827]">
-                Understand how agents interact with your business.
+                See how agents use your business.
               </h2>
               <p className="mt-6 max-w-[560px] text-[17px] leading-[1.85] text-[#64748B]">
-                Understand how exposed information and supported capabilities are accessed, and what happens to the
-                requests handled through AgentPort.
+                See what information agents asked for, what actions they requested, and how each request was handled.
               </p>
             </Reveal>
             <Reveal delay={120} variant="visual">
@@ -271,15 +280,14 @@ export default function HomePage() {
             <Reveal delay={100} variant="headline">
               <p className="font-ap-mono text-[12px] font-medium uppercase tracking-[0.16em] text-[#3157D5]">Industry Intelligence</p>
               <h2 className="mt-5 max-w-[700px] font-ap-display text-[clamp(2rem,4.2vw,3.5rem)] font-semibold leading-[1.06] tracking-[-0.035em] text-[#101827]">
-                Understand the opportunity before you act.
+                Know where you stand before you start.
               </h2>
               <p className="mt-6 max-w-[540px] text-[17px] leading-[1.85] text-[#64748B]">
-                Explore industry intelligence to understand how businesses are positioned for the emerging agent-driven
-                economy.
+                Get a clear view of how ready your business is for AI-agent discovery and interaction, based on public signals and your business context.
               </p>
               <div className="mt-9">
                 <TrackedCta href="/intelligence" event="intelligence_cta_clicked" className="ap-btn ap-btn-primary">
-                  Explore Industry Intelligence.
+                  Explore Industry Intelligence
                 </TrackedCta>
               </div>
             </Reveal>
@@ -293,10 +301,10 @@ export default function HomePage() {
             <Reveal variant="headline">
               <p className="font-ap-mono text-[12px] font-medium uppercase tracking-[0.16em] text-[#3157D5]">FAQ</p>
               <h2 className="mt-5 font-ap-display text-[clamp(2rem,4.2vw,3.2rem)] font-semibold leading-[1.08] tracking-[-0.035em] text-[#101827]">
-                Questions before you start.
+                Common questions.
               </h2>
               <p className="mt-6 max-w-[420px] text-[17px] leading-[1.85] text-[#64748B]">
-                Clear answers about access, control, confirmation, and what AgentPort does.
+                Straight answers about how AgentPort works for your business.
               </p>
             </Reveal>
             <Reveal delay={80}>
@@ -314,23 +322,22 @@ export default function HomePage() {
           <Reveal delay={100} variant="headline">
             <p className="font-ap-mono text-[12px] font-medium uppercase tracking-[0.18em] text-[#9CB4F0]">AgentPort</p>
             <h2 className="mt-5 max-w-[11ch] font-ap-display text-[clamp(2.2rem,4.8vw,4rem)] font-semibold leading-[1.02] tracking-[-0.04em] text-white">
-              Your business. Ready for the agent economy.
+              Get your business ready for the agent economy.
             </h2>
             <p className="mt-6 max-w-[560px] text-[17px] leading-[1.85] text-[#CBD5E1]">
-              Understand the opportunity and explore how AgentPort gives your business a controlled access point for
-              compatible AI agents.
+              Give AI agents a controlled way to work with your business, with clear rules and full visibility.
             </p>
             <div className="mt-9">
               <TrackedCta href="/intelligence" event="closing_primary_cta_clicked" className="ap-btn ap-btn-primary-dark">
-                Get your Industry Intelligence Report.
+                Get your Industry Intelligence Report
               </TrackedCta>
             </div>
             <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 font-ap-mono text-[10px] uppercase tracking-[0.1em] text-[#9CB4F0]">
-              <span>Selected access</span>
+              <span>You choose access</span>
               <span aria-hidden="true" className="text-[#4B6FB8]">/</span>
-              <span>Rules you define</span>
+              <span>You set rules</span>
               <span aria-hidden="true" className="text-[#4B6FB8]">/</span>
-              <span>Outcomes recorded</span>
+              <span>You see outcomes</span>
             </div>
           </Reveal>
         </div>

@@ -32,38 +32,15 @@ function flat(source: string): string {
   return source.replace(/\s+/g, ' ')
 }
 
-function sectionById(source: string, id: string): string {
-  const start = source.indexOf(`<section id="${id}"`)
-  if (start === -1) return ''
-  let depth = 0
-  let cursor = start
-  while (cursor < source.length) {
-    const nextOpen = source.indexOf('<section', cursor)
-    const nextClose = source.indexOf('</section>', cursor)
-    if (nextClose !== -1 && (nextOpen === -1 || nextClose < nextOpen)) {
-      depth -= 1
-      cursor = nextClose + '</section>'.length
-      if (depth === 0) return source.slice(start, cursor)
-    } else if (nextOpen !== -1) {
-      depth += 1
-      cursor = nextOpen + '<section'.length
-    } else {
-      return ''
-    }
-  }
-  return ''
-}
-
 const home = flat(homeSurfaceSource())
 
 describe('homepage structure and copy follow the rebuild spec', () => {
-  it('uses the exact hero copy', () => {
-    expect(home).toMatch(/THE BUSINESS ACCESS LAYER FOR AI AGENTS/)
-    expect(home).toMatch(/Your business is entering the agent economy\./)
-    expect(home).toMatch(/Give AI agents a controlled way to access your business\./)
-    expect(home).toMatch(/AgentPort lets businesses expose selected information and supported capabilities to compatible AI agents, while defining how requests are handled\./)
+  it('uses the hero copy', () => {
+    expect(home).toMatch(/The access layer for AI agents/)
+    expect(home).toMatch(/Make your business ready for AI agents\./)
+    expect(home).toMatch(/AgentPort gives AI agents a clear, controlled way to use your business information and take supported actions, all under rules you set\./)
     expect(home).toMatch(/Explore AgentPort/)
-    expect(home).toMatch(/Industry Intelligence/)
+    expect(home).toMatch(/See Industry Intelligence/)
   })
 
   it('renders the required sections in order', () => {
@@ -89,22 +66,22 @@ describe('homepage structure and copy follow the rebuild spec', () => {
     }
   })
 
-  it('uses the exact key section copy', () => {
-    expect(home).toMatch(/The way people find and interact with businesses is changing\./)
-    expect(home).toMatch(/Being online is not the same as being accessible\./)
+  it('uses the key section copy', () => {
+    expect(home).toMatch(/Customers are starting with AI agents\./)
+    expect(home).toMatch(/A website alone is not enough\./)
     expect(home).toMatch(/One access layer between AI agents and your business\./)
-    expect(home).toMatch(/Your business information, made accessible on your terms\./)
-    expect(home).toMatch(/Give agents a way to interact, not just read\./)
-    expect(home).toMatch(/Every interaction follows your rules\./)
-    expect(home).toMatch(/Understand how agents interact with your business\./)
-    expect(home).toMatch(/Understand the opportunity before you act\./)
-    expect(home).toMatch(/Your business\. Ready for the agent economy\./)
+    expect(home).toMatch(/Share the right information\. Keep the rest private\./)
+    expect(home).toMatch(/Let agents do more than read\./)
+    expect(home).toMatch(/Every request follows your rules\./)
+    expect(home).toMatch(/See how agents use your business\./)
+    expect(home).toMatch(/Know where you stand before you start\./)
+    expect(home).toMatch(/Get your business ready for the agent economy\./)
   })
 
   it('keeps the how-it-works anchor on the request handling section', () => {
     const src = homeSource()
     expect(src).toContain('id="how-it-works"')
-    expect(src).toContain('Control and request handling')
+    expect(src).toContain('Control and rules')
   })
 
   it('includes the three capability examples', () => {
@@ -197,7 +174,7 @@ describe('homepage navigation matches the shared public IA', () => {
 
   it('makes the hero primary CTA the tracked conversion', () => {
     expect([...homeSource().matchAll(/event="hero_primary_cta_clicked"/g)]).toHaveLength(1)
-    expect(home).toMatch(/Industry Intelligence/)
+    expect(home).toMatch(/See Industry Intelligence/)
     expect(home).toMatch(/Explore AgentPort/)
   })
 })

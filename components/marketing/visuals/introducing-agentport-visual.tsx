@@ -26,7 +26,7 @@ export function IntroducingAgentPortVisual() {
         <div className="rounded-[22px] border border-[#2A3A5C] bg-[#141D30] p-5">
           <p className="font-ap-mono text-[11px] uppercase tracking-[0.14em] text-[#9CB4F0]">Compatible AI agents</p>
           <div className="mt-5 space-y-3">
-            {['A question from a person', 'A request interpreted by an agent', 'A structured access need'].map((item) => (
+            {['A customer asks an AI agent', 'The agent needs business info', 'The agent wants to take an action'].map((item) => (
               <div key={item} className="rounded-[14px] border border-[#2A3A5C] bg-[#101827] px-4 py-3 text-[14px] leading-6 text-[#D7E2F7]">
                 {item}
               </div>
@@ -42,12 +42,12 @@ export function IntroducingAgentPortVisual() {
           </div>
           <p className="mt-5 font-ap-display text-[2rem] leading-none tracking-[-0.03em] text-white">AgentPort</p>
           <p className="mx-auto mt-3 max-w-[280px] text-[14px] leading-7 text-[#B9C9EB]">
-            The controlled access point between AI agents and your business.
+            One controlled place between AI agents and your business.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-2 font-ap-mono text-[10px] uppercase tracking-[0.08em] text-[#9CB4F0]">
             <span className="rounded-full border border-[#36548F] px-3 py-1.5">Selected access</span>
-            <span className="rounded-full border border-[#36548F] px-3 py-1.5">Rules applied</span>
-            <span className="rounded-full border border-[#36548F] px-3 py-1.5">Outcome recorded</span>
+            <span className="rounded-full border border-[#36548F] px-3 py-1.5">Your rules</span>
+            <span className="rounded-full border border-[#36548F] px-3 py-1.5">Clear outcomes</span>
           </div>
         </div>
 
@@ -56,7 +56,7 @@ export function IntroducingAgentPortVisual() {
         <div className="rounded-[22px] border border-[#2A3A5C] bg-[#141D30] p-5">
           <p className="font-ap-mono text-[11px] uppercase tracking-[0.14em] text-[#9CB4F0]">Your business</p>
           <div className="mt-5 space-y-3">
-            {['Selected business information', 'Supported capabilities', 'Requests handled under your rules'].map((item) => (
+            {['Selected business information', 'Supported actions', 'Handled by your rules'].map((item) => (
               <div key={item} className="rounded-[14px] border border-[#2A3A5C] bg-[#101827] px-4 py-3 text-[14px] leading-6 text-[#D7E2F7]">
                 {item}
               </div>

@@ -183,7 +183,7 @@ describe('public pilot and fee surfaces are removed', () => {
   })
 
   it('keeps the analytics section framed as visibility', () => {
-    expect(home).toContain('Understand how agents interact with your business')
+    expect(home).toContain('See how agents use your business')
     expect(home).not.toMatch(/no browser approve button/i)
   })
 
