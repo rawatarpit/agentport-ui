@@ -4,16 +4,6 @@ import Link from 'next/link'
 import { useEffect, useRef } from 'react'
 import { AgentPortLogo } from '@/components/brand/agentport-logo'
 
-export const LINKS = [
-  { href: '/home#product', label: 'Product' },
-  { href: '/home#how-it-works', label: 'How it works' },
-  { href: '/intelligence', label: 'Industry Intelligence' },
-] as const
-
-const LINK_CLASS =
-  'ap-nav-link whitespace-nowrap font-ap-body text-[13px] font-medium text-[#64748B] transition-colors duration-200 ease-quint hover:text-[#101827] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3157D5]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-white'
-
-/** Floating pill navigation: centred, with page margins on both sides. */
 export function SiteNav() {
   const headerRef = useRef<HTMLElement | null>(null)
 
@@ -39,16 +29,8 @@ export function SiteNav() {
               <AgentPortLogo size={34} tone="light" />
             </Link>
 
-            <nav aria-label="Main navigation" className="hidden items-center gap-7 md:flex lg:gap-8">
-              {LINKS.map((link) => (
-                <Link key={link.href} href={link.href} className={LINK_CLASS}>
-                  {link.label}
-                </Link>
-              ))}
-            </nav>
-
             <div className="flex items-center gap-3 sm:gap-5">
-              <Link href="/login" className={`${LINK_CLASS} hidden sm:inline-flex`}>
+              <Link href="/login" className="font-ap-body text-[13px] font-medium text-[#64748B] transition-colors duration-200 ease-quint hover:text-[#101827] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3157D5]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-white hidden sm:inline-flex">
                 Sign in
               </Link>
               <Link
@@ -61,18 +43,7 @@ export function SiteNav() {
             </div>
           </div>
 
-          <div className="mt-3 flex items-center gap-2 border-t border-[#EDF1F5] pt-3 md:hidden">
-            <nav aria-label="Primary sections" className="flex min-w-0 flex-1 items-center gap-4 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              {LINKS.map((link) => (
-                <Link key={link.href} href={link.href} className={LINK_CLASS}>
-                  {link.label}
-                </Link>
-              ))}
-            </nav>
-            <Link href="/login" className={`${LINK_CLASS} shrink-0 sm:hidden`}>
-              Sign in
-            </Link>
-          </div>
+          {/* Main navigation links removed per user request. The primary navigation (Product, How it works, Industry Intelligence) has been removed per user request. */}
         </div>
       </div>
     </header>

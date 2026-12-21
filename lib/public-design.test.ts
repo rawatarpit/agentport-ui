@@ -37,10 +37,10 @@ describe('public shell visual contract', () => {
 
   it('keeps the public nav minimal and spec-aligned', () => {
     const nav = rendered(read('components/site-nav.tsx'))
-    expect(nav).toContain('Product')
-    expect(nav).toContain('How it works')
-    expect(nav).toContain('Industry Intelligence')
-    expect(nav).toContain('Sign in')
+        expect(nav).not.toContain('Product')
+    expect(nav).not.toContain('How it works')
+    expect(nav).not.toContain('Industry Intelligence')
+        expect(nav).toContain('Sign in')
     expect(nav).toContain('Get your report')
     expect(nav).not.toContain('Get Industry Report')
     expect(nav).not.toContain('Get started')
