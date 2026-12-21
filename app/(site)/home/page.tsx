@@ -83,7 +83,7 @@ export default function HomePage() {
   return (
     <>
       <section className="overflow-hidden border-b border-[#E3E8EF] bg-[#F7F8FA]">
-        <div className="mx-auto w-full max-w-[1360px] px-5 py-16 sm:px-8 lg:px-12 lg:py-24">
+        <div className="mx-auto w-full max-w-[1200px] px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
           <div className="mx-auto max-w-[860px] text-center">
             <Reveal step={1}>
               <p className="font-ap-mono text-[12px] font-medium uppercase tracking-[0.18em] text-[#3157D5]">
@@ -144,7 +144,7 @@ export default function HomePage() {
       </section>
 
       <section id="discovery-shift" className="scroll-mt-32 border-b border-[#E3E8EF] bg-white py-[88px]">
-        <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-12">
+        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8">
           <div className="grid gap-12 lg:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)] lg:items-start lg:gap-14">
             <Reveal variant="headline">
               <p className="font-ap-mono text-[12px] font-medium uppercase tracking-[0.16em] text-[#3157D5]">The shift</p>
@@ -163,7 +163,7 @@ export default function HomePage() {
       </section>
 
       <section id="problem" className="scroll-mt-32 border-b border-[#E3E8EF] bg-[#F7F8FA] py-[88px]">
-        <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-12">
+        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8">
           <Reveal variant="headline" className="max-w-[760px]">
             <p className="font-ap-mono text-[12px] font-medium uppercase tracking-[0.16em] text-[#3157D5]">The problem</p>
             <h2 className="mt-5 font-ap-display text-[clamp(2rem,4.2vw,3.5rem)] font-semibold leading-[1.06] tracking-[-0.035em] text-[#101827]">
@@ -180,7 +180,7 @@ export default function HomePage() {
       </section>
 
       <section id="product" className="scroll-mt-32 border-b border-[#22304A] bg-[#101827] py-[88px] text-white">
-        <div className="mx-auto w-full max-w-[1360px] px-5 sm:px-8 lg:px-12">
+        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8">
           <Reveal variant="headline" className="max-w-[760px]">
             <p className="font-ap-mono text-[12px] font-medium uppercase tracking-[0.16em] text-[#9CB4F0]">Introducing AgentPort</p>
             <h2 className="mt-5 font-ap-display text-[clamp(2.1rem,4.4vw,3.8rem)] font-semibold leading-[1.04] tracking-[-0.04em] text-white">
@@ -197,7 +197,7 @@ export default function HomePage() {
       </section>
 
       <section id="business-information" className="scroll-mt-32 border-b border-[#E3E8EF] bg-white py-[88px]">
-        <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-12">
+        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8">
           <Reveal variant="headline" className="max-w-[760px]">
             <p className="font-ap-mono text-[12px] font-medium uppercase tracking-[0.16em] text-[#3157D5]">Business information</p>
             <h2 className="mt-5 font-ap-display text-[clamp(2rem,4.2vw,3.5rem)] font-semibold leading-[1.06] tracking-[-0.035em] text-[#101827]">
@@ -214,7 +214,7 @@ export default function HomePage() {
       </section>
 
       <section id="business-capabilities" className="scroll-mt-32 border-b border-[#E3E8EF] bg-[#F7F8FA] py-[88px]">
-        <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-12">
+        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8">
           <Reveal variant="headline" className="max-w-[760px]">
             <p className="font-ap-mono text-[12px] font-medium uppercase tracking-[0.16em] text-[#3157D5]">Business actions</p>
             <h2 className="mt-5 font-ap-display text-[clamp(2rem,4.2vw,3.5rem)] font-semibold leading-[1.06] tracking-[-0.035em] text-[#101827]">
@@ -231,7 +231,7 @@ export default function HomePage() {
       </section>
 
       <section id="how-it-works" className="scroll-mt-32 border-b border-[#E3E8EF] bg-white py-[88px]">
-        <div className="mx-auto w-full max-w-[1360px] px-5 sm:px-8 lg:px-12">
+        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8">
           <Reveal variant="headline" className="max-w-[760px]">
             <p className="font-ap-mono text-[12px] font-medium uppercase tracking-[0.16em] text-[#3157D5]">Control and rules</p>
             <h2 className="mt-5 font-ap-display text-[clamp(2rem,4.2vw,3.5rem)] font-semibold leading-[1.06] tracking-[-0.035em] text-[#101827]">
@@ -248,7 +248,7 @@ export default function HomePage() {
       </section>
 
       <section id="analytics-and-visibility" className="scroll-mt-32 border-b border-[#E3E8EF] bg-[#F7F8FA] py-[88px]">
-        <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-12">
+        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8">
           <Reveal variant="headline" className="max-w-[760px]">
             <p className="font-ap-mono text-[12px] font-medium uppercase tracking-[0.16em] text-[#3157D5]">Visibility</p>
             <h2 className="mt-5 font-ap-display text-[clamp(2rem,4.2vw,3.5rem)] font-semibold leading-[1.06] tracking-[-0.035em] text-[#101827]">
@@ -265,7 +265,7 @@ export default function HomePage() {
       </section>
 
       <section id="industry-intelligence" className="scroll-mt-32 border-b border-[#E3E8EF] bg-white py-[88px]">
-        <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-12">
+        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8">
           <div className="grid gap-12 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:items-center lg:gap-14">
             <Reveal direction="left" variant="visual">
               <IndustryIntelligenceVisual />
@@ -289,7 +289,7 @@ export default function HomePage() {
       </section>
 
       <section id="faq" className="scroll-mt-32 border-b border-[#E3E8EF] bg-[#F7F8FA] py-[88px]">
-        <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-12">
+        <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8">
           <div className="grid gap-10 lg:grid-cols-[minmax(0,0.4fr)_minmax(0,0.6fr)] lg:gap-16">
             <Reveal variant="headline">
               <p className="font-ap-mono text-[12px] font-medium uppercase tracking-[0.16em] text-[#3157D5]">FAQ</p>
@@ -308,7 +308,7 @@ export default function HomePage() {
       </section>
 
       <section id="final-cta" className="scroll-mt-32 overflow-hidden bg-[#101827] py-[88px] text-white">
-        <div className="mx-auto grid w-full max-w-[1360px] gap-12 px-5 sm:px-8 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:items-center lg:gap-10 lg:px-12">
+        <div className="mx-auto grid w-full max-w-[1200px] gap-12 px-4 sm:px-6 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:items-center lg:gap-10 lg:px-8">
           <Reveal direction="left" variant="visual">
             <FinalCtaVisual />
           </Reveal>

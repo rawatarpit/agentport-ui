@@ -68,8 +68,8 @@ describe('public shell visual contract', () => {
   it('defines public shell and section tokens in globals', () => {
     const css = read('app/globals.css')
     expect(css).toContain('[data-public]')
-    expect(css).toMatch(/\.ap-container\s*\{[\s\S]*?max-width:\s*1240px/)
-    expect(css).toMatch(/\.ap-container-wide\s*\{[\s\S]*?max-width:\s*1360px/)
+    expect(css).toMatch(/\.ap-container\s*\{[\s\S]*?max-width:\s*1200px/)
+    expect(css).toMatch(/\.ap-container-wide\s*\{[\s\S]*?max-width:\s*1200px/)
     expect(css).toMatch(/--ap-brand:\s*49 87 213;/)
     expect(css).toMatch(/--ap-ink:\s*16 24 39;/)
   })

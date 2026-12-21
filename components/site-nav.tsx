@@ -32,8 +32,8 @@ export function SiteNav() {
 
   return (
     <header ref={headerRef} data-scrolled="false" className="site-nav sticky top-0 z-40">
-      <div className="mx-auto w-full max-w-[1360px] px-4 sm:px-6 lg:px-8">
-        <div className="site-nav-pill mx-auto max-w-[1200px] rounded-[24px] border border-[#E3E8EF] bg-white/96 px-4 py-3 sm:rounded-full sm:px-6 lg:px-7">
+      <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8">
+        <div className="site-nav-pill rounded-[24px] border border-[#E3E8EF] bg-white/96 px-4 py-3 sm:rounded-full sm:px-5 lg:px-6">
           <div className="flex items-center justify-between gap-3 sm:gap-5">
             <Link href="/home" aria-label="AgentPort home" className="flex shrink-0 items-center">
               <AgentPortLogo size={34} tone="light" />
