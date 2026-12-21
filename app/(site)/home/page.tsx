@@ -164,20 +164,18 @@ export default function HomePage() {
 
       <section id="problem" className="scroll-mt-32 border-b border-[#E3E8EF] bg-[#F7F8FA] py-[88px]">
         <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-12">
-          <div className="grid gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-center lg:gap-14">
-            <Reveal variant="headline">
-              <p className="font-ap-mono text-[12px] font-medium uppercase tracking-[0.16em] text-[#3157D5]">The problem</p>
-              <h2 className="mt-5 max-w-[720px] font-ap-display text-[clamp(2rem,4.2vw,3.5rem)] font-semibold leading-[1.06] tracking-[-0.035em] text-[#101827]">
-                A website alone is not enough.
-              </h2>
-              <p className="mt-6 max-w-[560px] text-[17px] leading-[1.85] text-[#64748B]">
-                Your website was built for people to browse. AI agents need clear information and clear actions they can use right away.
-              </p>
-            </Reveal>
-            <Reveal delay={120} variant="visual">
-              <ProblemVisual />
-            </Reveal>
-          </div>
+          <Reveal variant="headline" className="max-w-[760px]">
+            <p className="font-ap-mono text-[12px] font-medium uppercase tracking-[0.16em] text-[#3157D5]">The problem</p>
+            <h2 className="mt-5 font-ap-display text-[clamp(2rem,4.2vw,3.5rem)] font-semibold leading-[1.06] tracking-[-0.035em] text-[#101827]">
+              A website alone is not enough.
+            </h2>
+            <p className="mt-6 max-w-[640px] text-[17px] leading-[1.85] text-[#64748B]">
+              Your website was built for people to browse. AI agents need clear information and clear actions they can use right away.
+            </p>
+          </Reveal>
+          <Reveal delay={120} variant="visual" className="mt-10">
+            <ProblemVisual />
+          </Reveal>
         </div>
       </section>
 
@@ -200,39 +198,35 @@ export default function HomePage() {
 
       <section id="business-information" className="scroll-mt-32 border-b border-[#E3E8EF] bg-white py-[88px]">
         <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-12">
-          <div className="grid gap-12 lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)] lg:items-start lg:gap-14">
-            <Reveal variant="headline">
-              <p className="font-ap-mono text-[12px] font-medium uppercase tracking-[0.16em] text-[#3157D5]">Business information</p>
-              <h2 className="mt-5 max-w-[700px] font-ap-display text-[clamp(2rem,4.2vw,3.5rem)] font-semibold leading-[1.06] tracking-[-0.035em] text-[#101827]">
-                Share the right information. Keep the rest private.
-              </h2>
-              <p className="mt-6 max-w-[540px] text-[17px] leading-[1.85] text-[#64748B]">
-                Choose what AI agents can see, like your services, hours, policies, and contact details. Everything else stays private.
-              </p>
-            </Reveal>
-            <Reveal delay={120} variant="visual">
-              <BusinessInformationVisual />
-            </Reveal>
-          </div>
+          <Reveal variant="headline" className="max-w-[760px]">
+            <p className="font-ap-mono text-[12px] font-medium uppercase tracking-[0.16em] text-[#3157D5]">Business information</p>
+            <h2 className="mt-5 font-ap-display text-[clamp(2rem,4.2vw,3.5rem)] font-semibold leading-[1.06] tracking-[-0.035em] text-[#101827]">
+              Share the right information. Keep the rest private.
+            </h2>
+            <p className="mt-6 max-w-[640px] text-[17px] leading-[1.85] text-[#64748B]">
+              Choose what AI agents can see, like your services, hours, policies, and contact details. Everything else stays private.
+            </p>
+          </Reveal>
+          <Reveal delay={120} variant="visual" className="mt-10">
+            <BusinessInformationVisual />
+          </Reveal>
         </div>
       </section>
 
       <section id="business-capabilities" className="scroll-mt-32 border-b border-[#E3E8EF] bg-[#F7F8FA] py-[88px]">
         <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-12">
-          <div className="grid gap-12 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)] lg:items-center lg:gap-14">
-            <Reveal direction="left" variant="visual">
-              <BusinessCapabilitiesVisual />
-            </Reveal>
-            <Reveal delay={100} variant="headline">
-              <p className="font-ap-mono text-[12px] font-medium uppercase tracking-[0.16em] text-[#3157D5]">Business actions</p>
-              <h2 className="mt-5 max-w-[680px] font-ap-display text-[clamp(2rem,4.2vw,3.5rem)] font-semibold leading-[1.06] tracking-[-0.035em] text-[#101827]">
-                Let agents do more than read.
-              </h2>
-              <p className="mt-6 max-w-[540px] text-[17px] leading-[1.85] text-[#64748B]">
-                Let AI agents take supported actions like checking availability or requesting a booking, with your rules in place.
-              </p>
-            </Reveal>
-          </div>
+          <Reveal variant="headline" className="max-w-[760px]">
+            <p className="font-ap-mono text-[12px] font-medium uppercase tracking-[0.16em] text-[#3157D5]">Business actions</p>
+            <h2 className="mt-5 font-ap-display text-[clamp(2rem,4.2vw,3.5rem)] font-semibold leading-[1.06] tracking-[-0.035em] text-[#101827]">
+              Let agents do more than read.
+            </h2>
+            <p className="mt-6 max-w-[640px] text-[17px] leading-[1.85] text-[#64748B]">
+              Let AI agents take supported actions like checking availability or requesting a booking, with your rules in place.
+            </p>
+          </Reveal>
+          <Reveal delay={120} variant="visual" className="mt-10">
+            <BusinessCapabilitiesVisual />
+          </Reveal>
         </div>
       </section>
 
@@ -255,20 +249,18 @@ export default function HomePage() {
 
       <section id="analytics-and-visibility" className="scroll-mt-32 border-b border-[#E3E8EF] bg-[#F7F8FA] py-[88px]">
         <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-12">
-          <div className="grid gap-12 lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)] lg:items-start lg:gap-14">
-            <Reveal variant="headline">
-              <p className="font-ap-mono text-[12px] font-medium uppercase tracking-[0.16em] text-[#3157D5]">Visibility</p>
-              <h2 className="mt-5 max-w-[700px] font-ap-display text-[clamp(2rem,4.2vw,3.5rem)] font-semibold leading-[1.06] tracking-[-0.035em] text-[#101827]">
-                See how agents use your business.
-              </h2>
-              <p className="mt-6 max-w-[560px] text-[17px] leading-[1.85] text-[#64748B]">
-                See what information agents asked for, what actions they requested, and how each request was handled.
-              </p>
-            </Reveal>
-            <Reveal delay={120} variant="visual">
-              <VisibilityVisual />
-            </Reveal>
-          </div>
+          <Reveal variant="headline" className="max-w-[760px]">
+            <p className="font-ap-mono text-[12px] font-medium uppercase tracking-[0.16em] text-[#3157D5]">Visibility</p>
+            <h2 className="mt-5 font-ap-display text-[clamp(2rem,4.2vw,3.5rem)] font-semibold leading-[1.06] tracking-[-0.035em] text-[#101827]">
+              See how agents use your business.
+            </h2>
+            <p className="mt-6 max-w-[640px] text-[17px] leading-[1.85] text-[#64748B]">
+              See what information agents asked for, what actions they requested, and how each request was handled.
+            </p>
+          </Reveal>
+          <Reveal delay={120} variant="visual" className="mt-10">
+            <VisibilityVisual />
+          </Reveal>
         </div>
       </section>
 
