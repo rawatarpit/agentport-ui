@@ -189,7 +189,7 @@ describe('public conversion page structure', () => {
 
   it('keeps exactly the public routes in the middleware allowlist', () => {
     const middleware = source('middleware.ts')
-    for (const route of ['/home', '/intelligence', '/fonts']) {
+    for (const route of ['/home', '/intelligence', '/fonts', '/brands', '/agentport-logo.svg']) {
       expect(middleware, `${route} must be publicly open`).toContain(`'${route}'`)
     }
     // Removed marketing routes are permanent redirects to /home, not public pages.

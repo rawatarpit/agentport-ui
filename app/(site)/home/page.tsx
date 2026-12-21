@@ -118,18 +118,19 @@ export default function HomePage() {
 
             <Reveal step={5} className="mt-10">
               <p className="font-ap-mono text-[10px] uppercase tracking-[0.14em] text-[#94A3B8]">Built for the AI interfaces people already use</p>
-              <div className="mt-4 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+              <div className="mx-auto mt-6 flex max-w-[860px] flex-wrap items-center justify-center gap-x-8 gap-y-6 sm:gap-x-12">
                 {[
-                  { src: '/brands/openai.webp', alt: 'ChatGPT' },
-                  { src: '/brands/claude.webp', alt: 'Claude' },
-                  { src: '/brands/gemini.webp', alt: 'Gemini' },
-                  { src: '/brands/copilot.webp', alt: 'Copilot' },
-                  { src: '/brands/grok.webp', alt: 'Grok' },
-                  { src: '/brands/muse.webp', alt: 'Muse' },
+                  { src: '/brands/openai.webp', alt: 'ChatGPT', label: 'ChatGPT' },
+                  { src: '/brands/claude.webp', alt: 'Claude', label: 'Claude' },
+                  { src: '/brands/gemini.webp', alt: 'Gemini', label: 'Gemini' },
+                  { src: '/brands/copilot.webp', alt: 'Microsoft Copilot', label: 'Copilot' },
+                  { src: '/brands/grok.webp', alt: 'Grok', label: 'Grok' },
+                  { src: '/brands/muse.webp', alt: 'Muse', label: 'Muse' },
                 ].map((logo) => (
-                  <div key={logo.alt} className="flex h-12 w-12 items-center justify-center rounded-[14px] border border-[#E3E8EF] bg-white sm:h-14 sm:w-14">
+                  <div key={logo.label} className="flex min-w-[64px] flex-col items-center gap-2.5">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={logo.src} alt={logo.alt} width={28} height={28} className="h-7 w-7 object-contain sm:h-8 sm:w-8" loading="eager" decoding="async" />
+                    <img src={logo.src} alt={logo.alt} width={44} height={44} className="block h-10 w-10 object-contain sm:h-11 sm:w-11" loading="eager" decoding="async" />
+                    <span className="text-[12px] font-medium text-[#475569]">{logo.label}</span>
                   </div>
                 ))}
               </div>

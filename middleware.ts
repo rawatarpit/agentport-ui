@@ -21,6 +21,8 @@ const PUBLIC = [
   '/icon.svg',
   '/favicon.ico',
   '/fonts',
+  '/brands',
+  '/agentport-logo.svg',
 ]
 
 export async function middleware(req: NextRequest) {
