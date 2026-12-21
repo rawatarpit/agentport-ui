@@ -175,7 +175,6 @@ describe('five lens component and pages stay read-only', () => {
       'AI-referred traffic',
       'autonomous agent interactions',
       'transactions',
-      'No AI traffic or search visibility measurement is claimed here',
     ]) {
       expect(text).toContain(term)
     }
@@ -216,9 +215,7 @@ describe('five lens component and pages stay read-only', () => {
       expect(landing).toContain(category)
     }
     expect(landing).toContain('navigation and query aids only')
-    expect(landing).toContain('traffic or search visibility measurement exists here')
-    expect(landing).toContain('id="preview-form"')
-    expect(landing).toContain('AI traffic and search visibility are not measured by this preview')
+    expect(landing).toContain('Public evidence is used only when a dated source exists')
     expect(landing).toContain('id="preview-form"')
     expect(landing).toContain('Start the three questions')
     expect(landing).toContain('3 questions · no account needed · no capability executes')

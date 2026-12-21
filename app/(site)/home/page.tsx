@@ -70,7 +70,7 @@ const FAQ_ITEMS = [
   {
     question: 'Does approval guarantee execution?',
     answer:
-      'No. Approval means a request can proceed under the rules you defined. It is not proof that the downstream action succeeded. The outcome is recorded separately.',
+      'No. Approval allows a request to continue under the rules you define.',
   },
   {
     question: 'What does Industry Intelligence provide?',
@@ -253,9 +253,6 @@ export default function HomePage() {
               <p className="mt-6 max-w-[560px] text-[17px] leading-[1.85] text-[#64748B]">
                 Understand how exposed information and supported capabilities are accessed, and what happens to the
                 requests handled through AgentPort.
-              </p>
-              <p className="mt-4 max-w-[560px] text-[14px] leading-7 text-[#64748B]">
-                No AI traffic or search visibility is measured. Drafts stay drafts until they are approved. There is no browser approve button.
               </p>
             </Reveal>
             <Reveal delay={120} variant="visual">

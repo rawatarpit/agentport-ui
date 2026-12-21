@@ -210,17 +210,16 @@ describe('public conversion page structure', () => {
     }
   })
 
-  it('homepage keeps the key honesty boundaries visible', () => {
+  it('homepage avoids false live-measurement claims', () => {
     const src = [source(PAGE_PATHS.home), source('components/marketing/visuals/request-handling-visual.tsx'), source('components/marketing/visuals/visibility-visual.tsx')].join('\n')
-    expect(src).toContain('Approval is not execution')
-    expect(src).toContain('It is not proof that the downstream action succeeded.')
-    expect(src).toContain('Unknown stays unknown')
+    expect(src).not.toMatch(/live customer activity|measured totals|real[- ]time activity/i)
+    expect(src).not.toMatch(/No AI traffic or search visibility is measured/i)
   })
 
-  it('homepage keeps trust and footer boundaries in the shared layout', () => {
+  it('homepage keeps footer product boundaries in the shared layout', () => {
     const layout = source('app/(site)/layout.tsx')
-    expect(layout).toContain('Draft is never live')
-    expect(layout).toContain('unknown is never healthy')
+    expect(layout).toContain('Built for controlled agent access')
+    expect(layout).not.toMatch(/No AI traffic or search visibility is measured/i)
   })
 
   it('intelligence page does not claim AI traffic or visibility measurement', () => {

@@ -187,9 +187,7 @@ export default function IntelligencePage({ searchParams }: { searchParams: Searc
                 </div>
                 <IntelForm key={params.toString()} initialProfile={initialProfile} />
                 <p className="mt-6 font-ap-mono text-[11px] leading-relaxed text-[#64748B]">
-                  AI traffic and search visibility are not measured by this preview. It does not inspect your website,
-                  observe shoppers, or produce a market estimate. No AI traffic or search visibility measurement exists here. Public evidence is used only when a dated source
-                  exists; an empty result stays unknown.
+                  Public evidence is used only when a dated source exists. Missing evidence stays marked as unknown.
                 </p>
                 <p className="mt-3 font-ap-mono text-[11px] leading-relaxed text-[#64748B]">
                   Industry categories here are navigation and query aids only, not market proof.
@@ -315,7 +313,7 @@ export default function IntelligencePage({ searchParams }: { searchParams: Searc
               },
               {
                 label: 'Where this can go next',
-                body: 'Open an account when you are ready to publish capabilities and review governed decisions from your own rows. Drafts stay drafts until the hosted path publishes them.',
+                body: 'Open an account when you are ready to publish capabilities and review governed decisions from your own rows.',
               },
             ].map((item) => (
               <div key={item.label} className="bg-white p-6 sm:p-8">

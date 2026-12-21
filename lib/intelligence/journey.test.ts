@@ -157,7 +157,6 @@ describe('report arrival shows request-time evidence coverage', () => {
     expect(coverage).toContain("sources.length === 0 ? 'none' : String(sources.length)")
     expect(coverage).toContain('Unknown')
     expect(coverage).toContain('Computed from this request')
-    expect(coverage).toContain('No AI traffic or search visibility measurement')
   })
 })
 
@@ -183,10 +182,9 @@ describe('public pilot and fee surfaces are removed', () => {
     }
   })
 
-  it('keeps honest claims about what the preview does and does not measure', () => {
-    expect(home).toContain('No AI traffic or search visibility is measured')
-    expect(home).toContain('Drafts stay drafts until they are approved')
-    expect(home).toContain('no browser approve button')
+  it('keeps the analytics section framed as visibility', () => {
+    expect(home).toContain('Understand how agents interact with your business')
+    expect(home).not.toMatch(/no browser approve button/i)
   })
 
   it('marks retained pilot funnel labels as history with no live emitter', () => {

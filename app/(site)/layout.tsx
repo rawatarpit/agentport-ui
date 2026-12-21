@@ -71,9 +71,8 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
             <div className="flex flex-col gap-3">
               <p className="font-ap-mono text-[11px] uppercase tracking-[0.14em] text-[#94A3B8]">AgentPort</p>
               <p className="max-w-xs text-[14px] leading-7 text-[#94A3B8]">
-                Draft is never live. unknown is never healthy.
+                Built for controlled agent access.
               </p>
-              <p className="max-w-xs text-[12px] leading-6 text-[#7C8CA5]">No live totals here.</p>
             </div>
           </div>
         </div>

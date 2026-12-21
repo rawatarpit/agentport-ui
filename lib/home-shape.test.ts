@@ -160,14 +160,8 @@ describe('homepage honesty guards remain intact', () => {
     expect(prose).not.toMatch(/onClick\s*=/i)
   })
 
-  it('keeps the unknown-not-healthy boundary visible', () => {
-    expect(home).toMatch(/Unknown stays unknown/i)
-    expect(home).toMatch(/Approval is not execution/i)
-  })
-
-  it('keeps the approval-vs-execution boundary visible', () => {
-    expect(home).toMatch(/Approval is not execution/i)
-    expect(home).toMatch(/outcome is recorded separately/i)
+  it('keeps approval wording factual', () => {
+    expect(home).toMatch(/Approval allows a request to continue under the rules you define/i)
   })
 
   it('does not claim AI traffic or search visibility measurement', () => {

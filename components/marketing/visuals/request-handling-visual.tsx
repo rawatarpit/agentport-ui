@@ -72,7 +72,7 @@ export function RequestHandlingVisual() {
       </div>
 
       <p className="mt-5 border-t border-[#EDF1F5] pt-4 text-[12px] leading-6 text-[#64748B]">
-        <span className="font-medium text-[#475569]">Note:</span> Approval is not execution. The outcome is recorded after the execution attempt.
+        Each request follows the rules the business defines.
       </p>
     </div>
   )

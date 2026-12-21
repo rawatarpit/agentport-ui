@@ -13,7 +13,7 @@ export function VisibilityVisual() {
         <div>
           <p className="font-ap-mono text-[11px] uppercase tracking-[0.14em] text-[#64748B]">Observed activity</p>
           <p className="mt-2 max-w-[560px] text-[14px] leading-7 text-[#64748B]">
-            Records show what was observed. Unknown stays unknown.
+            A clear record of how information and requests were handled.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -46,8 +46,7 @@ export function VisibilityVisual() {
       </div>
 
       <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[12px] leading-6 text-[#64748B]">
-        <p>This illustration shows record types, not live customer activity or measured totals.</p>
-        <p className="text-[#5F6F86]">Approval is not execution.</p>
+        <p>Illustrative record types.</p>
       </div>
     </div>
   )

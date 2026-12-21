@@ -48,13 +48,11 @@ export function RequestCoverage({ report }: { report: ResearchReport }) {
       </dl>
       {sources.length === 0 ? (
         <p className="mt-4 rounded-md border border-ink-line bg-ink/40 px-4 py-3 text-[12px] leading-relaxed text-bone-dim">
-          Unknown source coverage. No AI traffic or search visibility measurement is substituted for a missing
-          public row.
+          Unknown source coverage.
         </p>
       ) : null}
       <p className="mt-4 font-mono text-[11px] leading-relaxed text-bone-faint">
-        Computed from this request. No AI traffic or search visibility measurement. This is not an installation,
-        an approval, or a live capability claim.
+        Computed from this request.
       </p>
     </section>
   )

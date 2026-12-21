@@ -10,10 +10,11 @@ type PlatformLogo = {
 }
 
 const SECONDARY_PLATFORMS: PlatformLogo[] = [
-  { name: 'Claude', src: '/brands/claude.svg', alt: 'Claude by Anthropic logo', size: 32, className: 'right-[2%] top-[10%] h-[58px] w-[58px] sm:right-[0%] sm:top-[12%]', imgClassName: 'h-8 w-8' },
-  { name: 'Gemini', src: '/brands/gemini.svg', alt: 'Google Gemini logo', size: 32, className: 'left-[-1%] bottom-[18%] h-[56px] w-[56px] sm:left-[-2%] sm:bottom-[20%]', imgClassName: 'h-8 w-8' },
-  { name: 'Copilot', src: '/brands/copilot.svg', alt: 'Microsoft Copilot logo', size: 32, className: 'right-[4%] bottom-[8%] h-[56px] w-[56px] sm:right-[2%] sm:bottom-[10%]', imgClassName: 'h-8 w-8' },
-  { name: 'Perplexity', src: '/brands/perplexity.svg', alt: 'Perplexity logo', size: 30, className: 'left-[10%] top-[2%] h-[52px] w-[52px] sm:left-[8%] sm:top-[0%]', imgClassName: 'h-7 w-7' },
+  { name: 'Claude', src: '/brands/claude.webp', alt: 'Claude logo', size: 32, className: 'right-[2%] top-[10%] h-[58px] w-[58px] sm:right-[0%] sm:top-[12%]', imgClassName: 'h-8 w-8' },
+  { name: 'Gemini', src: '/brands/gemini.webp', alt: 'Gemini logo', size: 32, className: 'left-[-1%] bottom-[18%] h-[56px] w-[56px] sm:left-[-2%] sm:bottom-[20%]', imgClassName: 'h-8 w-8' },
+  { name: 'Copilot', src: '/brands/copilot.webp', alt: 'Microsoft Copilot logo', size: 32, className: 'right-[4%] bottom-[8%] h-[56px] w-[56px] sm:right-[2%] sm:bottom-[10%]', imgClassName: 'h-8 w-8' },
+  { name: 'Grok', src: '/brands/grok.webp', alt: 'Grok logo', size: 30, className: 'left-[10%] top-[2%] h-[52px] w-[52px] sm:left-[8%] sm:top-[0%]', imgClassName: 'h-7 w-7' },
+  { name: 'Muse', src: '/brands/muse.webp', alt: 'Muse logo', size: 28, className: 'left-[42%] top-[-2%] hidden h-[50px] w-[50px] -translate-x-1/2 lg:flex', imgClassName: 'h-7 w-7' },
 ]
 
 function LogoFloat({ platform }: { platform: PlatformLogo }) {
@@ -42,12 +43,12 @@ export function HeroChatVisual() {
         <LogoFloat key={platform.name} platform={platform} />
       ))}
 
-      <div className="mb-4 flex items-center justify-center gap-3 lg:hidden" aria-label="AI systems people use">
+      <div className="mb-4 flex flex-wrap items-center justify-center gap-3 lg:hidden" aria-label="AI systems people use">
         <div className="flex h-12 w-12 items-center justify-center rounded-[14px] border border-[#D7E1F3] bg-white">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brands/openai.svg" alt="OpenAI logo" width={28} height={28} className="h-7 w-7 object-contain" loading="eager" decoding="async" />
+          <img src="/brands/openai.webp" alt="ChatGPT logo" width={28} height={28} className="h-7 w-7 object-contain" loading="eager" decoding="async" />
         </div>
-        {SECONDARY_PLATFORMS.map((platform) => (
+        {SECONDARY_PLATFORMS.filter((p) => p.name !== 'Muse').map((platform) => (
           <div key={platform.name} className="flex h-10 w-10 items-center justify-center rounded-[12px] border border-[#E3E8EF] bg-white/95">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={platform.src} alt={platform.alt} width={24} height={24} className="h-6 w-6 object-contain" loading="eager" decoding="async" />
@@ -60,7 +61,7 @@ export function HeroChatVisual() {
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-[12px] border border-[#E3E8EF] bg-[#F7F8FA]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/brands/openai.svg" alt="OpenAI logo" width={24} height={24} className="h-6 w-6 object-contain" loading="eager" decoding="async" />
+              <img src="/brands/openai.webp" alt="ChatGPT logo" width={24} height={24} className="h-6 w-6 object-contain" loading="eager" decoding="async" />
             </div>
             <div>
               <p className="text-[14px] font-semibold text-[#101827]">ChatGPT</p>

@@ -90,11 +90,10 @@ describe('marketing motion stays truthful and cheap', () => {
     expect(faq).not.toContain('onClick')
   })
 
-  it('keeps the analytics section honest about unknown state', () => {
+  it('keeps the analytics section factual and non-live', () => {
     const src = read('components/marketing/visuals/visibility-visual.tsx')
-    expect(src).toContain('Unknown stays unknown')
     expect(src).toContain('Recorded outcomes')
-    expect(src).not.toMatch(/Live now|Active now|real[- ]time|sample metrics/i)
+    expect(src).not.toMatch(/Live now|Active now|real[- ]time|sample metrics|live customer activity|measured totals/i)
   })
 
   it('keeps the nav scroll state visual only', () => {

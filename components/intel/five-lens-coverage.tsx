@@ -97,8 +97,7 @@ export function FiveLensCoverage({ report }: { report?: ResearchReport | null })
         <p className="mt-2 max-w-[85ch] text-[12.5px] leading-relaxed text-bone-dim">
           Every lens states its source, publication or reporting date, queried geography, definition and
           limitations. Crawler activity, assistant usage, AI-referred traffic, autonomous agent interactions
-          and transactions are separate evidence types; none is converted into another. No AI traffic or
-          search visibility measurement is claimed here.
+          and transactions are separate evidence types; none is converted into another.
         </p>
         <ul className="mt-3 grid gap-2 text-[12px] leading-relaxed text-bone-dim sm:grid-cols-2">
           <li>
