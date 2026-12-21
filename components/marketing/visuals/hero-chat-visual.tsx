@@ -51,18 +51,15 @@ export function HeroChatVisual() {
 
   return (
     <div className="relative mx-auto w-full max-w-[1180px]">
-      <div className="pointer-events-none absolute -left-8 top-8 h-64 w-64 rounded-full bg-[#DCE8FF]/70 blur-3xl" aria-hidden="true" />
-      <div className="pointer-events-none absolute right-0 top-24 h-72 w-72 rounded-full bg-[#E9F1FF] blur-3xl" aria-hidden="true" />
-      <div className="pointer-events-none absolute bottom-0 left-1/3 h-48 w-48 rounded-full bg-[#F2F7FF] blur-3xl" aria-hidden="true" />
-
-      <div className="relative overflow-hidden rounded-[32px] border border-[#D9E3F2] bg-[linear-gradient(180deg,#FFFFFF_0%,#F8FAFF_100%)] p-4 sm:p-6 lg:p-7">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E6EBF3] pb-4">
+      <div className="pointer-events-none absolute inset-x-10 -top-10 h-40 rounded-full bg-[#E8EEF9]/70 blur-3xl" aria-hidden="true" />
+      <div className="relative overflow-hidden rounded-[28px] border border-[#D7DFEA] bg-white p-4 sm:p-6 lg:p-7">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E6EBF2] pb-4">
           <div className="flex items-center gap-3">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#D7E2F6] bg-white px-3 py-1.5 font-ap-mono text-[10px] uppercase tracking-[0.1em] text-[#3157D5]">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#D9E2EF] bg-[#F8FAFC] px-3 py-1.5 font-ap-mono text-[10px] uppercase tracking-[0.1em] text-[#3157D5]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#4F7DF0] ap-pulse-soft" aria-hidden="true" />
               Example flow
             </span>
-            <span className="text-[13px] text-[#64748B]">From question to controlled action</span>
+            <span className="text-[13px] text-[#64748B]">From request to controlled outcome</span>
           </div>
           <div className="flex flex-wrap gap-2">
             {FLOWS.map((item) => (
@@ -73,7 +70,7 @@ export function HeroChatVisual() {
                 className={`rounded-full px-3.5 py-2 text-[12px] font-medium transition-colors duration-200 ${
                   activeId === item.id
                     ? 'bg-[#101827] text-white'
-                    : 'border border-[#E3E8EF] bg-white text-[#475569] hover:border-[#C9D7F3] hover:text-[#101827]'
+                    : 'border border-[#DCE4EE] bg-white text-[#475569] hover:border-[#BFCDE3] hover:text-[#101827]'
                 }`}
               >
                 {item.label}
@@ -84,7 +81,7 @@ export function HeroChatVisual() {
 
         <div className="mt-6 grid gap-4 lg:grid-cols-[1fr_auto_0.95fr_auto_1fr] lg:items-stretch">
           {/* Agent side */}
-          <div className="ap-hover-lift rounded-[26px] border border-[#E3E8EF] bg-white p-5">
+          <div className="rounded-[24px] border border-[#E3E8EF] bg-[#FCFCFD] p-5">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-[14px] bg-[#F6F7F9] ring-1 ring-[#E5E7EB]">
@@ -96,15 +93,15 @@ export function HeroChatVisual() {
                   <p className="text-[12px] text-[#6B7280]">On behalf of a customer</p>
                 </div>
               </div>
-              <span className="rounded-full bg-[#F3F6FA] px-2.5 py-1 font-ap-mono text-[10px] uppercase tracking-[0.08em] text-[#64748B]">Request</span>
+              <span className="rounded-full border border-[#E3E8EF] bg-white px-2.5 py-1 font-ap-mono text-[10px] uppercase tracking-[0.08em] text-[#64748B]">Request</span>
             </div>
 
-            <div className="mt-5 rounded-[20px] rounded-br-[6px] bg-[#F3F4F6] px-4 py-4">
+            <div className="mt-5 rounded-[18px] border border-[#E8EBF0] bg-white px-4 py-4">
               <p className="font-ap-mono text-[10px] uppercase tracking-[0.08em] text-[#64748B]">Customer asks</p>
               <p className="mt-2 text-[15px] leading-7 text-[#172033]">“{flow.question}”</p>
             </div>
 
-            <div className="mt-4 rounded-[16px] border border-[#E8EDF4] bg-[#FBFCFE] px-4 py-3">
+            <div className="mt-4 rounded-[14px] border border-[#EDF1F5] bg-[#F8FAFC] px-4 py-3">
               <div className="flex items-center gap-2">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#94A3B8]" aria-hidden="true" />
                 <p className="text-[13px] text-[#475569]">{flow.agent}</p>
@@ -132,7 +129,7 @@ export function HeroChatVisual() {
           </div>
 
           {/* AgentPort center */}
-          <div className="ap-float-slow relative rounded-[28px] border border-[#3C5A96] bg-[linear-gradient(180deg,#182744_0%,#111B2F_100%)] p-5 text-white sm:p-6">
+          <div className="relative rounded-[24px] border border-[#31476E] bg-[linear-gradient(180deg,#16243C_0%,#101A2D_100%)] p-5 text-white sm:p-6">
             <div className="absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-[#7FA0EA]/70 to-transparent" aria-hidden="true" />
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-center gap-3">
@@ -144,12 +141,12 @@ export function HeroChatVisual() {
                   <p className="mt-1 text-[12px] text-[#9CB4F0]">Control layer</p>
                 </div>
               </div>
-              <span className="rounded-full border border-[#36548F] bg-[#17243D] px-2.5 py-1 font-ap-mono text-[10px] uppercase tracking-[0.08em] text-[#9CB4F0]">Your rules</span>
+              <span className="rounded-full border border-[#3A5686] bg-[#17243D] px-2.5 py-1 font-ap-mono text-[10px] uppercase tracking-[0.08em] text-[#B7CCF2]">Your rules</span>
             </div>
 
             <div className="mt-6 space-y-3">
               {flow.checks.map((check) => (
-                <div key={check.label} className="flex items-center justify-between gap-4 rounded-[16px] border border-[#2E4572] bg-[#141E33] px-4 py-3">
+                <div key={check.label} className="flex items-center justify-between gap-4 rounded-[14px] border border-[#2D4268] bg-[#131D31] px-4 py-3">
                   <div className="flex items-center gap-3">
                     <span className="h-2 w-2 rounded-full bg-[#7FA7FF] ap-pulse-soft" aria-hidden="true" />
                     <span className="text-[13px] text-[#DCE8FF]">{check.label}</span>
@@ -159,7 +156,7 @@ export function HeroChatVisual() {
               ))}
             </div>
 
-            <div className="mt-5 rounded-[16px] border border-[#2A3A5C] bg-[#0F1728] px-4 py-4">
+            <div className="mt-5 rounded-[14px] border border-[#2A3A5C] bg-[#0F1728] px-4 py-4">
               <div className="flex items-center justify-between gap-3">
                 <p className="font-ap-mono text-[10px] uppercase tracking-[0.08em] text-[#8FAFEA]">Outcome</p>
                 <span className="rounded-full bg-[#1B2B4A] px-2.5 py-1 font-ap-mono text-[10px] uppercase tracking-[0.08em] text-[#D7E4FF]">{flow.outcome}</span>
@@ -188,16 +185,16 @@ export function HeroChatVisual() {
           </div>
 
           {/* Business side */}
-          <div className="ap-hover-lift rounded-[26px] border border-[#D7E4D9] bg-[#FCFEFC] p-5">
+          <div className="rounded-[24px] border border-[#D9E5DC] bg-[#FCFEFC] p-5">
             <div className="flex items-center justify-between gap-3">
               <div>
                 <p className="font-ap-mono text-[11px] uppercase tracking-[0.14em] text-[#3E7B58]">Your business</p>
                 <p className="mt-2 text-[18px] font-medium tracking-[-0.01em] text-[#101827]">{flow.resultTitle}</p>
               </div>
-              <span className="rounded-full border border-[#D5E6DA] bg-[#F3FAF6] px-2.5 py-1 font-ap-mono text-[10px] uppercase tracking-[0.08em] text-[#3E7B58]">Controlled</span>
+              <span className="rounded-full border border-[#D5E6DA] bg-[#F4FAF7] px-2.5 py-1 font-ap-mono text-[10px] uppercase tracking-[0.08em] text-[#3E7B58]">Controlled</span>
             </div>
 
-            <div className="mt-5 rounded-[18px] border border-[#DCEADF] bg-white px-4 py-4">
+            <div className="mt-5 rounded-[16px] border border-[#DEEAE1] bg-white px-4 py-4">
               <p className="text-[14px] leading-7 text-[#334155]">{flow.result}</p>
             </div>
 

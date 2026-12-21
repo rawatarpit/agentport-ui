@@ -2058,15 +2058,15 @@ body:has([data-public]) {
 /* Marketing visual effects: compositor-only, disabled by existing reduced-motion rule. */
 @keyframes ap-float {
   0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-6px); }
+  50% { transform: translateY(-4px); }
 }
 @keyframes ap-float-slow {
   0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-4px); }
+  50% { transform: translateY(-2px); }
 }
 @keyframes ap-pulse-soft {
-  0%, 100% { opacity: 0.45; transform: scale(1); }
-  50% { opacity: 1; transform: scale(1.15); }
+  0%, 100% { opacity: 0.35; transform: scale(1); }
+  50% { opacity: 0.9; transform: scale(1.08); }
 }
 @keyframes ap-dash {
   to { stroke-dashoffset: -24; }
@@ -2077,29 +2077,29 @@ body:has([data-public]) {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .ap-float { animation: ap-float 5.5s ease-in-out infinite; }
-  .ap-float-slow { animation: ap-float-slow 7s ease-in-out infinite; }
-  .ap-float-delay { animation-delay: 1.2s; }
-  .ap-pulse-soft { animation: ap-pulse-soft 2.4s ease-in-out infinite; }
-  .ap-dash { animation: ap-dash 1.8s linear infinite; }
-  .ap-shimmer-x { animation: ap-shimmer-x 2.8s ease-in-out infinite; }
+  .ap-float { animation: ap-float 7s ease-in-out infinite; }
+  .ap-float-slow { animation: ap-float-slow 9s ease-in-out infinite; }
+  .ap-float-delay { animation-delay: 1.5s; }
+  .ap-pulse-soft { animation: ap-pulse-soft 2.8s ease-in-out infinite; }
+  .ap-dash { animation: ap-dash 2.4s linear infinite; }
+  .ap-shimmer-x { animation: ap-shimmer-x 3.4s ease-in-out infinite; }
 }
 
 .ap-hover-lift {
-  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease, background-color 220ms ease, opacity 220ms ease;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), border-color 260ms ease, background-color 260ms ease, opacity 260ms ease;
 }
 @media (hover: hover) {
   .ap-hover-lift:hover {
-    transform: translateY(-3px);
+    transform: translateY(-2px);
   }
 }
 .ap-hover-glow {
-  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease, background-color 220ms ease;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), border-color 260ms ease, background-color 260ms ease;
 }
 @media (hover: hover) {
   .ap-hover-glow:hover {
-    transform: translateY(-2px);
-    border-color: #9DB7EE;
-    background-color: #F8FAFF;
+    transform: translateY(-1px);
+    border-color: #B7CBEF;
+    background-color: #FBFCFF;
   }
 }
