@@ -14,9 +14,21 @@ export function IndustryIntelligenceVisual() {
             </p>
           </div>
           <div className="hidden rounded-[16px] border border-[#E3E8EF] bg-[#F8FAFC] px-4 py-3 sm:block">
-            <p className="font-ap-mono text-[10px] uppercase tracking-[0.1em] text-[#64748B]">Status</p>
+            <p className="font-ap-mono text-[10px] uppercase tracking-[0.1em] text-[#64748B]">Preview</p>
             <p className="mt-2 text-[13px] font-medium text-[#101827]">Public-source brief</p>
           </div>
+        </div>
+
+        <div className="mt-5 flex flex-wrap gap-2">
+          <span className="rounded-full border border-[#D7E2F6] bg-[#F4F8FF] px-3 py-1.5 font-ap-mono text-[10px] uppercase tracking-[0.08em] text-[#3157D5]">
+            Public sources
+          </span>
+          <span className="rounded-full border border-[#E3E8EF] bg-[#F8FAFC] px-3 py-1.5 font-ap-mono text-[10px] uppercase tracking-[0.08em] text-[#64748B]">
+            Dated
+          </span>
+          <span className="rounded-full border border-[#E3E8EF] bg-[#F8FAFC] px-3 py-1.5 font-ap-mono text-[10px] uppercase tracking-[0.08em] text-[#64748B]">
+            Unknowns marked
+          </span>
         </div>
 
         <div className="mt-6 grid gap-6 sm:grid-cols-[0.85fr_1.15fr]">

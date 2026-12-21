@@ -48,6 +48,13 @@ export function BusinessCapabilitiesVisual() {
               </div>
             </div>
           ))}
+          <div className="flex flex-wrap items-center gap-2 rounded-[14px] border border-[#DCE6F7] bg-[#F8FAFF] px-4 py-3 font-ap-mono text-[10px] uppercase tracking-[0.08em] text-[#3157D5]">
+            <span>Request</span>
+            <span aria-hidden="true">→</span>
+            <span>Policy check</span>
+            <span aria-hidden="true">→</span>
+            <span>Allowed / confirm / refuse</span>
+          </div>
           <p className="pt-2 text-[12px] leading-6 text-[#64748B]">
             Capabilities depend on what the business exposes and the rules it sets.
           </p>

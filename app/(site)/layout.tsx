@@ -44,7 +44,10 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
         <div className="ap-container grid gap-10 py-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:py-14">
           <div className="max-w-md">
             <AgentPortLogo size={30} tone="dark" />
-            <p className="mt-5 text-[15px] leading-7 text-[#CBD5E1]">
+            <p className="mt-5 font-ap-mono text-[11px] uppercase tracking-[0.14em] text-[#7FA0EA]">
+              Controlled access layer
+            </p>
+            <p className="mt-3 text-[15px] leading-7 text-[#CBD5E1]">
               A controlled access layer for businesses making selected information and supported capabilities
               available to compatible AI agents.
             </p>
@@ -70,6 +73,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
               <p className="max-w-xs text-[14px] leading-7 text-[#94A3B8]">
                 Draft is never live. unknown is never healthy.
               </p>
+              <p className="max-w-xs text-[12px] leading-6 text-[#7C8CA5]">No live totals here.</p>
             </div>
           </div>
         </div>
