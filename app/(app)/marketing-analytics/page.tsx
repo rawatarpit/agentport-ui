@@ -184,19 +184,18 @@ export default function MarketingAnalyticsPage() {
     }
   }, [])
 
+  const header = (
+    <PageHeader
+      eyebrow="Marketing & Sales"
+      title="Agent traffic and demand"
+      description="Where agents come from, what they ask for, and what converts. Counts and agent names only; parameters are never projected. A declared name is not verified identity."
+    />
+  )
+
   if (loading) {
     return (
       <div className="space-y-6">
-        <PageHeader
-          eyebrow="Marketing & Sales"
-          title="Agent traffic and demand"
-          description="Where agents come from, what they ask for, and what converts."
-          actions={
-            <Link href="/analytics" className="btn">
-              Agent-level evidence
-            </Link>
-          }
-        />
+        {header}
         <div className="panel p-6">
           <p className="label">Evidence</p>
           <p className="mt-2 font-mono text-[12px] text-bone-faint">Reading the ledger…</p>
@@ -208,16 +207,7 @@ export default function MarketingAnalyticsPage() {
   if (failed || !data) {
     return (
       <div className="space-y-6">
-        <PageHeader
-          eyebrow="Marketing & Sales"
-          title="Agent traffic and demand"
-          description="Where agents come from, what they ask for, and what converts."
-          actions={
-            <Link href="/analytics" className="btn">
-              Agent-level evidence
-            </Link>
-          }
-        />
+        {header}
         <div className="panel p-6">
           <p className="label">Evidence</p>
           <p className="mt-2 text-[14px] leading-relaxed text-bone-dim">
@@ -230,16 +220,7 @@ export default function MarketingAnalyticsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        eyebrow="Marketing & Sales"
-        title="Agent traffic and demand"
-        description="Where agents come from, what they ask for, and what converts — so you can see which capabilities drive business and where traffic drops off. Counts and agent names only; parameters are never projected. A declared name is not verified identity."
-        actions={
-          <Link href="/analytics" className="btn">
-            Agent-level evidence
-          </Link>
-        }
-      />
+      {header}
 
       {/* KPI row */}
       <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

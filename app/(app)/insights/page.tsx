@@ -1,5 +1,4 @@
 import Link from 'next/link'
-import { SavedReports } from '@/components/insights/saved-reports'
 import { HostedResearch } from '@/components/insights/hosted-research'
 import { StudyWorkbench } from '@/components/intel/study-workbench'
 import { Callout } from '@/components/ui/callout'
@@ -26,7 +25,7 @@ export default async function InsightsPage() {
     readTenantResearchProfile(),
     Promise.resolve(getIntelligenceEngineStatus()),
   ])
-  const { tenantId, profile, metadataFound, readFailed, savedReportAccess } = profileRead
+  const { tenantId, profile, metadataFound, readFailed } = profileRead
   const custody = await requireSharedCustodyForTenant(tenantId ?? '')
 
   return (
@@ -34,17 +33,7 @@ export default async function InsightsPage() {
       <PageHeader
         eyebrow="Intelligence"
         title="Your research starting point"
-        description="Profile facts you submitted, opportunities interpreted from them, and a public-surface scan. No score on this page is a claim that an agent capability is live."
-        actions={
-          <>
-            <Link href="/intelligence" className="btn btn-primary">
-              Open public research
-            </Link>
-            <Link href="/assessment" className="btn">
-              Run an assessment
-            </Link>
-          </>
-        }
+        description="Profile facts you submitted, opportunities interpreted from them, and a public-surface scan."
       />
 
       <IntelligenceStateStrip state={readFailed ? 'unavailable' : 'unresearched'} />
@@ -74,10 +63,6 @@ export default async function InsightsPage() {
                 No verified shared-tier custody entitlement is available for this workspace. No research category,
                 geography, or interpretation note is sent to the hosted worker. Enterprise workspaces receive
                 aggregates only.
-              </p>
-              <p className="mt-2">
-                If this workspace is on the shared tier, an administrator must enable hosted research through the
-                verified backend entitlement check. Public research and saved snapshots remain available.
               </p>
               <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.12em] text-bone-faint">
                 {custody.code} · checked {custody.checkedAt}
@@ -155,13 +140,6 @@ export default async function InsightsPage() {
           </p>
         </Link>
       </section>
-
-      <Section
-        title="Save this snapshot"
-        description="Durable, tenant-scoped snapshots of the report shown above. The body is generated on the server when you save."
-      >
-        <SavedReports profile={profile} tenantId={tenantId} access={savedReportAccess} />
-      </Section>
 
       <OperateLinks />
     </div>

@@ -86,16 +86,6 @@ export default async function GoLivePage() {
               : 'Put your agent to work'
         }
         description="Seven steps, one order. A draft stays a draft until you Apply it, and an Applied config stays a claim until the governor serves it. Nothing on this page enforces anything itself."
-        actions={
-          <>
-            <Link href="/map" className="btn btn-secondary">
-              Map routes
-            </Link>
-            <Link href="/rules" className="btn btn-secondary">
-              Set rules
-            </Link>
-          </>
-        }
       />
 
       <EnforcingPanel draftLabel={draftLabel} />

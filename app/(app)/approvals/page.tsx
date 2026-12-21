@@ -62,17 +62,16 @@ export default async function ApprovalsPage() {
       <PageHeader
         eyebrow="The human gate"
         title="Waiting on you"
-        description="Writes an agent wanted but policy would not authorise unattended. Shown read-only: none of these have run. A held request is a request authorised to wait, not one that already executed."
-        actions={
-          <Link href="/go-live#rules" className="btn btn-secondary">
-            Review the rules
-          </Link>
-        }
+        description="Writes an agent wanted but policy would not authorise unattended. Shown read-only: none of these have run."
       />
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <Badge tone="idle">durable queue</Badge>
         <p className="font-mono text-[11px] text-bone-faint">
           member-scoped holds — commit with agent-port approve, merchant-side
+        </p>
+        <p className="w-full text-[12px] leading-relaxed text-bone-dim">
+          {DECISION_OWNER} Opening the reference is not approval. Approval re-runs evaluation at commit;
+          a kill switch or smaller session can still deny it.
         </p>
       </div>
 
@@ -100,19 +99,14 @@ export default async function ApprovalsPage() {
                   : 'neutral'
             return (
             <li key={p.requestId} className="panel-strong p-5 shadow-card transition-colors duration-200 ease-quint">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-[12px] text-bone">{p.capability}</span>
-                    <Badge tone="held">held, not executed</Badge>
-                  </div>
-                  <p className="mt-2 font-display text-[17px] font-semibold leading-tight tracking-[-0.02em] text-bone-dim">
-                    Held for approval — awaiting a human decision.
-                  </p>
-                </div>
+              <div className="flex items-center gap-2">
+                <span className="font-mono text-[12px] text-bone">{p.capability}</span>
+                <Badge tone={p.expiredHold ? 'deny' : 'held'}>
+                  {p.expiredHold ? 'expired — re-request required' : 'held, not executed'}
+                </Badge>
               </div>
 
-              <dl className="mt-4 grid gap-x-8 gap-y-1 border-t border-ink-line pt-4 text-[13px] sm:grid-cols-3">
+              <dl className="mt-4 grid gap-x-8 gap-y-1 border-t border-ink-line pt-4 text-[13px] sm:grid-cols-2">
                 <div>
                   <dt className="label">Agent</dt>
                   <dd className="mt-1 text-[12px] text-bone-dim">
@@ -127,12 +121,6 @@ export default async function ApprovalsPage() {
                   <dt className="label">Rule that fired</dt>
                   <dd className="mt-1 font-mono text-[12px] text-bone-dim">{p.rule}</dd>
                 </div>
-                <div>
-                  <dt className="label">State</dt>
-                  <dd className="mt-1 text-bone-dim">
-                    {p.expiredHold ? 'expired — re-request required' : 'held, not executed'}
-                  </dd>
-                </div>
               </dl>
 
               <TechnicalDetails label="Ledger references">
@@ -141,13 +129,10 @@ export default async function ApprovalsPage() {
                 {p.heldRequestId ? <div>held {p.heldRequestId}</div> : null}
               </TechnicalDetails>
 
-              <div className="mt-4 flex flex-wrap items-center gap-2">
+              <div className="mt-4">
                 <Link href={`/approvals/confirm/${encodeURIComponent(p.requestId)}`} className="btn btn-secondary">
                   Review request
                 </Link>
-                <span className="self-center font-mono text-[11px] leading-relaxed text-bone-faint">
-                  {DECISION_OWNER} Opening the reference is not approval.
-                </span>
               </div>
             </li>
             )

@@ -60,17 +60,7 @@ export default async function PermissionsPage() {
       <PageHeader
         eyebrow="Operate"
         title="Permissions"
-        description="What the inventory permits, what is still a draft, and which writes require a human. This page only shows state — approvals and deployment happen through the hosted path."
-        actions={
-          <>
-            <Link href="/capabilities" className="btn">
-              Capability fields
-            </Link>
-            <Link href="/go-live" className="btn btn-primary">
-              Publish channel
-            </Link>
-          </>
-        }
+        description="What the inventory permits and what is still a draft."
       />
 
       <section className="grid gap-3 sm:grid-cols-2">
@@ -99,8 +89,8 @@ export default async function PermissionsPage() {
       </section>
 
       <Callout tone="info" title="Writes stay human-confirmed">
-        A write-bearing capability requires a human confirmation before the governed call runs. Nothing on this
-        screen approves a held request or changes a deployment.
+        A write-bearing capability needs a human confirmation before the governed call runs. Nothing here
+        approves a held request or changes a deployment; both happen through the hosted path.
       </Callout>
 
       <Section title="Capability inventory" description="Access mode and approval membership from durable rows. A tenant-level applied config cannot prove that a single capability is served.">
@@ -135,15 +125,7 @@ export default async function PermissionsPage() {
                     </p>
                   </div>
                   <div className="flex shrink-0 flex-wrap items-center gap-2">
-                    {access === 'write' ? <Chip tone="warn">human confirmation required</Chip> : null}
-                    <Chip
-                      tone={applied.state === 'unknown' ? 'neutral' : 'info'}
-                      title={
-                        applied.state === 'unknown'
-                          ? 'The approved inventory row was read, but the tenant-wide config state could not be read.'
-                          : 'Approved inventory membership is not evidence that the governor serves this capability.'
-                      }
-                    >
+                    <Chip tone={applied.state === 'unknown' ? 'neutral' : 'info'}>
                       {applied.state === 'unknown' ? 'approved; live membership unknown' : 'in approved inventory'}
                     </Chip>
                   </div>
@@ -167,7 +149,6 @@ export default async function PermissionsPage() {
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <Chip tone={cap.kind === 'write' ? 'warn' : 'neutral'}>{cap.kind} access</Chip>
-                  {cap.kind === 'write' ? <Chip tone="warn">human confirmation required</Chip> : null}
                   <StatusPill tone="draft">draft — not deployed</StatusPill>
                 </div>
               </li>

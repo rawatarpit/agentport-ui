@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import { WebsiteAssessmentCard } from '@/components/insights/website-assessment-card'
 import { PageHeader } from '@/components/ui/page-header'
 import { readTenantResearchProfile } from '@/lib/intelligence/profile'
@@ -13,12 +12,7 @@ export default async function ReadinessPage() {
       <PageHeader
         eyebrow="Intelligence"
         title="Readiness scan"
-        description="Inspect what your public website actually serves. This is a public-surface scan, not proof of live capability — the hosted governor authorises and records calls."
-        actions={
-          <Link href="/insights" className="btn">
-            Back to insights
-          </Link>
-        }
+        description="Inspect the public files and page signals your workspace website serves."
       />
       <WebsiteAssessmentCard website={profile.website} />
     </div>

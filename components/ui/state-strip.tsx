@@ -11,9 +11,9 @@ export function StateStrip({
   items: Array<{ term: string; value: string; tone: StatusTone; note?: ReactNode }>
 }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
       {items.map((item) => (
-        <div key={item.term} className="panel-muted p-5">
+        <div key={item.term} className="panel-muted p-4">
           <p className="label">{item.term}</p>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <StatusPill tone={item.tone}>{item.value}</StatusPill>

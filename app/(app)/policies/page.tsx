@@ -134,15 +134,11 @@ export default async function PoliciesPage() {
             <Badge tone="idle">unknown</Badge>
           )}
         </div>
-        <p className="mt-2 text-[12px] leading-relaxed text-bone-faint">
-          {applied.state === 'unknown'
-            ? 'The applied config could not be read, so the values below are unknown.'
-            : applied.state === 'none'
-              ? 'No config has been applied for this workspace; the values below are unknown.'
-              : appliedPolicy === undefined
-                ? `Config v${applied.version} is applied, but its policy body could not be read; the values below are unknown.`
-                : `Values below come from applied config v${applied.version}, the row the governor reads.`}
-        </p>
+        {applied.state === 'live' && appliedPolicy !== undefined ? (
+          <p className="mt-2 text-[12px] leading-relaxed text-bone-faint">
+            Values below come from applied config v{applied.version}, the row the governor reads.
+          </p>
+        ) : null}
         <dl className="mt-3 grid gap-x-8 gap-y-2 text-[13px] sm:grid-cols-2">
           <div className="flex justify-between gap-3 border-b border-ink-line/60 py-2">
             <dt className="text-bone-faint">Ask you first above</dt>

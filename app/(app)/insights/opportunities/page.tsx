@@ -36,22 +36,17 @@ export default async function OpportunitiesPage() {
       <PageHeader
         eyebrow="Intelligence"
         title="Opportunity map"
-        description="Ranking from your submitted profile only. These are hypotheses for discussion, not sourced demand evidence, revenue estimates or a forecast."
+        description="Ranked interpretations from the profile you submitted."
         actions={
-          <>
-            <Link href="/insights" className="btn">
-              Back to insights
-            </Link>
-            <Link href="/intelligence" className="btn btn-primary">
-              Public research
-            </Link>
-          </>
+          <Link href="/intelligence" className="btn">
+            Public research
+          </Link>
         }
       />
 
       <Callout tone="warning" title="Interpretation, not sourced demand">
-        Every row below is an interpretation of the profile you submitted. A filled-in field raises scoping
-        feasibility or timing; it never raises the evidence score. No market dataset is connected here.
+        Filled fields raise scoping feasibility or timing; they never raise the evidence score. No market dataset
+        is connected here.
       </Callout>
 
       {readFailed ? (
@@ -63,7 +58,7 @@ export default async function OpportunitiesPage() {
       {!profile.industry && !profile.website && !profile.subIndustry ? (
         <EmptyState
           title="No profile submitted yet"
-          body="The ranking shown below is generic because no industry, sector or website is recorded for this workspace. Submit a profile before treating any order as specific to your business."
+          body="No industry, sector or website is recorded, so the ranking below is generic."
           action={
             <Link href="/intelligence" className="btn">
               Build a research profile

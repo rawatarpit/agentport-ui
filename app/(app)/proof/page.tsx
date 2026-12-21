@@ -71,13 +71,7 @@ export default async function ProofPage() {
       <PageHeader
         eyebrow="Prove"
         title="Proof"
-        description="Four separate facts: applied config, served manifest, runtime push and recorded decisions. This page reads them; it does not decide, approve, publish or execute anything."
-        actions={
-          <>
-            <Link href="/go-live" className="btn btn-primary">Go live</Link>
-            <Link href="/ledger" className="btn btn-secondary">Full ledger</Link>
-          </>
-        }
+        description="Applied config, served manifest, runtime push and recorded decisions are separate facts. This page reads them; it does not decide, approve, publish or execute anything."
       />
 
       <Callout tone="info" title="Read before you act">
@@ -118,9 +112,7 @@ export default async function ProofPage() {
         <div className="panel-strong p-5 shadow-card transition-colors duration-200 ease-quint">
           <p className="label">Served manifest</p>
           <p className="mt-2 font-display text-[22px] font-semibold leading-tight tracking-[-0.035em] text-bone">unchecked until you ask</p>
-          <p className="mt-1 text-[12px] leading-relaxed text-bone-faint">
-            A live fetch is the only way to answer this; a stored row cannot answer it.
-          </p>
+          <p className="mt-1 text-[12px] leading-relaxed text-bone-faint">Only a live fetch answers this.</p>
         </div>
         <div className="panel-strong p-5 shadow-card transition-colors duration-200 ease-quint">
           <p className="label">Live push</p>
@@ -128,9 +120,7 @@ export default async function ProofPage() {
             {enforcing.status === 'live' ? 'live' : 'unknown'}
           </p>
           <p className="mt-1 text-[12px] leading-relaxed text-bone-faint">
-            {enforcing.status === 'live'
-              ? `Last push ${formatProofTime(enforcing.pushedAt)}.`
-              : enforcing.reason}
+            {enforcing.status === 'live' ? `Last push ${formatProofTime(enforcing.pushedAt)}.` : enforcing.reason}
           </p>
         </div>
         <div className="panel-strong p-5 shadow-card transition-colors duration-200 ease-quint">
@@ -138,9 +128,7 @@ export default async function ProofPage() {
           <p className="mt-2 font-display text-[24px] font-semibold leading-tight tracking-[-0.035em] tabular text-bone">
             {holdsRead.failed ? 'unknown' : holdsRead.rows.length}
           </p>
-          <p className="mt-1 text-[12px] leading-relaxed text-bone-faint">
-            Held requests in the latest 200 ledger rows. None has run while it is held.
-          </p>
+          <p className="mt-1 text-[12px] leading-relaxed text-bone-faint">Latest 200 ledger rows. Held is not executed.</p>
         </div>
       </section>
 

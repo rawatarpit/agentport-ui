@@ -70,12 +70,7 @@ export default async function AgentAnalyticsPage() {
       <PageHeader
         eyebrow="Operate"
         title="Agent analytics"
-        description="Ledger-derived counts and GA events are separate evidence families. Neither one is a claim that a capability is live."
-        actions={
-          <Link href="/analytics" className="btn">
-            Full evidence view
-          </Link>
-        }
+        description="Ledger-derived counts and GA events are separate evidence families. Neither is proof a capability is live."
       />
 
       <section className="grid gap-3 sm:grid-cols-3">

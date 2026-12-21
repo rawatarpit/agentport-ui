@@ -90,12 +90,7 @@ export default async function LedgerPage({
       <PageHeader
         eyebrow="Prove"
         title="Agent activity ledger"
-        description="An append-only record of decisions, including refusals and their rules. A refusal you cannot explain is a control the agent will route around. A name marked declared was supplied by the caller, not verified by us."
-        actions={
-          <Link href="/analytics" className="btn btn-secondary">
-            Read analytics
-          </Link>
-        }
+        description="Append-only decisions, including refusals and their rules. A name marked declared was supplied by the caller, not verified by us."
       />
 
       {failed ? (
@@ -154,11 +149,10 @@ export default async function LedgerPage({
               </section>
 
               <Callout tone="info" title="Reading agent names">
-                A <span className="font-medium text-bone">credential</span> name came from a credential this business
-                issued. A <span className="font-medium text-bone">declared</span> name was supplied by the caller and
-                is not verified identity. An <span className="font-medium text-bone">unidentified</span> caller
-                established no agent identity at all. Rows older than attribution read{' '}
-                <span className="font-medium text-bone">source unknown</span> rather than guessing.
+                <span className="font-medium text-bone">credential</span> came from a credential this business issued.
+                <span className="font-medium text-bone"> declared</span> was supplied by the caller and is not verified
+                identity. <span className="font-medium text-bone">unidentified</span> means no agent identity was
+                established. Older rows read <span className="font-medium text-bone">source unknown</span>.
               </Callout>
 
               <form method="get" className="panel-strong flex flex-col gap-3 p-4 shadow-card transition-colors duration-200 ease-quint sm:flex-row sm:items-end">
@@ -438,14 +432,10 @@ export default async function LedgerPage({
             </>
           )}
 
-          <div className="panel-muted space-y-2 p-5">
+          <div className="panel-muted p-5">
             <p className="font-mono text-[11px] leading-relaxed text-bone-faint">
-              Member-scoped reads — identity, decision, reason, rule, outcome and digest. Amounts, parameters and
-              evaluated figures are not projected: the console renders the decision, not the merchant request.
-            </p>
-            <p className="font-mono text-[11px] leading-relaxed text-bone-faint">
-              Entries are append-only, and there is no edit or delete path, because an audit trail that can be
-              changed is not an audit trail.
+              Member-scoped, append-only reads: identity, decision, reason, rule, outcome and digest. Amounts,
+              parameters and evaluated figures are not projected.
             </p>
           </div>
         </>

@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import { CapabilitiesEditor, type InventoryCap } from '@/components/capabilities-editor'
 import { PageHeader } from '@/components/ui/page-header'
 import { activeVersionFromRow } from '@/lib/publish-state'
@@ -90,17 +89,7 @@ export default async function CapabilitiesPage() {
       <PageHeader
         eyebrow="Discover"
         title="What agents can see"
-        description="Your capabilities in one list. Add an API or remove one and apply — the hosted governor serves the change on its next poll. No rebuild, no pull request. A catalogue entry alone is a description; only a mapped route can run."
-        actions={
-          <>
-            <Link href="/map" className="btn">
-              Scan site
-            </Link>
-            <Link href="/go-live" className="btn">
-              First-time setup
-            </Link>
-          </>
-        }
+        description="Your capabilities in one list."
       />
 
       {inventory === null ? (

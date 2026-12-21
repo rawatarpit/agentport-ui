@@ -54,11 +54,6 @@ export default async function ActivityPage() {
         eyebrow="Operate"
         title="Activity"
         description="Decision rows received from the hosted ledger. Parameters, amounts, evaluated figures, error text and request detail are not in this projection and are never shown here."
-        actions={
-          <Link href="/ledger" className="btn">
-            Full ledger
-          </Link>
-        }
       />
 
       {failed || rows.length === 0 ? (
@@ -104,8 +99,7 @@ export default async function ActivityPage() {
       )}
 
       <p className="font-mono text-[11px] text-bone-faint">
-        Reads use the session client and the tenant&apos;s RLS scope. A row here is a recorded decision, not proof
-        that a capability is live.
+        A row here is a recorded decision, not proof that a capability is live.
       </p>
     </div>
   )

@@ -206,16 +206,6 @@ export default async function InstallPage() {
         eyebrow="Installation"
         title="Install the discovery package"
         description="The merchant's repository serves discovery pointers. The hosted governor serves the authoritative manifest and decides every call. These instructions are not executed work."
-        actions={
-          <>
-            <Link href="/go-live" className="btn btn-primary">
-              Go live
-            </Link>
-            <Link href="/permissions" className="btn">
-              Review permissions
-            </Link>
-          </>
-        }
       />
 
       <Callout tone="info" title="Instructions and examples only">

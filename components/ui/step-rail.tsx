@@ -40,7 +40,7 @@ export function StepRail({ steps }: { steps: RailStep[] }) {
             <a
               href={s.href ?? `#${s.id}`}
               aria-current={s.state === 'current' ? 'step' : undefined}
-              className={`flex items-start gap-3 rounded-[20px] border px-3 py-3 transition-[transform,background-color,border-color] duration-200 ease-quint active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70 ${
+              className={`flex items-start gap-2 rounded-[18px] border px-3 py-2 transition-[transform,background-color,border-color] duration-200 ease-quint active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70 ${
                 s.state === 'current'
                   ? 'border-ring/40 bg-ring/[0.06]'
                   : 'border-transparent hover:border-ink-line hover:bg-surface-muted/60'

@@ -1,5 +1,4 @@
 // File: agentport‑ui/app/(app)/analytics/page.tsx
-import Link from 'next/link'
 import { AnalyticsView } from '@/components/analytics-view'
 import { EnforcingPanel } from '@/components/enforcing-panel'
 import { PageHeader } from '@/components/ui/page-header'
@@ -12,12 +11,7 @@ export default function AnalyticsPage() {
       <PageHeader
         eyebrow="Evidence"
         title="A week later"
-        description="See what agents asked for, what was refused or held, and what executed — by week, capability, and agent. Hover the chart or click a capability to filter. Counts and agent names only; parameters are never projected. A declared name is not verified identity."
-        actions={
-          <Link href="/ledger" className="btn">
-            Read the ledger
-          </Link>
-        }
+        description="What agents asked for, what was refused or held, and what executed. Counts and agent names only; parameters are never projected. A declared name is not verified identity."
       />
       <EnforcingPanel draftLabel="no draft open" />
       <AnalyticsView />

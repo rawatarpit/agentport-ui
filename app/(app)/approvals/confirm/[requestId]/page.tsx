@@ -137,11 +137,6 @@ export default async function ConfirmPage({
             approve or execute the request.
           </>
         }
-        actions={
-          <Link href="/approvals" className="btn btn-secondary">
-            Back to queue
-          </Link>
-        }
       />
 
       <div className="panel-strong flex flex-wrap items-start justify-between gap-3 p-5 shadow-card transition-colors duration-200 ease-quint sm:p-6">
@@ -162,21 +157,7 @@ export default async function ConfirmPage({
 
       <Callout tone={state.callout}>
         <p className="font-semibold">{state.summary}</p>
-        <p className="mt-2">
-          {view.state === 'pending' ? (
-            <>
-              The console has no connection to the hosted approval mechanism and cannot verify whether your
-              merchant-side command is available. If it is configured and running, the decision belongs there —
-              not on this page.
-            </>
-          ) : (
-            <>
-              The state shown comes only from the ledger rows read under your workspace. The console did not
-              approve, decline, or execute anything. Check your merchant environment for the authoritative
-              decision before acting again.
-            </>
-          )}
-        </p>
+        <p className="mt-2">The state shown comes only from the ledger rows read under your workspace.</p>
       </Callout>
 
       <section className="panel-strong space-y-4 p-5 shadow-card transition-colors duration-200 ease-quint sm:p-7">
@@ -255,25 +236,21 @@ export default async function ConfirmPage({
         <dl className="grid gap-x-8 gap-y-1 border-t border-ink-line pt-4 text-[13px] sm:grid-cols-3">
           <div>
             <dt className="label">Business purpose</dt>
-            <dd className="mt-1 text-[12px] text-bone-dim">
-              Not shown here — the detailed payload stays in the merchant execution environment and
-              never reaches this console.
-            </dd>
+            <dd className="mt-1 text-[12px] text-bone-dim">Not shown here</dd>
           </div>
           <div>
             <dt className="label">Target resource</dt>
-            <dd className="mt-1 text-[12px] text-bone-dim">
-              Not shown here — request parameters and evaluated figures are omitted from the console
-              projection by design (custody boundary).
-            </dd>
+            <dd className="mt-1 text-[12px] text-bone-dim">Not shown here</dd>
           </div>
           <div>
             <dt className="label">Credentials / secrets</dt>
-            <dd className="mt-1 text-[12px] text-bone-dim">
-              None — never displayed, never stored in this row.
-            </dd>
+            <dd className="mt-1 text-[12px] text-bone-dim">None</dd>
           </div>
         </dl>
+        <p className="text-[11px] leading-relaxed text-bone-faint">
+          Detailed payloads, parameters, evaluated figures and secrets stay in the merchant execution
+          environment; they are omitted from this projection.
+        </p>
       </section>
 
       <section className="panel-strong space-y-3 p-5 shadow-card transition-colors duration-200 ease-quint sm:p-7">
@@ -288,15 +265,13 @@ export default async function ConfirmPage({
             </div>
             <p className="font-mono text-[11px] leading-relaxed text-bone-dim max-w-[60ch]">
               Run this only in your merchant environment if that execution component is configured. This
-              console cannot verify its availability, submit the write, or confirm the outcome. Copying
-              the command is not approval.
+              console cannot verify its availability, submit the write, or confirm the outcome.
             </p>
           </>
         ) : (
           <p className="text-[13px] leading-relaxed text-bone-dim">
-            No approval action is offered here. The state above is already recorded in the ledger, and a
-            second approval command would not change it. Check the merchant environment if you need the
-            authoritative outcome.
+            No approval action is offered here. A second approval command would not change the recorded
+            state. Check the merchant environment for the authoritative outcome.
           </p>
         )}
       </section>

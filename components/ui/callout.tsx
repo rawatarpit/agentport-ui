@@ -36,7 +36,7 @@ export function Callout({
 }) {
   return (
     <div
-      className={`rounded-[22px] border p-5 sm:p-6 ${TONES[tone]}`}
+      className={`rounded-[18px] border p-4 sm:p-5 ${TONES[tone]}`}
       role={tone === 'warning' || tone === 'danger' ? 'alert' : 'status'}
     >
       {title ? (

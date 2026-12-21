@@ -308,6 +308,10 @@ export default async function FunnelPage() {
     ...ACQUISITION_COPY[event_type],
   }))
 
+  // Historical pilot cards repeat the same caveat; one line keeps the fact
+  // without five near-identical tiles.
+  const liveAcquisition = acquisition.filter((card) => !card.event_type.startsWith('pilot_'))
+
   const firstWriteApprovedAt = activationEvents.find((e) => e.event_kind === 'approved')?.first_at ?? null
   const firstWriteExecutedAt = activationEvents.find((e) => e.event_kind === 'executed')?.first_at ?? null
   const firstDenyAt = activationEvents.find((e) => e.event_kind === 'denied')?.first_at ?? null
@@ -323,11 +327,6 @@ export default async function FunnelPage() {
         eyebrow="Funnel"
         title="Acquisition and activation"
         description="Every number comes from a stored row. When no row exists, the metric reads as unknown — never zero. Conversion percentages are not shown until the underlying definitions are verified."
-        actions={
-          <Link href="/insights" className="btn">
-            Back to insights
-          </Link>
-        }
       />
 
       {!hasAnyData ? (
@@ -344,7 +343,7 @@ export default async function FunnelPage() {
 
       <Section title="Acquisition" description="Raw event counts at each funnel stage. Counts are grouped per allowlisted event type; a page reload may generate a new event row for client-emitted events. Server-emitted milestone events use deterministic ids to avoid duplicates on reload.">
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {acquisition.map((card) => (
+          {liveAcquisition.map((card) => (
             <div className="panel p-5" key={card.event_type}>
               <p className="label">{card.label}</p>
               <p className="mt-2 font-display text-[24px] font-semibold text-bone">
@@ -354,6 +353,10 @@ export default async function FunnelPage() {
             </div>
           ))}
         </div>
+        <p className="mt-3 font-mono text-[11px] leading-relaxed text-bone-faint">
+          Historical pilot events are folded into this line: requests, section views and form submissions were
+          recorded before the public pilot path was removed. No new events are emitted.
+        </p>
       </Section>
 
       <Section title="Activation" description="Product activation events from the governor's analytics. First occurrence per event kind; null means no event of that kind has been recorded.">
@@ -417,12 +420,6 @@ export default async function FunnelPage() {
           neither is the same as browser-emitted acquisition telemetry. Marketing
           &amp; Sales reads ledger views separately; it does not turn client
           events into merchant decisions.
-        </p>
-        <p className="mt-2 text-[13px] leading-relaxed text-bone-dim">
-          Conversion percentages are intentionally not shown. A percentage
-          requires a verified denominator (e.g. &quot;of visitors who viewed
-          intelligence, how many signed up?&quot;), and the definitions are still
-          being validated against stored rows.
         </p>
       </div>
     </div>

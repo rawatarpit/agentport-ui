@@ -28,11 +28,6 @@ export default function ConnectPage({
         eyebrow="Diagnostics"
         title="Connect and inspect"
         description="The GitHub install surface and its failure reasons. Nothing here decides policy or publishes anything; the canonical journey is Go live."
-        actions={
-          <Link href="/go-live" className="btn btn-primary">
-            Open go-live
-          </Link>
-        }
       />
 
       {reason ? (
