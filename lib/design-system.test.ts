@@ -117,3 +117,31 @@ describe('KPI cards admit an unread value', () => {
     expect(source).toMatch(/value\s*===\s*null\s*\?\s*'text-bone-faint'/)
   })
 })
+
+describe('console shell stays simple without losing truth', () => {
+  const sidebar = read('components/sidebar.tsx')
+  const topbar = read('components/topbar.tsx')
+
+  it('keeps every group reachable but shows one description at a time', () => {
+    expect(sidebar).toContain('CONSOLE_NAV.map((group) =>')
+    expect(sidebar).toContain('open={group.id === currentSection}')
+    expect(sidebar).toContain('{group.description}')
+    // The old always-on summary count is gone; a count is not a truth signal.
+    expect(sidebar).not.toContain('{group.items.length}')
+  })
+
+  it('keeps the publish tri-state and one forward action in the topbar', () => {
+    for (const label of ['Unknown', 'Applied', 'Not applied']) {
+      expect(topbar).toContain(label)
+    }
+    expect(topbar).toContain('Check status')
+    expect(topbar).toContain('Sign out')
+  })
+
+  it('does not fetch GitHub connection state into the topbar', () => {
+    // Install state stays on the Connect and Install pages, not in the nav.
+    expect(topbar).not.toContain('/api/github/installations')
+    expect(topbar).not.toContain('githubConnected')
+    expect(topbar).not.toContain('GitHub connected')
+  })
+})

@@ -8,10 +8,9 @@ import { StatusPill } from '@/components/ui/status-pill'
 
 /**
  * Navigation is grouped by the merchant's decision, not by the database.
- *
  * Every href is a literal route in CONSOLE_NAV: a dead link would imply a
- * capability we do not have. Groups are disclosed one at a time so the shell
- * reads as a journey instead of a 25-item feature inventory.
+ * capability we do not have. One group opens at a time and its description
+ * appears only there, so the shell reads as a journey, not a 25-item list.
  */
 export function Sidebar({
   businessName,
@@ -53,19 +52,14 @@ export function Sidebar({
 
   const body = () => (
     <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto">
-      <Link href="/" className="flex items-center gap-3">
-        <AgentPortLogo size={36} markOnly />
-        <span>
-          <span className="block font-sans text-[11px] font-semibold uppercase tracking-[0.12em] text-ring">
-            Agent Port
-          </span>
-          <span className="block font-display text-xl font-semibold leading-tight tracking-[-0.05em] text-bone">
-            Console
-          </span>
+      <Link href="/" className="flex items-center gap-2.5">
+        <AgentPortLogo size={34} markOnly />
+        <span className="font-display text-xl font-semibold leading-tight tracking-[-0.05em] text-bone">
+          Console
         </span>
       </Link>
 
-      <nav aria-label="Console" className="space-y-2">
+      <nav aria-label="Console" className="space-y-1">
         {CONSOLE_NAV.map((group) => (
           <details
             key={group.id}
@@ -73,17 +67,16 @@ export function Sidebar({
             className="rounded-[18px] border border-transparent open:border-ink-line/70 open:bg-surface-muted/40"
           >
             <summary className="cursor-pointer list-none px-2.5 py-2 [&::-webkit-details-marker]:hidden">
-              <span className="flex items-center justify-between gap-2">
-                <span className="label">{group.label}</span>
-                <span className="font-mono text-[10px] tabular text-bone-faint">{group.items.length}</span>
-              </span>
-              <span className="mt-1 block text-[11px] leading-snug text-bone-faint/70">{group.description}</span>
+              <span className="label">{group.label}</span>
             </summary>
-            <ul className="mt-0.5 space-y-0.5 px-1 pb-2">
-              {group.items.map((link) => (
-                <li key={link.href}>{item(link.href, link.label, link.hint)}</li>
-              ))}
-            </ul>
+            <div className="px-1 pb-2">
+              <p className="px-2 pb-1.5 text-[11px] leading-snug text-bone-faint/70">{group.description}</p>
+              <ul className="space-y-0.5">
+                {group.items.map((link) => (
+                  <li key={link.href}>{item(link.href, link.label, link.hint)}</li>
+                ))}
+              </ul>
+            </div>
           </details>
         ))}
       </nav>

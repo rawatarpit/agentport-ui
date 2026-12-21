@@ -2,7 +2,6 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useEffect, useState } from 'react'
 import { AgentPortLogo } from '@/components/brand/agentport-logo'
 import { ThemeToggle } from '@/components/theme-toggle'
 import { StatusPill } from '@/components/ui/status-pill'
@@ -12,13 +11,9 @@ function externalHref(url: string): string {
 
 /**
  * Slim topbar: the workspace, its honest state, and the one action that moves
- * it forward. The page itself owns the detail; the topbar never repeats a
- * checklist. Sign-out stays visible because it is the action people need
- * fastest when something is wrong.
- *
- * A small GitHub connection indicator sits beside the publish status so the
- * merchant can always see whether the discovery package is installed — the
- * first thing that must be true before anything can go live.
+ * it forward. The page owns the detail; the topbar never repeats a checklist.
+ * Sign-out stays visible because it is the action people need fastest when
+ * something is wrong. Publish state shows once here, never as a health claim.
  */
 export function Topbar({
   email,
@@ -34,25 +29,6 @@ export function Topbar({
   siteUrl: string | null
 }) {
   const router = useRouter()
-  const [githubConnected, setGithubConnected] = useState<boolean | null>(null)
-
-  useEffect(() => {
-    let cancelled = false
-    fetch('/api/github/installations')
-      .then(async (r) => {
-        if (!r.ok) return null
-        return r.json()
-      })
-      .then((body) => {
-        if (cancelled) return
-        const installations = body?.installations ?? body ?? []
-        setGithubConnected(Array.isArray(installations) && installations.length > 0)
-      })
-      .catch(() => setGithubConnected(null))
-    return () => {
-      cancelled = true
-    }
-  }, [])
 
   const signOut = async () => {
     await fetch('/api/auth/signout', { method: 'POST' })
@@ -73,9 +49,6 @@ export function Topbar({
               {role}
             </span>
           </p>
-          <p className="truncate font-mono text-[10.5px] text-bone-faint">
-            {email ?? 'not signed in'}
-          </p>
         </div>
       </div>
 
@@ -87,13 +60,6 @@ export function Topbar({
             <StatusPill tone={published ? 'ready' : 'neutral'}>
               {published ? 'Applied' : 'Not applied'}
             </StatusPill>
-          )}
-        </span>
-        <span className="hidden font-sans text-[11px] font-medium sm:inline-flex">
-          {githubConnected === null ? null : githubConnected ? (
-            <span className="text-verdant">GitHub connected</span>
-          ) : (
-            <span className="text-bone-faint">GitHub not connected</span>
           )}
         </span>
         <div className="w-24">
