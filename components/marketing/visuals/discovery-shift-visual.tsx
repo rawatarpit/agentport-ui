@@ -35,7 +35,7 @@ export function DiscoveryShiftVisual() {
               type="button"
               onClick={() => setMode(key)}
               className={`rounded-[8px] px-3 py-1.5 text-[12px] font-medium transition-colors duration-200 ${
-                mode === key ? 'bg-[#101827] text-white' : 'text-[#64748B] hover:text-[#101827]'
+                mode === key ? 'bg-[#3157D5] text-white' : 'text-[#64748B] hover:text-[#101827]'
               }`}
             >
               {MODES[key].label}

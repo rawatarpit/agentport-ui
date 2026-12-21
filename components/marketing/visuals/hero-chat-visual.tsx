@@ -69,7 +69,7 @@ export function HeroChatVisual() {
                 onClick={() => setActiveId(item.id)}
                 className={`rounded-full px-3.5 py-2 text-[12px] font-medium transition-colors duration-200 ${
                   activeId === item.id
-                    ? 'bg-[#101827] text-white'
+                    ? 'bg-[#3157D5] text-white'
                     : 'border border-[#DCE4EE] bg-white text-[#475569] hover:border-[#BFCDE3] hover:text-[#101827]'
                 }`}
               >
@@ -112,12 +112,12 @@ export function HeroChatVisual() {
           {/* Connector */}
           <div className="flex items-center justify-center lg:px-1" aria-hidden="true">
             <div className="hidden lg:flex lg:flex-col lg:items-center lg:gap-2">
-              <div className="h-10 w-px bg-gradient-to-b from-transparent via-[#9DB7EE] to-[#7FA0EA]" />
+              <div className="h-10 w-px bg-gradient-to-b from-transparent via-[#C7D7F2] to-[#9DB7EE]" />
               <div className="relative flex h-10 w-10 items-center justify-center rounded-full border border-[#D7E2F6] bg-white text-[#3157D5]">
-                <span className="absolute inset-0 rounded-full border border-[#9DB7EE]/50 ap-pulse-soft" />
+                <span className="absolute inset-0 rounded-full border border-[#BFD2F5]/70 ap-pulse-soft" />
                 <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M5 12h14m-5-4 4 4-4 4" /></svg>
               </div>
-              <div className="h-10 w-px bg-gradient-to-b from-[#7FA0EA] via-[#9DB7EE] to-transparent" />
+              <div className="h-10 w-px bg-gradient-to-b from-[#9DB7EE] via-[#C7D7F2] to-transparent" />
             </div>
             <div className="flex items-center gap-2 lg:hidden">
               <div className="h-px w-10 bg-[#C9D7F3]" />
@@ -129,51 +129,51 @@ export function HeroChatVisual() {
           </div>
 
           {/* AgentPort center */}
-          <div className="relative rounded-[24px] border border-[#31476E] bg-[linear-gradient(180deg,#16243C_0%,#101A2D_100%)] p-5 text-white sm:p-6">
-            <div className="absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-[#7FA0EA]/70 to-transparent" aria-hidden="true" />
+          <div className="relative rounded-[24px] border border-[#C9D7F3] bg-[#F8FAFF] p-5 sm:p-6">
+            <div className="absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-[#9DB7EE] to-transparent" aria-hidden="true" />
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-center gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-[16px] border border-[#3C5A96] bg-[#101827]">
-                  <GatewayMark tone="onNavy" className="h-8 w-8" />
+                <div className="flex h-12 w-12 items-center justify-center rounded-[16px] border border-[#D7E2F6] bg-white">
+                  <GatewayMark className="h-8 w-8" />
                 </div>
                 <div>
-                  <p className="font-ap-display text-[24px] leading-none tracking-[-0.02em] text-white">AgentPort</p>
-                  <p className="mt-1 text-[12px] text-[#9CB4F0]">Control layer</p>
+                  <p className="font-ap-display text-[24px] leading-none tracking-[-0.02em] text-[#101827]">AgentPort</p>
+                  <p className="mt-1 text-[12px] text-[#3157D5]">Control layer</p>
                 </div>
               </div>
-              <span className="rounded-full border border-[#3A5686] bg-[#17243D] px-2.5 py-1 font-ap-mono text-[10px] uppercase tracking-[0.08em] text-[#B7CCF2]">Your rules</span>
+              <span className="rounded-full border border-[#D7E2F6] bg-white px-2.5 py-1 font-ap-mono text-[10px] uppercase tracking-[0.08em] text-[#3157D5]">Your rules</span>
             </div>
 
             <div className="mt-6 space-y-3">
               {flow.checks.map((check) => (
-                <div key={check.label} className="flex items-center justify-between gap-4 rounded-[14px] border border-[#2D4268] bg-[#131D31] px-4 py-3">
+                <div key={check.label} className="flex items-center justify-between gap-4 rounded-[14px] border border-[#DCE7F8] bg-white px-4 py-3">
                   <div className="flex items-center gap-3">
-                    <span className="h-2 w-2 rounded-full bg-[#7FA7FF] ap-pulse-soft" aria-hidden="true" />
-                    <span className="text-[13px] text-[#DCE8FF]">{check.label}</span>
+                    <span className="h-2 w-2 rounded-full bg-[#4F7DF0] ap-pulse-soft" aria-hidden="true" />
+                    <span className="text-[13px] text-[#334155]">{check.label}</span>
                   </div>
-                  <span className="font-ap-mono text-[10px] uppercase tracking-[0.08em] text-[#9CB4F0]">{check.state}</span>
+                  <span className="font-ap-mono text-[10px] uppercase tracking-[0.08em] text-[#3157D5]">{check.state}</span>
                 </div>
               ))}
             </div>
 
-            <div className="mt-5 rounded-[14px] border border-[#2A3A5C] bg-[#0F1728] px-4 py-4">
+            <div className="mt-5 rounded-[14px] border border-[#D7E4F7] bg-white px-4 py-4">
               <div className="flex items-center justify-between gap-3">
-                <p className="font-ap-mono text-[10px] uppercase tracking-[0.08em] text-[#8FAFEA]">Outcome</p>
-                <span className="rounded-full bg-[#1B2B4A] px-2.5 py-1 font-ap-mono text-[10px] uppercase tracking-[0.08em] text-[#D7E4FF]">{flow.outcome}</span>
+                <p className="font-ap-mono text-[10px] uppercase tracking-[0.08em] text-[#64748B]">Outcome</p>
+                <span className="rounded-full border border-[#D7E2F6] bg-[#F4F8FF] px-2.5 py-1 font-ap-mono text-[10px] uppercase tracking-[0.08em] text-[#3157D5]">{flow.outcome}</span>
               </div>
-              <p className="mt-3 text-[13px] leading-6 text-[#B9C9EB]">Only what you allow. Every step follows your rules.</p>
+              <p className="mt-3 text-[13px] leading-6 text-[#5F7396]">Only what you allow. Every step follows your rules.</p>
             </div>
           </div>
 
           {/* Connector */}
           <div className="flex items-center justify-center lg:px-1" aria-hidden="true">
             <div className="hidden lg:flex lg:flex-col lg:items-center lg:gap-2">
-              <div className="h-10 w-px bg-gradient-to-b from-transparent via-[#9DB7EE] to-[#7FA0EA]" />
+              <div className="h-10 w-px bg-gradient-to-b from-transparent via-[#C7D7F2] to-[#9DB7EE]" />
               <div className="relative flex h-10 w-10 items-center justify-center rounded-full border border-[#D7E2F6] bg-white text-[#3157D5]">
-                <span className="absolute inset-0 rounded-full border border-[#9DB7EE]/50 ap-pulse-soft" />
+                <span className="absolute inset-0 rounded-full border border-[#BFD2F5]/70 ap-pulse-soft" />
                 <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M5 12h14m-5-4 4 4-4 4" /></svg>
               </div>
-              <div className="h-10 w-px bg-gradient-to-b from-[#7FA0EA] via-[#9DB7EE] to-transparent" />
+              <div className="h-10 w-px bg-gradient-to-b from-[#9DB7EE] via-[#C7D7F2] to-transparent" />
             </div>
             <div className="flex items-center gap-2 lg:hidden">
               <div className="h-px w-10 bg-[#C9D7F3]" />

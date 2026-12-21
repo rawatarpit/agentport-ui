@@ -179,14 +179,14 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="product" className="scroll-mt-32 border-b border-[#22304A] bg-[#101827] py-[88px] text-white">
+      <section id="product" className="scroll-mt-32 border-b border-[#D7DFEA] bg-[linear-gradient(180deg,#F8FAFF_0%,#F3F6FB_100%)] py-[88px]">
         <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8">
           <Reveal variant="headline" className="max-w-[760px]">
-            <p className="font-ap-mono text-[12px] font-medium uppercase tracking-[0.16em] text-[#9CB4F0]">Introducing AgentPort</p>
-            <h2 className="mt-5 font-ap-display text-[clamp(2.1rem,4.4vw,3.8rem)] font-semibold leading-[1.04] tracking-[-0.04em] text-white">
+            <p className="font-ap-mono text-[12px] font-medium uppercase tracking-[0.16em] text-[#3157D5]">Introducing AgentPort</p>
+            <h2 className="mt-5 font-ap-display text-[clamp(2.1rem,4.4vw,3.8rem)] font-semibold leading-[1.04] tracking-[-0.04em] text-[#101827]">
               One access layer between AI agents and your business.
             </h2>
-            <p className="mt-6 max-w-[640px] text-[17px] leading-[1.85] text-[#CBD5E1]">
+            <p className="mt-6 max-w-[640px] text-[17px] leading-[1.85] text-[#64748B]">
               AgentPort gives AI agents one controlled place to find the right business information and use the actions you allow.
             </p>
           </Reveal>
@@ -307,29 +307,29 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="final-cta" className="scroll-mt-32 overflow-hidden bg-[#101827] py-[88px] text-white">
+      <section id="final-cta" className="scroll-mt-32 overflow-hidden border-b border-[#D7DFEA] bg-[linear-gradient(180deg,#F8FAFF_0%,#F3F6FB_100%)] py-[88px]">
         <div className="mx-auto grid w-full max-w-[1200px] gap-12 px-4 sm:px-6 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:items-center lg:gap-10 lg:px-8">
           <Reveal direction="left" variant="visual">
             <FinalCtaVisual />
           </Reveal>
           <Reveal delay={100} variant="headline">
-            <p className="font-ap-mono text-[12px] font-medium uppercase tracking-[0.18em] text-[#9CB4F0]">AgentPort</p>
-            <h2 className="mt-5 max-w-[11ch] font-ap-display text-[clamp(2.2rem,4.8vw,4rem)] font-semibold leading-[1.02] tracking-[-0.04em] text-white">
+            <p className="font-ap-mono text-[12px] font-medium uppercase tracking-[0.18em] text-[#3157D5]">AgentPort</p>
+            <h2 className="mt-5 max-w-[11ch] font-ap-display text-[clamp(2.2rem,4.8vw,4rem)] font-semibold leading-[1.02] tracking-[-0.04em] text-[#101827]">
               Get your business ready for the agent economy.
             </h2>
-            <p className="mt-6 max-w-[560px] text-[17px] leading-[1.85] text-[#CBD5E1]">
+            <p className="mt-6 max-w-[560px] text-[17px] leading-[1.85] text-[#64748B]">
               Give AI agents a controlled way to work with your business, with clear rules and full visibility.
             </p>
             <div className="mt-9">
-              <TrackedCta href="/intelligence" event="closing_primary_cta_clicked" className="ap-btn ap-btn-primary-dark">
+              <TrackedCta href="/intelligence" event="closing_primary_cta_clicked" className="ap-btn ap-btn-primary">
                 Get your Industry Intelligence Report
               </TrackedCta>
             </div>
-            <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 font-ap-mono text-[10px] uppercase tracking-[0.1em] text-[#9CB4F0]">
+            <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 font-ap-mono text-[10px] uppercase tracking-[0.1em] text-[#64748B]">
               <span>You choose access</span>
-              <span aria-hidden="true" className="text-[#4B6FB8]">/</span>
+              <span aria-hidden="true" className="text-[#9DB7EE]">/</span>
               <span>You set rules</span>
-              <span aria-hidden="true" className="text-[#4B6FB8]">/</span>
+              <span aria-hidden="true" className="text-[#9DB7EE]">/</span>
               <span>You see outcomes</span>
             </div>
           </Reveal>
