@@ -61,12 +61,33 @@ describe('console navigation', () => {
 
   it('uses decision-language section labels', () => {
     expect(CONSOLE_NAV.map((group) => group.label)).toEqual([
-      'State',
-      'Configure',
+      'Start',
       'Launch',
       'Operate',
       'Research',
       'Workspace',
     ])
+  })
+
+  it('keeps the state and draft boundary in the first group', () => {
+    const first = CONSOLE_NAV[0]
+    expect(first).toBeDefined()
+    if (!first) return
+    expect(first.id).toBe('start')
+    expect(first.items.map((item) => item.href)).toEqual([
+      '/',
+      '/setup',
+      '/map',
+      '/capabilities',
+      '/rules',
+      '/policies',
+      '/permissions',
+    ])
+    expect(first.description).toMatch(/current state/i)
+    expect(first.description).toMatch(/drafts do not enforce/i)
+  })
+
+  it('keeps the link count fixed', () => {
+    expect(hrefs).toHaveLength(25)
   })
 })

@@ -1,10 +1,8 @@
 import Link from 'next/link'
 import { Stat } from '@/components/stat'
 import { PageHeader } from '@/components/ui/page-header'
-import { Section } from '@/components/ui/section'
 import { SectionIndex } from '@/components/ui/section-index'
 import { StateStrip } from '@/components/ui/state-strip'
-import { StepRail, type RailStep } from '@/components/ui/step-rail'
 import { listDecisions, listHolds } from '@/lib/console-reads'
 import { getHome } from '@/lib/backend-reads'
 import { readSectorBenchmark } from '@/lib/analytics-sector-read'
@@ -25,16 +23,6 @@ const NEXT_HREF: Record<GoLiveStepId, string> = {
   capabilities: '/map',
   rules: '/rules',
   github: '/go-live#github',
-  'pull-request': '/go-live#pull-request',
-  publish: '/go-live#publish',
-  verify: '/go-live#verify',
-}
-
-const STEP_HREF: Record<GoLiveStepId, string> = {
-  site: '/setup',
-  capabilities: '/map',
-  rules: '/rules',
-  github: '/connect',
   'pull-request': '/go-live#pull-request',
   publish: '/go-live#publish',
   verify: '/go-live#verify',
@@ -106,12 +94,6 @@ export default async function OverviewPage() {
         eyebrow="Overview"
         title={state.businessName}
         description="Applied config, open drafts and held requests — shown separately. Nothing here enforces anything; the hosted governor decides and the ledger is the record."
-        actions={
-          <>
-            <Link href="/ledger" className="btn">Read the ledger</Link>
-            <Link href="/proof" className="btn btn-primary">Review proof</Link>
-          </>
-        }
       />
 
       <StateStrip
@@ -188,20 +170,6 @@ export default async function OverviewPage() {
         }
         tone="default"
       />
-
-      {state.steps && state.steps.length > 0 ? (
-        <Section
-          title="Onboarding journey"
-          description="Where you are from setup through publish and verification. Each step links to where the work happens."
-        >
-          <StepRail
-            steps={state.steps.map((s) => ({
-              ...s,
-              href: STEP_HREF[s.id as GoLiveStepId],
-            })) as RailStep[]}
-          />
-        </Section>
-      ) : null}
 
       <SectionIndex
         title="Go deeper"

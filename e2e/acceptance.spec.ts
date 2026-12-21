@@ -164,7 +164,8 @@ test('09 discovery verification', async ({ merchantPage }) => {
 
 test('10 dashboard data retrieval', async ({ merchantPage }) => {
   await merchantPage.goto('/')
-  await expect(merchantPage.getByText(/what is live/i).first()).toBeVisible()
+  await expect(merchantPage.getByText('Last push', { exact: true })).toBeVisible()
+  await expect(merchantPage.getByText('Published version', { exact: true })).toBeVisible()
   // The dedicated tenant's real state decides which tiles render. A synthetic
   // unknown row would be a fixture, so this step only asserts the read surface
   // is present; the unknown/zero contracts are pinned by unit guards.

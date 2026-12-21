@@ -18,16 +18,13 @@ export type ConsoleNavGroup = {
 
 export const CONSOLE_NAV: ConsoleNavGroup[] = [
   {
-    id: 'state',
-    label: 'State',
-    description: 'What needs your attention now',
-    items: [{ href: '/', label: 'Overview', hint: 'Live state and the next honest step' }],
-  },
-  {
-    id: 'configure',
-    label: 'Configure',
-    description: 'Draft what agents may do — nothing here enforces',
+    id: 'start',
+    label: 'Start',
+    // Overview lives here, so the first clause stays neutral: the state page
+    // is not a draft surface. The second clause keeps the draft boundary.
+    description: 'Current state and the drafts you are shaping. Drafts do not enforce.',
     items: [
+      { href: '/', label: 'Overview', hint: 'Live state and the next honest step' },
       { href: '/setup', label: 'Setup', hint: 'Business answers and ceilings' },
       { href: '/map', label: 'Map routes', hint: 'Find candidate operations' },
       { href: '/capabilities', label: 'Capabilities', hint: 'Choose visible fields and routes' },

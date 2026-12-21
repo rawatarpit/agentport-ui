@@ -26,6 +26,20 @@ describe('information architecture is clear without weakening truth', () => {
     expect([...overview.matchAll(/term: 'Published version'/g)]).toHaveLength(1)
   })
 
+  it('keeps the canonical journey on go-live, not duplicated on Overview', () => {
+    // The second rail used different hrefs and green step ticks beside an
+    // unknown push, so it could be read as a health claim.
+    expect(overview).not.toContain('Onboarding journey')
+    expect(overview).not.toContain('<StepRail')
+    const header = overview.match(/<PageHeader[\s\S]*?\/>/)?.[0] ?? ''
+    expect(header).not.toContain('actions=')
+  })
+
+  it('keeps the explicit draft and unknown rule on Overview', () => {
+    expect(overview).toContain('A draft stays a draft until it is Applied')
+    expect(overview).toContain('<span className="text-bone">unknown</span> — never a healthy zero')
+  })
+
   it('keeps Proof facts separate while giving them anchors', () => {
     for (const id of ['applied-config', 'live-push', 'recorded-decisions']) {
       expect(proof).toContain(`id="${id}"`)
