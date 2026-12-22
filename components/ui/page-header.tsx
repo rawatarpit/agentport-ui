@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { PageVisual } from '@/components/ui/page-visual'
 
 /**
  * One page header, used everywhere.
@@ -28,7 +29,10 @@ export function PageHeader({
         </h1>
         {description ? <p className="prose-bone mt-2">{description}</p> : null}
       </div>
-      {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
+      <div className="flex shrink-0 items-end gap-5">
+        <PageVisual eyebrow={eyebrow} />
+        {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
+      </div>
     </header>
   )
 }
