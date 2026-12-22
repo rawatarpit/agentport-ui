@@ -8,6 +8,7 @@ import { getHome } from '@/lib/backend-reads'
 import { readSectorBenchmark } from '@/lib/analytics-sector-read'
 import { getGoLiveState, type GoLiveStepId } from '@/lib/go-live'
 import { resolveRequestTenant } from '@/lib/tenant-server'
+import { AnalyticsView } from '@/components/analytics-view'
 
 export const dynamic = 'force-dynamic'
 
@@ -91,10 +92,18 @@ export default async function OverviewPage() {
   return (
     <div className="space-y-8">
       <PageHeader
-        eyebrow="Overview"
+        eyebrow="Analytics overview"
         title={state.businessName}
-        description="Your current access state, next setup step, and what the governor has recorded."
+        description="See what AI agents ask for, where they come from, what your business allows, and what happens next."
+        actions={
+          <>
+            <Link href="/setup" className="btn btn-sm">Configure access</Link>
+            <Link href="/go-live" className="btn btn-sm btn-primary">Go live</Link>
+          </>
+        }
       />
+
+      <AnalyticsView />
 
       <StateStrip
         items={[
@@ -172,13 +181,13 @@ export default async function OverviewPage() {
       />
 
       <SectionIndex
-        title="Go deeper"
-        description="Open the view you need next."
+        title="Analytics and actions"
+        description="Move from evidence to the next decision."
         items={[
-          { href: '/proof', label: 'Proof', hint: 'Applied, served, pushed and recorded facts' },
-          { href: '/ledger', label: 'Ledger', hint: 'Full decision record' },
-          { href: '/approvals', label: 'Approvals', hint: 'Held requests, decided elsewhere' },
-          { href: '/analytics', label: 'Evidence', hint: 'Capability and agent evidence' },
+          { href: '/analytics', label: 'Evidence', hint: 'Capability, agent, source and outcome analytics' },
+          { href: '/agent-analytics', label: 'Agent analytics', hint: 'Compare agent-level demand and behavior' },
+          { href: '/marketing-analytics', label: 'Demand & conversion', hint: 'Connect agent demand to acquisition signals' },
+          { href: '/activity', label: 'Activity', hint: 'Inspect recent governed decisions' },
         ]}
       />
 

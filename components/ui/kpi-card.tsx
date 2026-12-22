@@ -30,7 +30,7 @@ export function KpiCard({
   const display = value === null ? 'unknown' : value
   const colour = value === null ? 'text-bone-faint' : COLOURS[tone]
   return (
-    <div className="panel p-5">
+    <div className="panel console-kpi p-5">
       <div className="flex items-start justify-between gap-3">
         <p className="label">{label}</p>
         {action}
