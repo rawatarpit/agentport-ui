@@ -55,7 +55,7 @@ export function SectionThreeAgentFlow() {
   const step = STEPS[active]
 
   return (
-    <div ref={rootRef} className="ap-section-three-flow rounded-[24px] border border-[#DCE4EE] bg-white p-4 sm:p-5">
+    <div ref={rootRef} className="ap-premium-stage ap-section-three-flow rounded-[24px] border border-[#DCE4EE] bg-white p-4 sm:p-5">
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(220px,0.8fr)] lg:items-center">
         <div className="ap-mock-site relative overflow-hidden rounded-[20px] border border-[#DDE4ED] bg-[#FCFCFD]">
           <div className="flex h-12 items-center gap-4 border-b border-[#E8EDF3] px-4 text-[#A4AFBD]">

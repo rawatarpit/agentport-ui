@@ -61,7 +61,7 @@ export function HeroChatVisual() {
   }, [])
 
   return (
-    <div className="ap-hero-stage relative mx-auto w-full max-w-[1180px]">
+    <div className="ap-premium-stage ap-hero-stage relative mx-auto w-full max-w-[1180px]">
       <div className="ap-hero-cloud ap-hero-cloud-one" aria-hidden="true" />
       <div className="ap-hero-cloud ap-hero-cloud-two" aria-hidden="true" />
       <div className="pointer-events-none absolute inset-x-10 -top-10 h-40 rounded-full bg-[#E8EEF9]/70 blur-3xl" aria-hidden="true" />
