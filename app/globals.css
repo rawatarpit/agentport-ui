@@ -383,6 +383,19 @@ body {
   from { transform: translateY(7px); opacity: .45; }
   to { transform: translateY(0); opacity: 1; }
 }
+@keyframes ap-flow-panel-in {
+  from { opacity: .35; filter: blur(6px); transform: translateY(7px); }
+  to { opacity: 1; filter: blur(0); transform: translateY(0); }
+}
+@keyframes ap-flow-dot-travel {
+  from { transform: translateX(-100%); opacity: 0; }
+  30%, 70% { opacity: 1; }
+  to { transform: translateX(100%); opacity: 0; }
+}
+@keyframes ap-story-action-in {
+  from { opacity: 0; filter: blur(8px); transform: translateY(8px) scale(.985); }
+  to { opacity: 1; filter: blur(0); transform: translateY(0) scale(1); }
+}
 .ap-hero-stage { isolation: isolate; }
 .ap-hero-section { position: relative; background-image: radial-gradient(ellipse at 50% 18%, rgba(218, 230, 255, .8), transparent 34%), linear-gradient(115deg, #f7f8fa 0%, #eef4ff 48%, #f7f8fa 100%); background-size: 100% 100%, 220% 100%; }
 .ap-hero-section::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(255,255,255,.16), transparent 36%, rgba(255,255,255,.28)); opacity: .8; }
@@ -401,6 +414,13 @@ body {
 .ap-analytics-kpi { animation: ap-analytics-kpi-in 700ms cubic-bezier(.22,1,.36,1) both; }
 .ap-analytics-bar { animation: ap-analytics-bar-rise 900ms cubic-bezier(.22,1,.36,1) both; }
 .ap-analytics-chart { background-image: linear-gradient(rgba(49,87,213,.05) 1px, transparent 1px); background-size: 100% 30px; }
+.ap-flow-panel-active { animation: ap-flow-panel-in 620ms cubic-bezier(.22,1,.36,1) both; }
+.ap-flow-dot-line { position: relative; display: block; height: 1px; width: 72px; overflow: hidden; background: #C9D7F3; }
+.ap-flow-dot-line::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 35%; background: #3157D5; animation: ap-flow-dot-travel 1.8s ease-in-out infinite; }
+.ap-story-action { animation: ap-story-action-in 620ms cubic-bezier(.22,1,.36,1) both; }
+.ap-story-canvas { min-height: 460px; transition: filter 600ms cubic-bezier(.22,1,.36,1), opacity 600ms ease, transform 600ms cubic-bezier(.22,1,.36,1); }
+.ap-story-canvas.is-blurred { filter: blur(5px); opacity: .64; transform: scale(.985); }
+.ap-scroll-story-browser::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(110deg, transparent 25%, rgba(255,255,255,.68) 50%, transparent 75%); transform: translateX(-130%); animation: ap-shimmer-x 5.4s ease-in-out infinite; }
 @media (prefers-reduced-motion: no-preference) {
   .ap-hero-section { animation: ap-hero-sky 18s ease-in-out infinite; }
   .ap-hero-cloud-one { animation: ap-hero-cloud-drift 10s ease-in-out infinite; }

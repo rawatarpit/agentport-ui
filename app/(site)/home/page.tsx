@@ -3,16 +3,9 @@ import Link from 'next/link'
 import { Reveal } from '@/components/marketing/reveal'
 import { TrackedCta } from '@/components/landing/tracked-cta'
 import { HeroChatVisual } from '@/components/marketing/visuals/hero-chat-visual'
-import { AgentDiscoveryVisual } from '@/components/marketing/visuals/agent-discovery-visual'
 import { SectionThreeAgentFlow } from '@/components/marketing/visuals/section-three-agent-flow'
-import { IntroducingAgentPortVisual } from '@/components/marketing/visuals/introducing-agentport-visual'
-import { BusinessInformationVisual } from '@/components/marketing/visuals/business-information-visual'
-import { BusinessCapabilitiesVisual } from '@/components/marketing/visuals/business-capabilities-visual'
-import { RequestHandlingVisual } from '@/components/marketing/visuals/request-handling-visual'
-import { AnalyticsDashboardVisual } from '@/components/marketing/visuals/analytics-dashboard-visual'
-import { IndustryIntelligenceVisual } from '@/components/marketing/visuals/industry-intelligence-visual'
+import { AgentDeskStyleStory } from '@/components/marketing/visuals/agentdesk-style-story'
 import { FaqAccordion } from '@/components/marketing/visuals/faq-accordion'
-import { AgentNetworkVisual } from '@/components/marketing/visuals/agent-network-visual'
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://agentport.relayforge.in'),
@@ -156,7 +149,7 @@ export default function HomePage() {
               </p>
             </Reveal>
             <Reveal delay={120} variant="visual">
-              <AgentDiscoveryVisual />
+              <AgentDeskStyleStory variant="discovery" />
             </Reveal>
           </div>
         </div>
@@ -191,7 +184,7 @@ export default function HomePage() {
             </p>
           </Reveal>
           <Reveal delay={120} variant="visual" className="mt-14">
-            <IntroducingAgentPortVisual />
+            <AgentDeskStyleStory variant="product" />
           </Reveal>
         </div>
       </section>
@@ -208,7 +201,7 @@ export default function HomePage() {
             </p>
           </Reveal>
           <Reveal delay={120} variant="visual" className="mt-10">
-            <BusinessInformationVisual />
+            <AgentDeskStyleStory variant="information" />
           </Reveal>
         </div>
       </section>
@@ -225,7 +218,7 @@ export default function HomePage() {
             </p>
           </Reveal>
           <Reveal delay={120} variant="visual" className="mt-10">
-            <BusinessCapabilitiesVisual />
+            <AgentDeskStyleStory variant="capabilities" />
           </Reveal>
         </div>
       </section>
@@ -242,7 +235,7 @@ export default function HomePage() {
             </p>
           </Reveal>
           <Reveal delay={120} variant="visual" className="mt-10">
-            <RequestHandlingVisual />
+            <AgentDeskStyleStory variant="rules" />
           </Reveal>
         </div>
       </section>
@@ -259,7 +252,7 @@ export default function HomePage() {
             </p>
           </Reveal>
           <Reveal delay={120} variant="visual" className="mt-10">
-            <AnalyticsDashboardVisual />
+            <AgentDeskStyleStory variant="analytics" />
           </Reveal>
         </div>
       </section>
@@ -268,7 +261,7 @@ export default function HomePage() {
         <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8">
           <div className="grid gap-12 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:items-center lg:gap-14">
             <Reveal direction="left" variant="visual">
-              <IndustryIntelligenceVisual />
+              <AgentDeskStyleStory variant="intelligence" />
             </Reveal>
             <Reveal delay={100} variant="headline">
               <p className="font-ap-mono text-[12px] font-medium uppercase tracking-[0.16em] text-[#3157D5]">Industry Intelligence</p>
@@ -310,7 +303,7 @@ export default function HomePage() {
       <section id="final-cta" className="scroll-mt-32 overflow-hidden border-b border-[#D7DFEA] bg-[linear-gradient(180deg,#F8FAFF_0%,#F3F6FB_100%)] py-[88px]">
         <div className="mx-auto grid w-full max-w-[1200px] gap-12 px-4 sm:px-6 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:items-center lg:gap-10 lg:px-8">
           <Reveal direction="left" variant="visual">
-            <AgentNetworkVisual />
+            <AgentDeskStyleStory variant="closing" />
           </Reveal>
           <Reveal delay={100} variant="headline">
             <p className="font-ap-mono text-[12px] font-medium uppercase tracking-[0.18em] text-[#3157D5]">AgentPort</p>
@@ -318,7 +311,7 @@ export default function HomePage() {
               Get your business ready for the agent economy.
             </h2>
             <p className="mt-6 max-w-[560px] text-[17px] leading-[1.85] text-[#64748B]">
-              Give AI agents a controlled way to work with your business, with clear rules and full visibility.
+              Give AI agents a controlled way to work with your business, with clear rules, analytics, and full visibility.
             </p>
             <div className="mt-9">
               <TrackedCta href="/intelligence" event="closing_primary_cta_clicked" className="ap-btn ap-btn-primary">
