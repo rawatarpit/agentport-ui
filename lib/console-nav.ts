@@ -32,6 +32,9 @@ const HIDDEN_FROM_MENU = new Set([
   '/identity',
   '/assessment',
   '/funnel',
+  '/analytics',
+  '/agent-analytics',
+  '/approvals',
 ])
 
 export function isConsoleMenuItemVisible(href: string): boolean {

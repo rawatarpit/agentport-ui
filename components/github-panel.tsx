@@ -67,6 +67,9 @@ export function GithubPanel({
       setErr('Only the owner or an admin of this business can connect GitHub.')
       return
     }
+    // Open the tab synchronously from the user gesture so browsers do not
+    // classify the later, async GitHub response as a popup.
+    const githubTab = window.open('about:blank', '_blank')
     setBusy(true)
     setErr(null)
     try {
@@ -75,8 +78,15 @@ export function GithubPanel({
       if (body.status !== 'ok' || !body.installUrl) {
         throw new Error(body.reason ?? 'Could not start installation.')
       }
-      window.location.assign(body.installUrl)
+      if (githubTab) {
+        githubTab.opener = null
+        githubTab.location.href = body.installUrl
+      } else {
+        // Popup blockers should not prevent the connection flow entirely.
+        window.location.assign(body.installUrl)
+      }
     } catch (e) {
+      githubTab?.close()
       setErr(e instanceof Error ? e.message : 'Could not start installation.')
     } finally {
       setBusy(false)
