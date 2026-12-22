@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useViewportCycle } from '@/components/marketing/use-viewport-cycle'
 
 const SOURCES = [
   { label: 'Website pages', note: 'Scattered across menus and links' },
@@ -13,9 +14,10 @@ const STRUCTURED = ['Services and details', 'Hours and availability', 'Policies 
 
 export function ProblemVisual() {
   const [focus, setFocus] = useState<'scattered' | 'structured'>('structured')
+  const rootRef = useViewportCycle(() => setFocus((value) => value === 'structured' ? 'scattered' : 'structured'), 4300)
 
   return (
-    <div className="rounded-[24px] border border-[#DCE4EE] bg-white p-4 sm:p-5">
+    <div ref={rootRef} className="ap-auto-visual rounded-[24px] border border-[#DCE4EE] bg-white p-4 sm:p-5">
       <div className="grid gap-4 lg:grid-cols-[1fr_auto_1fr] lg:items-stretch">
         <button
           type="button"

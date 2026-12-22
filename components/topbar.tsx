@@ -37,22 +37,18 @@ export function Topbar({
   }
 
   return (
-    <div className="sticky top-0 z-30 flex min-h-14 items-center justify-between gap-3 border-b border-ink-line bg-ink/90 py-2.5 backdrop-blur-xl">
-      <div className="flex min-w-0 items-center gap-2.5">
+    <div className="sticky top-0 z-30 flex min-h-16 items-center justify-between gap-4 border-b border-ink-line bg-ink/90 py-3 backdrop-blur-xl">
+      <div className="flex min-w-0 items-center gap-3">
         <span className="shrink-0 md:hidden">
           <AgentPortLogo size={28} markOnly />
         </span>
         <div className="min-w-0">
-          <p className="truncate text-[13px] font-medium text-bone">
-            {businessName}
-            <span className="ml-2 font-sans text-[10.5px] font-semibold uppercase tracking-[0.12em] text-bone-faint">
-              {role}
-            </span>
-          </p>
+          <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-bone-faint">Workspace</p>
+          <div className="mt-0.5 flex min-w-0 items-center gap-2"><p className="truncate text-[14px] font-medium text-bone">{businessName}</p><span className="hidden rounded-full border border-ink-line px-2 py-0.5 font-sans text-[9px] font-semibold uppercase tracking-[0.12em] text-bone-faint sm:inline-flex">{role}</span></div>
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center gap-2">
+      <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
         <span className="hidden sm:inline-flex">
           {published === null ? (
             <StatusPill tone="unknown">Unknown</StatusPill>
@@ -62,7 +58,7 @@ export function Topbar({
             </StatusPill>
           )}
         </span>
-        <div className="w-24">
+        <div className="hidden w-20 sm:block">
           <ThemeToggle />
         </div>
         {email ? (
@@ -84,11 +80,11 @@ export function Topbar({
                 Go live
               </Link>
             )}
-            <Link href="/select-workspace" className="btn btn-sm btn-quiet hidden sm:inline-flex">
-              Workspace
+            <Link href="/select-workspace" className="btn btn-sm btn-quiet hidden lg:inline-flex">
+              Switch workspace
             </Link>
-            <button type="button" className="btn btn-sm btn-quiet" onClick={signOut}>
-              Sign out
+            <button type="button" className="btn btn-sm btn-quiet px-2.5 sm:px-3.5" onClick={signOut} title={email ?? undefined}>
+              <span className="hidden sm:inline">Sign out</span><span className="sm:hidden" aria-hidden="true">↪</span>
             </button>
           </>
         ) : (

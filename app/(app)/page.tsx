@@ -89,11 +89,11 @@ export default async function OverviewPage() {
         : 'Runtime push is advisory; ledger decisions stay a separate fact.'
 
   return (
-    <div className="space-y-9">
+    <div className="space-y-8">
       <PageHeader
         eyebrow="Overview"
         title={state.businessName}
-        description="Applied config, open drafts and held requests — shown separately. Nothing here enforces anything; the hosted governor decides and the ledger is the record."
+        description="Your current access state, next setup step, and what the governor has recorded."
       />
 
       <StateStrip
@@ -146,7 +146,7 @@ export default async function OverviewPage() {
       {next ? (
         <div className="panel-strong flex flex-col gap-4 p-5 shadow-card transition-colors duration-200 ease-quint sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            <p className="label">Next honest step</p>
+            <p className="label">Next step</p>
             <p className="mt-1 font-display text-[18px] font-semibold leading-tight tracking-[-0.025em] text-bone">
               {next.number} · {next.title}
             </p>
@@ -173,7 +173,7 @@ export default async function OverviewPage() {
 
       <SectionIndex
         title="Go deeper"
-        description="Four separate reads, kept separate on purpose. None stands in for another."
+        description="Open the view you need next."
         items={[
           { href: '/proof', label: 'Proof', hint: 'Applied, served, pushed and recorded facts' },
           { href: '/ledger', label: 'Ledger', hint: 'Full decision record' },
@@ -182,14 +182,9 @@ export default async function OverviewPage() {
         ]}
       />
 
-      <div className="panel-muted p-6">
-        <p className="label">The one rule this page follows</p>
-        <p className="prose-bone mt-2 max-w-[80ch]">
-          A draft stays a draft until it is Applied, a held request is never executed here, and a missing row is{' '}
-          <span className="text-bone">unknown</span> — never a healthy zero. The governor decides;
-          this page only shows what the ledger can prove.
-        </p>
-      </div>
+      <p className="border-t border-ink-line pt-5 font-mono text-[11px] leading-relaxed text-bone-faint">
+        Drafts stay separate from applied state. Held requests are never executed here, and missing data is shown as unknown.
+      </p>
     </div>
   )
 }

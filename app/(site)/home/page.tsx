@@ -9,7 +9,7 @@ import { IntroducingAgentPortVisual } from '@/components/marketing/visuals/intro
 import { BusinessInformationVisual } from '@/components/marketing/visuals/business-information-visual'
 import { BusinessCapabilitiesVisual } from '@/components/marketing/visuals/business-capabilities-visual'
 import { RequestHandlingVisual } from '@/components/marketing/visuals/request-handling-visual'
-import { VisibilityVisual } from '@/components/marketing/visuals/visibility-visual'
+import { AnalyticsDashboardVisual } from '@/components/marketing/visuals/analytics-dashboard-visual'
 import { IndustryIntelligenceVisual } from '@/components/marketing/visuals/industry-intelligence-visual'
 import { FaqAccordion } from '@/components/marketing/visuals/faq-accordion'
 import { AgentNetworkVisual } from '@/components/marketing/visuals/agent-network-visual'
@@ -250,16 +250,16 @@ export default function HomePage() {
       <section id="analytics-and-visibility" className="scroll-mt-32 border-b border-[#E3E8EF] bg-[#F7F8FA] py-[88px]">
         <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8">
           <Reveal variant="headline" className="max-w-[760px]">
-            <p className="font-ap-mono text-[12px] font-medium uppercase tracking-[0.16em] text-[#3157D5]">Visibility</p>
+            <p className="font-ap-mono text-[12px] font-medium uppercase tracking-[0.16em] text-[#3157D5]">Analytics and visibility</p>
             <h2 className="mt-5 font-ap-display text-[clamp(2rem,4.2vw,3.5rem)] font-semibold leading-[1.06] tracking-[-0.035em] text-[#101827]">
-              See how agents use your business.
+              See what agents ask. Improve what happens next.
             </h2>
             <p className="mt-6 max-w-[640px] text-[17px] leading-[1.85] text-[#64748B]">
-              See what information agents asked for, what actions they requested, and how each request was handled.
+              AgentPort analytics show request volume, agent sources, information access, approvals, refusals, and outcomes so you can understand demand and improve your agent experience over time.
             </p>
           </Reveal>
           <Reveal delay={120} variant="visual" className="mt-10">
-            <VisibilityVisual />
+            <AnalyticsDashboardVisual />
           </Reveal>
         </div>
       </section>

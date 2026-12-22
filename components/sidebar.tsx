@@ -30,9 +30,9 @@ export function Sidebar({
         href={href}
         title={hint}
         aria-current={active ? 'page' : undefined}
-        className={`group relative flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-[13px] transition-[background-color,color] duration-200 ease-quint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70 ${
+        className={`group relative flex items-center justify-between gap-2 rounded-[11px] px-3 py-2 text-[13px] transition-[background-color,color,transform] duration-200 ease-quint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70 ${
           active
-            ? 'bg-surface-muted text-bone before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:rounded-full before:bg-accent'
+            ? 'bg-ink-soft text-bone shadow-[0_1px_0_rgb(var(--bone)/0.03)_inset] before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full before:bg-accent'
             : 'text-bone-dim hover:bg-surface-muted/70 hover:text-bone'
         }`}
       >
@@ -51,24 +51,27 @@ export function Sidebar({
   }
 
   const body = () => (
-    <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
-      <Link href="/" className="flex items-center gap-2 px-1">
+    <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto">
+      <Link href="/" className="group flex items-center gap-2.5 px-2">
         <AgentPortLogo size={30} markOnly />
-        <span className="font-display text-[17px] font-semibold leading-tight tracking-[-0.04em] text-bone">Console</span>
+        <span>
+          <span className="block font-display text-[17px] font-semibold leading-tight tracking-[-0.04em] text-bone">AgentPort</span>
+          <span className="mt-0.5 block font-mono text-[9px] uppercase tracking-[0.14em] text-bone-faint">Console</span>
+        </span>
       </Link>
 
-      <nav aria-label="Console" className="space-y-0.5">
+      <nav aria-label="Console" className="space-y-1">
         {CONSOLE_NAV.map((group) => (
           <details
             key={group.id}
             open={group.id === currentSection}
-            className="rounded-[14px] border border-transparent open:border-ink-line/60 open:bg-surface-muted/30"
+            className="group rounded-[14px] border border-transparent open:border-ink-line/70 open:bg-surface-muted/35"
           >
-            <summary className="cursor-pointer list-none px-2 py-1.5 [&::-webkit-details-marker]:hidden">
-              <span className="label">{group.label}</span>
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-[12px] px-3 py-2.5 transition-colors hover:bg-surface-muted/60 [&::-webkit-details-marker]:hidden">
+              <span className="font-sans text-[11px] font-semibold uppercase tracking-[0.14em] text-bone-faint">{group.label}</span>
+              <span className="font-mono text-[10px] text-bone-faint/60 transition-transform group-open:rotate-90" aria-hidden="true">›</span>
             </summary>
-            <div className="px-1 pb-1.5">
-              <p className="px-2 pb-1 text-[11px] leading-snug text-bone-faint/70">{group.description}</p>
+            <div className="px-1 pb-2">
               <ul className="space-y-0.5">
                 {group.items.map((link) => (
                   <li key={link.href}>{item(link.href, link.label, link.hint)}</li>
@@ -79,8 +82,9 @@ export function Sidebar({
         ))}
       </nav>
 
-      <div className="mt-auto border-t border-ink-line px-1 pt-3">
-        <p className="truncate text-[11px] text-bone-faint" title={businessName}>{businessName}</p>
+      <div className="mt-auto rounded-[14px] border border-ink-line bg-ink-soft/40 p-3">
+        <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-bone-faint">Workspace</p>
+        <p className="mt-1 truncate text-[12px] font-medium text-bone" title={businessName}>{businessName}</p>
         <div className="mt-2">
           {published === null ? (
             <StatusPill tone="unknown">Unknown</StatusPill>
@@ -96,13 +100,16 @@ export function Sidebar({
 
   return (
     <>
-      <aside className="sticky top-0 hidden h-screen w-56 shrink-0 flex-col border-r border-ink-line bg-surface-muted/20 px-2.5 py-5 md:flex">
+      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-ink-line bg-surface-muted/20 px-3 py-5 md:flex">
         {body()}
       </aside>
-      <div className="border-b border-ink-line px-4 py-3 md:hidden">
+      <div className="border-b border-ink-line bg-surface-muted/20 px-4 py-3 md:hidden">
         <details>
-          <summary className="btn w-full cursor-pointer justify-center">Menu</summary>
-          <div className="mt-3 max-h-[70vh] overflow-y-auto">{body()}</div>
+          <summary className="flex cursor-pointer list-none items-center justify-between rounded-[14px] border border-ink-line bg-ink-soft px-3 py-2.5 [&::-webkit-details-marker]:hidden">
+            <span className="flex items-center gap-2"><AgentPortLogo size={24} markOnly /><span className="text-[13px] font-medium text-bone">AgentPort</span></span>
+            <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-bone-faint">Menu　›</span>
+          </summary>
+          <div className="mt-3 max-h-[70vh] overflow-y-auto rounded-[16px] border border-ink-line bg-ink/95 p-3">{body()}</div>
         </details>
       </div>
     </>
