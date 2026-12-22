@@ -118,7 +118,7 @@ export function Sidebar({
 
   return (
     <>
-      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-ink-line bg-surface-muted/20 px-3 py-5 md:flex">
+      <aside className="console-sidebar sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-ink-line bg-surface-muted/20 px-3 py-5 md:flex">
         {body()}
       </aside>
       <div className="border-b border-ink-line bg-surface-muted/20 px-4 py-3 md:hidden">

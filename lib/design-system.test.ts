@@ -129,15 +129,15 @@ describe('shared console surfaces keep a compact density', () => {
   const stepRail = read('components/ui/step-rail.tsx')
 
   it('tightens shared spacing without breaking responsive layout', () => {
-    expect(header).toContain('gap-4 border-b border-ink-line pb-5 sm:flex-row')
-    expect(section).toContain('space-y-2')
+    expect(header).toContain('console-page-header flex flex-col gap-5 border-b border-ink-line pb-6 sm:flex-row')
+    expect(section).toContain('console-section space-y-3')
     expect(stateStrip).toContain('grid gap-2 sm:grid-cols-2 xl:grid-cols-4')
     expect(sectionIndex).toContain('grid gap-2 sm:grid-cols-2 xl:grid-cols-3')
   })
 
   it('keeps cards and callouts quieter without changing their roles', () => {
     expect(callout).toContain('rounded-[18px] border p-4 sm:p-5')
-    expect(stat).toContain('panel p-4')
+    expect(stat).toContain('panel console-metric-card p-5')
     expect(emptyState).toContain('px-5 py-8 text-center')
     expect(stepRail).toContain('gap-2 rounded-[18px] border px-3 py-2')
   })

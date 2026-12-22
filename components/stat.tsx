@@ -18,9 +18,9 @@ export function Stat({
           ? 'text-rust'
           : 'text-bone'
   return (
-    <div className="panel p-4">
+    <div className="panel console-metric-card p-5">
       <p className="label">{label}</p>
-      <p className={`tabular mt-2 font-display text-[28px] font-semibold leading-none tracking-[-0.05em] ${colour}`}>
+      <p className={`tabular mt-3 font-display text-[32px] font-semibold leading-none tracking-[-0.06em] ${colour}`}>
         {value}
       </p>
       {hint ? <p className="mt-2 text-[12px] leading-snug text-bone-faint">{hint}</p> : null}

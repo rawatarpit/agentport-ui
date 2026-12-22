@@ -36,7 +36,7 @@ export function Topbar({
   }
 
   return (
-    <div className="sticky top-0 z-30 flex min-h-16 items-center justify-between gap-4 border-b border-ink-line bg-ink/90 py-3 backdrop-blur-xl">
+    <div className="console-topbar sticky top-0 z-30 flex min-h-16 items-center justify-between gap-4 border-b border-ink-line bg-ink/90 py-3 backdrop-blur-xl">
       <div className="flex min-w-0 items-center gap-3">
         <span className="shrink-0 md:hidden">
           <AgentPortLogo size={28} markOnly />

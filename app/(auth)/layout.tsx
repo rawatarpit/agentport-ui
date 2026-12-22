@@ -8,7 +8,7 @@ import { AgentPortLogo } from '@/components/brand/agentport-logo'
  */
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="auth-frame flex min-h-screen flex-col">
       <main className="flex flex-1 items-center justify-center px-5 py-10">{children}</main>
       <footer className="border-t border-ink-line py-5">
         <div className="mx-auto flex max-w-md flex-col items-center gap-3">

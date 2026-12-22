@@ -2298,6 +2298,59 @@ body:has([data-public]) {
   }
 }
 
+/* Console system: the same light, cobalt-led visual language as the homepage. */
+.console {
+  min-height: 100vh;
+  background:
+    radial-gradient(900px 260px at 58% -180px, rgba(157,183,238,.28), transparent 70%),
+    #F7F8FA;
+}
+.console-frame { position: relative; }
+.console-sidebar { background: rgba(255,255,255,.82) !important; border-color: #E3E8EF !important; backdrop-filter: blur(18px); }
+.console-topbar { background: rgba(247,248,250,.84) !important; border-color: #E3E8EF !important; }
+.console-main { width: 100%; max-width: 1240px; margin-inline: auto; }
+.console-page-header { position: relative; }
+.console-page-header::after { content: ''; position: absolute; left: 0; bottom: -1px; width: 78px; height: 2px; border-radius: 99px; background: #3157D5; }
+.console-section > div:first-child h2 { color: #101827; }
+
+.panel { border-color: #E1E8F1 !important; background: rgba(255,255,255,.92) !important; box-shadow: 0 1px 0 rgba(255,255,255,.95) inset, 0 14px 34px rgba(35,62,101,.055) !important; }
+.panel-strong { border-color: #C8D8F2 !important; background: linear-gradient(135deg, #FFFFFF 0%, #F4F8FF 100%) !important; box-shadow: 0 18px 44px rgba(49,87,213,.09) !important; }
+.panel-muted { border-color: #E1E8F1 !important; background: #F5F8FC !important; }
+.console-metric-card { position: relative; overflow: hidden; min-height: 144px; }
+.console-metric-card::before { content: ''; position: absolute; right: -22px; top: -22px; width: 92px; height: 92px; border: 1px solid rgba(49,87,213,.12); border-radius: 50%; box-shadow: 0 0 0 13px rgba(49,87,213,.035), 0 0 0 26px rgba(49,87,213,.022); }
+.console-status-card { min-height: 132px; background: linear-gradient(135deg, #F8FAFF, #FFFFFF) !important; }
+.console-link-card { position: relative; overflow: hidden; }
+.console-link-card::after { content: '↗'; position: absolute; right: 18px; top: 16px; color: #3157D5; font-size: 15px; opacity: .7; transition: transform 220ms ease; }
+.console-link-card:hover::after { transform: translate(3px,-3px); }
+
+.console .label { color: #3157D5 !important; letter-spacing: .16em; }
+.console .prose-bone { color: #64748B !important; }
+.console .btn { border-color: #D7E2F1; background: #FFFFFF; color: #475569; box-shadow: 0 1px 0 rgba(255,255,255,.9) inset; }
+.console .btn:hover { border-color: #9DB7EE; background: #F7FAFF; color: #3157D5; }
+.console .btn-primary { border-color: #3157D5; background: #3157D5; color: #FFFFFF; box-shadow: 0 8px 18px rgba(49,87,213,.18); }
+.console .btn-primary:hover { border-color: #2448B8; background: #2448B8; color: #FFFFFF; }
+.console .btn-quiet { border-color: transparent; background: transparent; box-shadow: none; color: #64748B; }
+.console .btn-quiet:hover { background: #EEF3FB; color: #3157D5; }
+.console .input, .console .tf-input, .auth-frame .input, .auth-frame .tf-input { border-color: #D8E1ED; background: #FFFFFF; color: #101827; box-shadow: 0 1px 0 rgba(255,255,255,.9) inset; }
+.console .input:focus, .console .tf-input:focus, .auth-frame .input:focus, .auth-frame .tf-input:focus { border-color: #7FA0EA; box-shadow: 0 0 0 4px rgba(49,87,213,.1); }
+.console .table thead tr { border-color: #DCE5F0; background: #F7F9FC; }
+.console .table tbody tr { border-color: #E8EDF3; }
+.console .table tbody tr:hover { background: #F5F8FF; }
+.console .table th { color: #64748B; }
+.console .table td { color: #334155; }
+.console footer { border-color: #E3E8EF !important; }
+.auth-frame { background: radial-gradient(800px 360px at 50% -120px, rgba(157,183,238,.28), transparent 72%), #F7F8FA; }
+.auth-frame .auth-card { border-color: #E1E8F1; background: rgba(255,255,255,.94); box-shadow: 0 20px 52px rgba(35,62,101,.1); }
+.auth-frame .label { color: #3157D5; }
+.auth-frame footer { border-color: #E3E8EF; }
+.auth-frame .prose-bone { color: #64748B; }
+
+@media (max-width: 767px) {
+  .console-main { padding-inline: 0; }
+  .console-page-header h1 { font-size: 30px; }
+  .console-metric-card { min-height: 128px; }
+}
+
 /* v3 scene rebuild: five sections, five visual grammars. */
 .ap-translation-scene { background: radial-gradient(circle at 78% 12%, #F0F5FF, transparent 34%), #FCFDFE; }
 .ap-translation-header { display: flex; align-items: center; justify-content: space-between; }

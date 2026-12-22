@@ -20,10 +20,10 @@ export function PageHeader({
   actions?: ReactNode
 }) {
   return (
-    <header className="flex flex-col gap-4 border-b border-ink-line pb-5 sm:flex-row sm:items-end sm:justify-between">
+    <header className="console-page-header flex flex-col gap-5 border-b border-ink-line pb-6 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0 max-w-[68ch]">
         <p className="label">{eyebrow}</p>
-        <h1 className="mt-1.5 font-display text-[28px] font-semibold leading-[1.08] tracking-[-0.05em] text-bone sm:text-[32px]">
+        <h1 className="mt-2 font-display text-[30px] font-semibold leading-[1.04] tracking-[-0.055em] text-bone sm:text-[38px]">
           {title}
         </h1>
         {description ? <p className="prose-bone mt-2">{description}</p> : null}

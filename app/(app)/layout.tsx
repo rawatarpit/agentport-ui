@@ -32,7 +32,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       >
         Skip to content
       </a>
-      <div className="mx-auto flex min-h-screen max-w-[1440px]">
+      <div className="console-frame mx-auto flex min-h-screen max-w-[1500px]">
         <Sidebar businessName={shell.businessName} published={shell.published} />
       <div className="flex min-w-0 flex-1 flex-col px-5 sm:px-8">
         <Topbar
@@ -42,7 +42,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           role={tenant.active.membership.role}
           siteUrl={shell.siteUrl}
         />
-        <main id="main" tabIndex={-1} className="flex-1 py-8 focus:outline-none sm:py-10">
+        <main id="main" tabIndex={-1} className="console-main flex-1 py-8 focus:outline-none sm:py-10 lg:px-4 xl:px-8">
           <Breadcrumbs />
           {children}
         </main>
