@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { Reveal } from '@/components/marketing/reveal'
 import { TrackedCta } from '@/components/landing/tracked-cta'
 import { HeroChatVisual } from '@/components/marketing/visuals/hero-chat-visual'
-import { DiscoveryShiftVisual } from '@/components/marketing/visuals/discovery-shift-visual'
+import { AgentDiscoveryVisual } from '@/components/marketing/visuals/agent-discovery-visual'
 import { SectionThreeAgentFlow } from '@/components/marketing/visuals/section-three-agent-flow'
 import { IntroducingAgentPortVisual } from '@/components/marketing/visuals/introducing-agentport-visual'
 import { BusinessInformationVisual } from '@/components/marketing/visuals/business-information-visual'
@@ -12,7 +12,7 @@ import { RequestHandlingVisual } from '@/components/marketing/visuals/request-ha
 import { VisibilityVisual } from '@/components/marketing/visuals/visibility-visual'
 import { IndustryIntelligenceVisual } from '@/components/marketing/visuals/industry-intelligence-visual'
 import { FaqAccordion } from '@/components/marketing/visuals/faq-accordion'
-import { FinalCtaVisual } from '@/components/marketing/visuals/final-cta-visual'
+import { AgentNetworkVisual } from '@/components/marketing/visuals/agent-network-visual'
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://agentport.relayforge.in'),
@@ -82,7 +82,7 @@ const FAQ_ITEMS = [
 export default function HomePage() {
   return (
     <>
-      <section className="overflow-hidden border-b border-[#E3E8EF] bg-[#F7F8FA]">
+      <section className="ap-hero-section overflow-hidden border-b border-[#E3E8EF] bg-[#F7F8FA]">
         <div className="mx-auto w-full max-w-[1200px] px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
           <div className="mx-auto max-w-[860px] text-center">
             <Reveal step={1}>
@@ -156,7 +156,7 @@ export default function HomePage() {
               </p>
             </Reveal>
             <Reveal delay={120} variant="visual">
-              <DiscoveryShiftVisual />
+              <AgentDiscoveryVisual />
             </Reveal>
           </div>
         </div>
@@ -310,7 +310,7 @@ export default function HomePage() {
       <section id="final-cta" className="scroll-mt-32 overflow-hidden border-b border-[#D7DFEA] bg-[linear-gradient(180deg,#F8FAFF_0%,#F3F6FB_100%)] py-[88px]">
         <div className="mx-auto grid w-full max-w-[1200px] gap-12 px-4 sm:px-6 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:items-center lg:gap-10 lg:px-8">
           <Reveal direction="left" variant="visual">
-            <FinalCtaVisual />
+            <AgentNetworkVisual />
           </Reveal>
           <Reveal delay={100} variant="headline">
             <p className="font-ap-mono text-[12px] font-medium uppercase tracking-[0.18em] text-[#3157D5]">AgentPort</p>

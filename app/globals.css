@@ -340,9 +340,13 @@ body {
   }
 }
 
-/* AgentDesk-inspired marketing motion: the hero gently drifts while each
-   request handoff crossfades in. The third section uses the same visual rhythm
-   for an agent question moving through the site. */
+/* AgentPort marketing motion: the hero gently drifts while each request
+   handoff crossfades in. The third section uses the same visual rhythm for an
+   agent question moving through the site. */
+@keyframes ap-hero-sky {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
 @keyframes ap-hero-cloud-drift {
   0%, 100% { transform: translate3d(-2%, 0, 0) scale(1); opacity: .55; }
   50% { transform: translate3d(3%, -8px, 0) scale(1.08); opacity: .82; }
@@ -355,14 +359,39 @@ body {
   from { opacity: 0; filter: blur(7px); transform: scale(.985); }
   to { opacity: 1; filter: blur(0); transform: scale(1); }
 }
+@keyframes ap-discovery-beam {
+  0% { transform: translateX(-120%); opacity: 0; }
+  35%, 65% { opacity: 1; }
+  100% { transform: translateX(120%); opacity: 0; }
+}
+@keyframes ap-network-dash {
+  to { stroke-dashoffset: -60; }
+}
+@keyframes ap-network-pulse {
+  0%, 100% { transform: scale(.92); opacity: .45; }
+  50% { transform: scale(1.05); opacity: .85; }
+}
+@keyframes ap-chip-rise {
+  from { opacity: .35; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 .ap-hero-stage { isolation: isolate; }
+.ap-hero-section { position: relative; background-image: radial-gradient(ellipse at 50% 18%, rgba(218, 230, 255, .8), transparent 34%), linear-gradient(115deg, #f7f8fa 0%, #eef4ff 48%, #f7f8fa 100%); background-size: 100% 100%, 220% 100%; }
+.ap-hero-section::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(255,255,255,.16), transparent 36%, rgba(255,255,255,.28)); opacity: .8; }
 .ap-hero-cloud { position: absolute; z-index: -1; border-radius: 999px; background: radial-gradient(ellipse, rgba(181, 207, 240, .6), rgba(232, 238, 249, 0) 70%); filter: blur(18px); pointer-events: none; }
 .ap-hero-cloud-one { inset: -28px 18% auto; height: 160px; }
 .ap-hero-cloud-two { top: 34%; left: -10%; width: 55%; height: 130px; }
 .ap-hero-flow { animation: ap-hero-flow-in 620ms cubic-bezier(.22,1,.36,1) both; }
 .ap-section-three-card { animation: ap-section-three-in 620ms cubic-bezier(.22,1,.36,1) both; }
 .ap-mock-site::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 25%, rgba(255,255,255,.7) 50%, transparent 75%); transform: translateX(-120%); animation: ap-shimmer-x 4.8s ease-in-out infinite; }
+.ap-discovery-grid { background-image: linear-gradient(rgba(49,87,213,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(49,87,213,.08) 1px, transparent 1px); background-size: 28px 28px; mask-image: linear-gradient(to bottom, black, transparent 82%); }
+.ap-discovery-beam { position: absolute; width: 140%; height: 1px; background: linear-gradient(90deg, transparent, #7FA0EA, transparent); animation: ap-discovery-beam 3.2s ease-in-out infinite; }
+.ap-discovery-chip { animation: ap-chip-rise 600ms cubic-bezier(.22,1,.36,1) both; }
+.ap-network-glow { position: absolute; width: 260px; height: 260px; left: 32%; top: 22%; border-radius: 999px; background: radial-gradient(circle, rgba(157,183,238,.25), transparent 68%); animation: ap-network-pulse 5s ease-in-out infinite; }
+.ap-network-path { animation: ap-network-dash 7s linear infinite; }
+.ap-network-path-two { animation-duration: 11s; animation-direction: reverse; }
 @media (prefers-reduced-motion: no-preference) {
+  .ap-hero-section { animation: ap-hero-sky 18s ease-in-out infinite; }
   .ap-hero-cloud-one { animation: ap-hero-cloud-drift 10s ease-in-out infinite; }
   .ap-hero-cloud-two { animation: ap-hero-cloud-drift 14s ease-in-out -3s infinite reverse; }
 }

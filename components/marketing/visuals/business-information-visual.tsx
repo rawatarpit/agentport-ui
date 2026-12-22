@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useViewportCycle } from '@/components/marketing/use-viewport-cycle'
 
 const ITEMS = [
   { title: 'Business profile', note: 'Name, category, locations, and service area.', selected: true },
@@ -15,9 +16,10 @@ export function BusinessInformationVisual() {
   const [active, setActive] = useState(0)
   const selected = ITEMS.filter((item) => item.selected)
   const current = selected[active] ?? selected[0]
+  const rootRef = useViewportCycle(() => setActive((value) => (value + 1) % selected.length), 3400)
 
   return (
-    <div className="grid gap-4 rounded-[24px] border border-[#DCE4EE] bg-white p-5 sm:p-6">
+    <div ref={rootRef} className="ap-auto-visual grid gap-4 rounded-[24px] border border-[#DCE4EE] bg-white p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E8EDF3] pb-4">
         <div>
           <p className="font-ap-mono text-[11px] uppercase tracking-[0.14em] text-[#64748B]">What agents can see</p>

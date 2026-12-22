@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useViewportCycle } from '@/components/marketing/use-viewport-cycle'
 
 const EVENTS = [
   { label: 'Information access', detail: 'A selected service description was returned.', state: 'Observed' },
@@ -13,9 +14,10 @@ const EVENTS = [
 export function VisibilityVisual() {
   const [active, setActive] = useState(0)
   const current = EVENTS[active]
+  const rootRef = useViewportCycle(() => setActive((value) => (value + 1) % EVENTS.length), 3000)
 
   return (
-    <div className="rounded-[24px] border border-[#DCE4EE] bg-white p-5 sm:p-6">
+    <div ref={rootRef} className="ap-auto-visual rounded-[24px] border border-[#DCE4EE] bg-white p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E8EDF3] pb-4">
         <div>
           <p className="font-ap-mono text-[11px] uppercase tracking-[0.14em] text-[#64748B]">Observed activity</p>

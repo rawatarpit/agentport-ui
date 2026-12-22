@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useViewportCycle } from '@/components/marketing/use-viewport-cycle'
 
 const SECTIONS = [
   { id: '01', title: 'Market signals', body: 'Where agent-led discovery is showing up in your category.' },
@@ -12,9 +13,10 @@ const SECTIONS = [
 export function IndustryIntelligenceVisual() {
   const [active, setActive] = useState(0)
   const current = SECTIONS[active]
+  const rootRef = useViewportCycle(() => setActive((value) => (value + 1) % SECTIONS.length), 3800)
 
   return (
-    <div className="relative mx-auto max-w-[620px]">
+    <div ref={rootRef} className="ap-auto-visual relative mx-auto max-w-[620px]">
       <div className="absolute -right-3 top-5 h-[90%] w-[90%] rounded-[22px] border border-[#DCE4EE] bg-[#F6F8FB]" aria-hidden="true" />
       <div className="relative rounded-[24px] border border-[#D7DFEA] bg-white p-6 sm:p-7">
         <div className="flex items-start justify-between gap-6 border-b border-[#E8EDF3] pb-5">

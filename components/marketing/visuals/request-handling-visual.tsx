@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useViewportCycle } from '@/components/marketing/use-viewport-cycle'
 
 const STEPS = [
   { id: '01', title: 'Request received.', body: 'A person asks an agent for information or a supported action.' },
@@ -20,9 +21,13 @@ const OUTCOMES = [
 export function RequestHandlingVisual() {
   const [activeStep, setActiveStep] = useState(2)
   const [activeOutcome, setActiveOutcome] = useState(0)
+  const rootRef = useViewportCycle(() => {
+    setActiveStep((value) => (value + 1) % STEPS.length)
+    setActiveOutcome((value) => (value + 1) % OUTCOMES.length)
+  }, 3200)
 
   return (
-    <div className="rounded-[24px] border border-[#DCE4EE] bg-white p-5 sm:p-6">
+    <div ref={rootRef} className="ap-auto-visual rounded-[24px] border border-[#DCE4EE] bg-white p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E8EDF3] pb-4">
         <div>
           <p className="font-ap-mono text-[11px] uppercase tracking-[0.14em] text-[#64748B]">Request lifecycle</p>

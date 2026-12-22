@@ -7,13 +7,13 @@ const STEPS = [
     title: 'Agents ask their question directly',
     copy: 'They put the question right in the address and land on your desk.',
     label: 'Fetch site',
-    detail: 'yoursite.unusual.page/?question=how are you different from competitors',
+    detail: 'agentport.example/?question=how are you different from competitors',
   },
   {
     title: 'AgentPort reads your site',
     copy: 'It fetches the context an agent needs to make a useful decision.',
     label: 'Read context',
-    detail: 'yoursite.com/pricing · Security overview.pdf',
+    detail: 'yourbusiness.com/pricing · Security overview.pdf',
   },
   {
     title: 'You get the answer',
@@ -60,7 +60,7 @@ export function SectionThreeAgentFlow() {
         <div className="ap-mock-site relative overflow-hidden rounded-[20px] border border-[#DDE4ED] bg-[#FCFCFD]">
           <div className="flex h-12 items-center gap-4 border-b border-[#E8EDF3] px-4 text-[#A4AFBD]">
             <span className="text-[10px] tracking-[0.18em]">● ● ●</span>
-            <span className="rounded-full border border-[#E5E9EF] bg-white px-4 py-1.5 text-[11px]">yoursite.com</span>
+            <span className="rounded-full border border-[#E5E9EF] bg-white px-4 py-1.5 text-[11px]">yourbusiness.com</span>
           </div>
           <div className="px-5 py-7 sm:px-9 sm:py-9">
             <p className="text-[18px] font-medium text-[#B0B6C0] sm:text-[23px]">Ready to plan your next project?</p>

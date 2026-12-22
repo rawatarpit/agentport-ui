@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useViewportCycle } from '@/components/marketing/use-viewport-cycle'
 
 export const CAPABILITIES = [
   {
@@ -23,9 +24,10 @@ export const CAPABILITIES = [
 export function BusinessCapabilitiesVisual() {
   const [active, setActive] = useState(0)
   const current = CAPABILITIES[active]
+  const rootRef = useViewportCycle(() => setActive((value) => (value + 1) % CAPABILITIES.length), 3600)
 
   return (
-    <div className="rounded-[24px] border border-[#DCE4EE] bg-white p-5 sm:p-6">
+    <div ref={rootRef} className="ap-auto-visual rounded-[24px] border border-[#DCE4EE] bg-white p-5 sm:p-6">
       <div className="grid gap-5 lg:grid-cols-[0.95fr_1.05fr] lg:items-start">
         <div className="rounded-[20px] border border-[#DCE5F2] bg-[#F8FAFF] p-5">
           <div className="flex items-center justify-between gap-3">
