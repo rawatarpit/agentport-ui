@@ -1,5 +1,4 @@
 import { AgentPortLogo } from '@/components/brand/agentport-logo'
-import { ThemeToggle } from '@/components/theme-toggle'
 
 /**
  * Auth shell layout: no sidebar, no product chrome. Signing in is not using
@@ -14,9 +13,6 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       <footer className="border-t border-ink-line py-5">
         <div className="mx-auto flex max-w-md flex-col items-center gap-3">
           <AgentPortLogo size={30} />
-          <div className="w-28">
-            <ThemeToggle />
-          </div>
           <p className="font-mono text-[11px] text-bone-faint">
             AgentPort: governed agent access for business.
           </p>

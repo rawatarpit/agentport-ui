@@ -16,6 +16,28 @@ export type ConsoleNavGroup = {
   items: ConsoleNavItem[]
 }
 
+/**
+ * Internal plumbing stays routable for support and deep links, but it should
+ * not compete with the analytics-first dashboard navigation. The visible menu
+ * is intentionally a product story; these pages remain available from
+ * contextual links and their existing URLs.
+ */
+const HIDDEN_FROM_MENU = new Set([
+  '/map',
+  '/permissions',
+  '/connect',
+  '/install',
+  '/proof',
+  '/ledger',
+  '/identity',
+  '/assessment',
+  '/funnel',
+])
+
+export function isConsoleMenuItemVisible(href: string): boolean {
+  return !HIDDEN_FROM_MENU.has(href)
+}
+
 export const CONSOLE_NAV: ConsoleNavGroup[] = [
   {
     id: 'start',

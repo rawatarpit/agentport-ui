@@ -3,7 +3,6 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { AgentPortLogo } from '@/components/brand/agentport-logo'
-import { ThemeToggle } from '@/components/theme-toggle'
 import { StatusPill } from '@/components/ui/status-pill'
 function externalHref(url: string): string {
   return /^https?:\/\//i.test(url) ? url : `https://${url}`
@@ -58,9 +57,6 @@ export function Topbar({
             </StatusPill>
           )}
         </span>
-        <div className="hidden w-20 sm:block">
-          <ThemeToggle />
-        </div>
         {email ? (
           <>
             {published === null ? (

@@ -2,15 +2,14 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { CONSOLE_NAV, sectionForPath } from '@/lib/console-nav'
+import { CONSOLE_NAV, isConsoleMenuItemVisible, sectionForPath } from '@/lib/console-nav'
 import { AgentPortLogo } from '@/components/brand/agentport-logo'
 import { StatusPill } from '@/components/ui/status-pill'
 
 /**
- * Navigation is grouped by the merchant's decision, not by the database.
- * Every href is a literal route in CONSOLE_NAV: a dead link would imply a
- * capability we do not have. One group opens at a time so the shell stays
- * small; the open group's description appears only there.
+ * The shell keeps the primary path short and analytics-led: Overview,
+ * Analytics, Insights and Configure. Low-level implementation screens remain
+ * routable but do not compete with the product's main story.
  */
 export function Sidebar({
   businessName,
@@ -21,6 +20,8 @@ export function Sidebar({
 }) {
   const path = usePathname()
   const currentSection = sectionForPath(path).id
+  const primaryHrefs = ['/', '/analytics', '/insights', '/setup']
+  const isPrimaryPath = primaryHrefs.some((href) => href === '/' ? path === '/' : path === href)
 
   const item = (href: string, label: string, hint: string) => {
     const active = href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`)
@@ -61,25 +62,42 @@ export function Sidebar({
       </Link>
 
       <nav aria-label="Console" className="space-y-1">
-        {CONSOLE_NAV.map((group) => (
-          <details
-            key={group.id}
-            open={group.id === currentSection}
-            className="group rounded-[14px] border border-transparent open:border-ink-line/70 open:bg-surface-muted/35"
-          >
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-[12px] px-3 py-2.5 transition-colors hover:bg-surface-muted/60 [&::-webkit-details-marker]:hidden">
-              <span className="font-sans text-[11px] font-semibold uppercase tracking-[0.14em] text-bone-faint">{group.label}</span>
-              <span className="font-mono text-[10px] text-bone-faint/60 transition-transform group-open:rotate-90" aria-hidden="true">›</span>
-            </summary>
-            <div className="px-1 pb-2">
-              <ul className="space-y-0.5">
-                {group.items.map((link) => (
-                  <li key={link.href}>{item(link.href, link.label, link.hint)}</li>
-                ))}
-              </ul>
-            </div>
-          </details>
-        ))}
+        <p className="px-3 pb-1 font-sans text-[10px] font-semibold uppercase tracking-[0.14em] text-bone-faint">Primary</p>
+        <ul className="space-y-0.5">
+          <li>{item('/', 'Overview', 'Live state and the next honest step')}</li>
+          <li>{item('/setup', 'Configure', 'Shape the business boundary and capabilities')}</li>
+          <li>{item('/analytics', 'Analytics', 'Agent demand, outcomes and evidence')}</li>
+          <li>{item('/insights', 'Insights', 'Research and improvement opportunities')}</li>
+        </ul>
+
+        <details open={!isPrimaryPath} className="group mt-3 rounded-[14px] border border-transparent open:border-ink-line/70 open:bg-surface-muted/35">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-[12px] px-3 py-2.5 transition-colors hover:bg-surface-muted/60 [&::-webkit-details-marker]:hidden">
+            <span className="font-sans text-[11px] font-semibold uppercase tracking-[0.14em] text-bone-faint">More tools</span>
+            <span className="font-mono text-[10px] text-bone-faint/60 transition-transform group-open:rotate-90" aria-hidden="true">›</span>
+          </summary>
+          <div className="space-y-2 px-1 pb-2">
+            {CONSOLE_NAV.map((group) => {
+              const visibleItems = group.items.filter((link) => isConsoleMenuItemVisible(link.href) && !primaryHrefs.includes(link.href))
+              if (visibleItems.length === 0) return null
+              return (
+              <details key={group.id} open={group.id === currentSection} className="group/section rounded-[12px] border border-transparent open:border-ink-line/70 open:bg-surface-muted/35">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-[11px] px-2.5 py-2 transition-colors hover:bg-surface-muted/60 [&::-webkit-details-marker]:hidden">
+                  <span className="font-sans text-[10px] font-semibold uppercase tracking-[0.13em] text-bone-faint">{group.label}</span>
+                  <span className="font-mono text-[10px] text-bone-faint/60 transition-transform group-open/section:rotate-90" aria-hidden="true">›</span>
+                </summary>
+                <div className="px-1 pb-1">
+                  <p className="px-2.5 pb-1 text-[11px] leading-relaxed text-bone-faint">{group.description}</p>
+                  <ul className="space-y-0.5">
+                    {visibleItems.map((link) => (
+                      <li key={link.href}>{item(link.href, link.label, link.hint)}</li>
+                    ))}
+                  </ul>
+                </div>
+              </details>
+              )
+            })}
+          </div>
+        </details>
       </nav>
 
       <div className="mt-auto rounded-[14px] border border-ink-line bg-ink-soft/40 p-3">

@@ -25,12 +25,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        {/* Theme before paint: dark unless the merchant chose light. Runs
-            before React hydrates, so there is no flash either way. */}
+        {/* Theme before paint: the product uses the same light visual system as
+            the homepage. The old dark preference is intentionally ignored so
+            dashboard, auth and marketing never feel like separate products. */}
         <script
           nonce={nonce}
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{if(localStorage.getItem('agentport-theme')!=='light'){document.documentElement.classList.add('dark')}}catch(e){document.documentElement.classList.add('dark')}try{if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('reveal-ready')}}catch(e){}})()`,
+            __html: `(function(){try{document.documentElement.classList.remove('dark')}catch(e){}try{if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('reveal-ready')}}catch(e){}})()`,
           }}
         />
       </head>
