@@ -340,6 +340,33 @@ body {
   }
 }
 
+/* AgentDesk-inspired marketing motion: the hero gently drifts while each
+   request handoff crossfades in. The third section uses the same visual rhythm
+   for an agent question moving through the site. */
+@keyframes ap-hero-cloud-drift {
+  0%, 100% { transform: translate3d(-2%, 0, 0) scale(1); opacity: .55; }
+  50% { transform: translate3d(3%, -8px, 0) scale(1.08); opacity: .82; }
+}
+@keyframes ap-hero-flow-in {
+  from { opacity: 0; filter: blur(8px); transform: translateY(8px); }
+  to { opacity: 1; filter: blur(0); transform: translateY(0); }
+}
+@keyframes ap-section-three-in {
+  from { opacity: 0; filter: blur(7px); transform: scale(.985); }
+  to { opacity: 1; filter: blur(0); transform: scale(1); }
+}
+.ap-hero-stage { isolation: isolate; }
+.ap-hero-cloud { position: absolute; z-index: -1; border-radius: 999px; background: radial-gradient(ellipse, rgba(181, 207, 240, .6), rgba(232, 238, 249, 0) 70%); filter: blur(18px); pointer-events: none; }
+.ap-hero-cloud-one { inset: -28px 18% auto; height: 160px; }
+.ap-hero-cloud-two { top: 34%; left: -10%; width: 55%; height: 130px; }
+.ap-hero-flow { animation: ap-hero-flow-in 620ms cubic-bezier(.22,1,.36,1) both; }
+.ap-section-three-card { animation: ap-section-three-in 620ms cubic-bezier(.22,1,.36,1) both; }
+.ap-mock-site::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 25%, rgba(255,255,255,.7) 50%, transparent 75%); transform: translateX(-120%); animation: ap-shimmer-x 4.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: no-preference) {
+  .ap-hero-cloud-one { animation: ap-hero-cloud-drift 10s ease-in-out infinite; }
+  .ap-hero-cloud-two { animation: ap-hero-cloud-drift 14s ease-in-out -3s infinite reverse; }
+}
+
 /*
  * Intelligence form: one question slides in at a time. Direction is set by the
  * component so forward and back read differently. Purely decorative — reduced

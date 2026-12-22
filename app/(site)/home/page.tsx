@@ -4,7 +4,7 @@ import { Reveal } from '@/components/marketing/reveal'
 import { TrackedCta } from '@/components/landing/tracked-cta'
 import { HeroChatVisual } from '@/components/marketing/visuals/hero-chat-visual'
 import { DiscoveryShiftVisual } from '@/components/marketing/visuals/discovery-shift-visual'
-import { ProblemVisual } from '@/components/marketing/visuals/problem-visual'
+import { SectionThreeAgentFlow } from '@/components/marketing/visuals/section-three-agent-flow'
 import { IntroducingAgentPortVisual } from '@/components/marketing/visuals/introducing-agentport-visual'
 import { BusinessInformationVisual } from '@/components/marketing/visuals/business-information-visual'
 import { BusinessCapabilitiesVisual } from '@/components/marketing/visuals/business-capabilities-visual'
@@ -174,7 +174,7 @@ export default function HomePage() {
             </p>
           </Reveal>
           <Reveal delay={120} variant="visual" className="mt-10">
-            <ProblemVisual />
+            <SectionThreeAgentFlow />
           </Reveal>
         </div>
       </section>

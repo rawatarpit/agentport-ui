@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { GatewayMark } from '@/components/marketing/graphics/gateway-mark'
 
 const FLOWS = [
@@ -49,8 +49,21 @@ export function HeroChatVisual() {
   const [activeId, setActiveId] = useState<(typeof FLOWS)[number]['id']>('info')
   const flow = FLOWS.find((f) => f.id === activeId) ?? FLOWS[0]
 
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setActiveId((current) => {
+        const index = FLOWS.findIndex((item) => item.id === current)
+        return FLOWS[(index + 1) % FLOWS.length].id
+      })
+    }, 4200)
+
+    return () => window.clearInterval(timer)
+  }, [])
+
   return (
-    <div className="relative mx-auto w-full max-w-[1180px]">
+    <div className="ap-hero-stage relative mx-auto w-full max-w-[1180px]">
+      <div className="ap-hero-cloud ap-hero-cloud-one" aria-hidden="true" />
+      <div className="ap-hero-cloud ap-hero-cloud-two" aria-hidden="true" />
       <div className="pointer-events-none absolute inset-x-10 -top-10 h-40 rounded-full bg-[#E8EEF9]/70 blur-3xl" aria-hidden="true" />
       <div className="relative overflow-hidden rounded-[28px] border border-[#D7DFEA] bg-white p-4 sm:p-6 lg:p-7">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E6EBF2] pb-4">
@@ -79,7 +92,7 @@ export function HeroChatVisual() {
           </div>
         </div>
 
-        <div className="mt-6 grid gap-4 lg:grid-cols-[1fr_auto_0.95fr_auto_1fr] lg:items-stretch">
+        <div key={activeId} className="ap-hero-flow mt-6 grid gap-4 lg:grid-cols-[1fr_auto_0.95fr_auto_1fr] lg:items-stretch">
           {/* Agent side */}
           <div className="rounded-[24px] border border-[#E3E8EF] bg-[#FCFCFD] p-5">
             <div className="flex items-center justify-between gap-3">
