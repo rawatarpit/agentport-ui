@@ -4,7 +4,10 @@ import { Reveal } from '@/components/marketing/reveal'
 import { TrackedCta } from '@/components/landing/tracked-cta'
 import { HeroChatVisual } from '@/components/marketing/visuals/hero-chat-visual'
 import { SectionThreeAgentFlow } from '@/components/marketing/visuals/section-three-agent-flow'
-import { AgentDeskStyleStory } from '@/components/marketing/visuals/agentdesk-style-story'
+import { AnalyticsDashboardVisual } from '@/components/marketing/visuals/analytics-dashboard-visual'
+import { IndustryIntelligenceVisual } from '@/components/marketing/visuals/industry-intelligence-visual'
+import { AgentNetworkVisual } from '@/components/marketing/visuals/agent-network-visual'
+import { DiscoveryVisual, GatewayVisual, InformationVisual, CapabilityVisual, PolicyVisual, IntelligenceVisual } from '@/components/marketing/visuals/distinct-marketing-visuals'
 import { FaqAccordion } from '@/components/marketing/visuals/faq-accordion'
 
 export const metadata: Metadata = {
@@ -149,7 +152,7 @@ export default function HomePage() {
               </p>
             </Reveal>
             <Reveal delay={120} variant="visual">
-              <AgentDeskStyleStory variant="discovery" />
+              <DiscoveryVisual />
             </Reveal>
           </div>
         </div>
@@ -184,7 +187,7 @@ export default function HomePage() {
             </p>
           </Reveal>
           <Reveal delay={120} variant="visual" className="mt-14">
-            <AgentDeskStyleStory variant="product" />
+            <GatewayVisual />
           </Reveal>
         </div>
       </section>
@@ -201,7 +204,7 @@ export default function HomePage() {
             </p>
           </Reveal>
           <Reveal delay={120} variant="visual" className="mt-10">
-            <AgentDeskStyleStory variant="information" />
+            <InformationVisual />
           </Reveal>
         </div>
       </section>
@@ -218,7 +221,7 @@ export default function HomePage() {
             </p>
           </Reveal>
           <Reveal delay={120} variant="visual" className="mt-10">
-            <AgentDeskStyleStory variant="capabilities" />
+            <CapabilityVisual />
           </Reveal>
         </div>
       </section>
@@ -235,7 +238,7 @@ export default function HomePage() {
             </p>
           </Reveal>
           <Reveal delay={120} variant="visual" className="mt-10">
-            <AgentDeskStyleStory variant="rules" />
+            <PolicyVisual />
           </Reveal>
         </div>
       </section>
@@ -252,7 +255,7 @@ export default function HomePage() {
             </p>
           </Reveal>
           <Reveal delay={120} variant="visual" className="mt-10">
-            <AgentDeskStyleStory variant="analytics" />
+            <AnalyticsDashboardVisual />
           </Reveal>
         </div>
       </section>
@@ -261,7 +264,7 @@ export default function HomePage() {
         <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8">
           <div className="grid gap-12 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:items-center lg:gap-14">
             <Reveal direction="left" variant="visual">
-              <AgentDeskStyleStory variant="intelligence" />
+              <IntelligenceVisual />
             </Reveal>
             <Reveal delay={100} variant="headline">
               <p className="font-ap-mono text-[12px] font-medium uppercase tracking-[0.16em] text-[#3157D5]">Industry Intelligence</p>
@@ -303,7 +306,7 @@ export default function HomePage() {
       <section id="final-cta" className="scroll-mt-32 overflow-hidden border-b border-[#D7DFEA] bg-[linear-gradient(180deg,#F8FAFF_0%,#F3F6FB_100%)] py-[88px]">
         <div className="mx-auto grid w-full max-w-[1200px] gap-12 px-4 sm:px-6 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:items-center lg:gap-10 lg:px-8">
           <Reveal direction="left" variant="visual">
-            <AgentDeskStyleStory variant="closing" />
+            <AgentNetworkVisual />
           </Reveal>
           <Reveal delay={100} variant="headline">
             <p className="font-ap-mono text-[12px] font-medium uppercase tracking-[0.18em] text-[#3157D5]">AgentPort</p>

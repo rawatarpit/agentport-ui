@@ -14,7 +14,7 @@ export function AnalyticsDashboardVisual() {
   const window = WINDOWS[active]
 
   return (
-    <div ref={rootRef} className="ap-analytics-dashboard overflow-hidden rounded-[28px] border border-[#D7DFEA] bg-white p-4 sm:p-6">
+    <div ref={rootRef} className="ap-auto-visual ap-analytics-dashboard overflow-hidden rounded-[28px] border border-[#D7DFEA] bg-white p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E8EDF3] pb-4">
         <div><p className="font-ap-mono text-[11px] uppercase tracking-[0.14em] text-[#3157D5]">Agent analytics</p><p className="mt-2 text-[14px] text-[#64748B]">Understand what agents ask and what your rules do next.</p></div>
         <div className="flex rounded-full border border-[#DCE4EE] bg-[#F8FAFC] p-1">{WINDOWS.map((item, index) => <button key={item.label} type="button" onClick={() => setActive(index)} className={`rounded-full px-3 py-1.5 text-[11px] ${active === index ? 'bg-[#3157D5] text-white' : 'text-[#64748B]'}`}>{item.label}</button>)}</div>

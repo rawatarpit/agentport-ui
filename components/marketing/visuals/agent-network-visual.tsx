@@ -2,7 +2,7 @@ import { GatewayMark } from '@/components/marketing/graphics/gateway-mark'
 
 export function AgentNetworkVisual() {
   return (
-    <div className="ap-network-visual relative min-h-[340px] overflow-hidden rounded-[28px] border border-[#D7DFEA] bg-[#F8FAFF] p-8 sm:p-10">
+    <div className="ap-network-visual ap-closing-visual relative min-h-[340px] overflow-hidden rounded-[28px] border border-[#D7DFEA] bg-[#F8FAFF] p-8 sm:p-10">
       <div className="ap-network-glow" aria-hidden="true" />
       <svg className="absolute inset-0 h-full w-full" viewBox="0 0 700 420" fill="none" aria-hidden="true">
         <path className="ap-network-path" d="M80 290C190 70 275 330 350 190S520 100 630 270" stroke="#9DB7EE" strokeWidth="1.5" strokeDasharray="5 10" />

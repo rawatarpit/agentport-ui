@@ -22,7 +22,7 @@ export function IntroducingAgentPortVisual() {
   const rootRef = useViewportCycle(() => setActive((value) => (value + 1) % LEFT.length), 3600)
 
   return (
-    <div ref={rootRef} className="ap-auto-visual overflow-hidden rounded-[28px] border border-[#D7DFEA] bg-white">
+    <div ref={rootRef} className="ap-auto-visual ap-gateway-visual overflow-hidden rounded-[28px] border border-[#D7DFEA] bg-white">
       <div className="border-b border-[#E6EBF2] bg-[#FAFBFC] px-5 py-4 sm:px-7">
         <div className="flex flex-wrap items-center gap-3 font-ap-mono text-[10px] uppercase tracking-[0.12em] text-[#64748B]">
           <span className="rounded-full border border-[#E1E7EF] bg-white px-3 py-1.5">Agents ask</span>

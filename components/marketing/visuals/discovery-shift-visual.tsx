@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useViewportCycle } from '@/components/marketing/use-viewport-cycle'
 
 const MODES = {
   before: {
@@ -20,9 +21,10 @@ const MODES = {
 export function DiscoveryShiftVisual() {
   const [mode, setMode] = useState<keyof typeof MODES>('now')
   const active = MODES[mode]
+  const rootRef = useViewportCycle(() => setMode((value) => value === 'now' ? 'before' : 'now'), 4300)
 
   return (
-    <div className="rounded-[24px] border border-[#DCE4EE] bg-white p-5 sm:p-6">
+    <div ref={rootRef} className="ap-discovery-legacy rounded-[24px] border border-[#DCE4EE] bg-white p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E8EDF3] pb-4">
         <div>
           <p className="font-ap-mono text-[11px] uppercase tracking-[0.14em] text-[#64748B]">How discovery changes</p>

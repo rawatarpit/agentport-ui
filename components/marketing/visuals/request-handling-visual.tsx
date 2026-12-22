@@ -27,7 +27,7 @@ export function RequestHandlingVisual() {
   }, 3200)
 
   return (
-    <div ref={rootRef} className="ap-auto-visual rounded-[24px] border border-[#DCE4EE] bg-white p-5 sm:p-6">
+    <div ref={rootRef} className="ap-auto-visual ap-policy-visual rounded-[24px] border border-[#DCE4EE] bg-white p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E8EDF3] pb-4">
         <div>
           <p className="font-ap-mono text-[11px] uppercase tracking-[0.14em] text-[#64748B]">Request lifecycle</p>

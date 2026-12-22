@@ -19,7 +19,7 @@ export function BusinessInformationVisual() {
   const rootRef = useViewportCycle(() => setActive((value) => (value + 1) % selected.length), 3400)
 
   return (
-    <div ref={rootRef} className="ap-auto-visual grid gap-4 rounded-[24px] border border-[#DCE4EE] bg-white p-5 sm:p-6">
+    <div ref={rootRef} className="ap-auto-visual ap-permission-visual grid gap-4 rounded-[24px] border border-[#DCE4EE] bg-white p-5 sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E8EDF3] pb-4">
         <div>
           <p className="font-ap-mono text-[11px] uppercase tracking-[0.14em] text-[#64748B]">What agents can see</p>

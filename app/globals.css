@@ -392,6 +392,27 @@ body {
   30%, 70% { opacity: 1; }
   to { transform: translateX(100%); opacity: 0; }
 }
+@keyframes ap-scan-line {
+  0% { transform: translateY(-110%); opacity: 0; }
+  20%, 80% { opacity: .75; }
+  100% { transform: translateY(110%); opacity: 0; }
+}
+@keyframes ap-ring-breathe {
+  0%, 100% { transform: scale(.96); opacity: .25; }
+  50% { transform: scale(1.04); opacity: .8; }
+}
+@keyframes ap-orbit-drift {
+  from { transform: rotate(0deg) translateX(4px) rotate(0deg); }
+  to { transform: rotate(360deg) translateX(4px) rotate(-360deg); }
+}
+@keyframes ap-terminal-in {
+  from { opacity: 0; transform: translateX(12px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes ap-report-in {
+  from { opacity: 0; transform: translateY(10px); filter: blur(4px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
 @keyframes ap-story-action-in {
   from { opacity: 0; filter: blur(8px); transform: translateY(8px) scale(.985); }
   to { opacity: 1; filter: blur(0); transform: translateY(0) scale(1); }
@@ -421,6 +442,39 @@ body {
 .ap-story-canvas { min-height: 460px; transition: filter 600ms cubic-bezier(.22,1,.36,1), opacity 600ms ease, transform 600ms cubic-bezier(.22,1,.36,1); }
 .ap-story-canvas.is-blurred { filter: blur(5px); opacity: .64; transform: scale(.985); }
 .ap-scroll-story-browser::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(110deg, transparent 25%, rgba(255,255,255,.68) 50%, transparent 75%); transform: translateX(-130%); animation: ap-shimmer-x 5.4s ease-in-out infinite; }
+.ap-gateway-visual, .ap-permission-visual, .ap-capability-visual, .ap-policy-visual, .ap-intelligence-visual, .ap-analytics-dashboard, .ap-closing-visual { position: relative; isolation: isolate; }
+.ap-gateway-visual::after { content: ''; position: absolute; inset: 0 18%; height: 1px; background: linear-gradient(90deg, transparent, #9DB7EE, transparent); animation: ap-shimmer-x 4.6s ease-in-out infinite; pointer-events: none; z-index: 2; }
+.ap-permission-visual::before { content: ''; position: absolute; top: 18%; bottom: 18%; left: 50%; width: 1px; background: linear-gradient(transparent, #BFD2F5, transparent); animation: ap-scan-line 5s ease-in-out infinite; pointer-events: none; z-index: 2; }
+.ap-capability-visual::after { content: ''; position: absolute; right: 22px; top: 22px; width: 72px; height: 72px; border: 1px solid rgba(79,125,240,.25); border-radius: 999px; animation: ap-ring-breathe 4s ease-in-out infinite; pointer-events: none; }
+.ap-policy-visual::before { content: 'POLICY PATH'; position: absolute; right: 24px; top: 24px; font-family: var(--font-ap-mono); font-size: 9px; letter-spacing: .14em; color: #94A3B8; opacity: .8; pointer-events: none; }
+.ap-intelligence-visual::after { content: ''; position: absolute; left: -8px; bottom: 12%; width: 32px; height: 32px; border-radius: 999px; background: rgba(49,87,213,.1); filter: blur(5px); animation: ap-ring-breathe 5s ease-in-out infinite reverse; pointer-events: none; }
+.ap-analytics-dashboard::before { content: ''; position: absolute; left: 0; top: 0; width: 100%; height: 2px; background: linear-gradient(90deg, transparent, #3157D5, transparent); animation: ap-shimmer-x 5s ease-in-out infinite; pointer-events: none; }
+.ap-closing-visual::after { content: ''; position: absolute; inset: 14px; border: 1px solid rgba(157,183,238,.24); border-radius: 22px; animation: ap-ring-breathe 6s ease-in-out infinite; pointer-events: none; }
+.ap-discovery-art { min-height: 360px; }
+.ap-search-orbit { position: absolute; border: 1px solid rgba(127,160,234,.35); border-radius: 999px; pointer-events: none; }
+.ap-search-orbit-one { width: 380px; height: 180px; right: -90px; top: 32px; transform: rotate(-18deg); animation: ap-orbit-drift 12s linear infinite; }
+.ap-search-orbit-two { width: 270px; height: 120px; right: 20px; bottom: 18px; transform: rotate(24deg); animation: ap-orbit-drift 9s linear infinite reverse; }
+.ap-search-window, .ap-question-window { transition: transform 600ms cubic-bezier(.22,1,.36,1), opacity 600ms ease, filter 600ms ease; opacity: .42; filter: blur(2px); transform: translateY(12px) scale(.96); }
+.ap-search-window.is-front, .ap-question-window.is-front { opacity: 1; filter: blur(0); transform: translateY(0) scale(1); z-index: 3; }
+.ap-search-window i { display: inline-block; width: 6px; height: 6px; margin-right: 4px; border-radius: 999px; background: #D8E0EA; }
+.ap-search-window span { display: block; border-radius: 8px; background: #F0F2F5; }
+.ap-gateway-art { min-height: 360px; }
+.ap-gateway-grid { position: absolute; inset: 0; opacity: .4; background-image: linear-gradient(rgba(49,87,213,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(49,87,213,.08) 1px, transparent 1px); background-size: 26px 26px; mask-image: linear-gradient(to bottom, black, transparent 85%); }
+.ap-gateway-node, .ap-gateway-core { position: relative; z-index: 1; display: flex; min-width: 92px; flex-direction: column; align-items: center; gap: 8px; border: 1px solid #D7E2F6; border-radius: 18px; background: rgba(255,255,255,.9); padding: 18px 12px; color: #64748B; transition: transform 500ms cubic-bezier(.22,1,.36,1), border-color 300ms, color 300ms; }
+.ap-gateway-node span { color: #7FA0EA; font-size: 20px; }
+.ap-gateway-core { min-width: 128px; border-color: #B9CBE8; color: #101827; box-shadow: 0 14px 32px rgba(49,87,213,.12); }
+.ap-gateway-node.active, .ap-gateway-core.active { transform: translateY(-10px); border-color: #3157D5; color: #3157D5; }
+.ap-gateway-line { position: relative; height: 1px; flex: 1; overflow: hidden; background: #C9D7F3; }
+.ap-gateway-line::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 40%; background: #3157D5; animation: ap-flow-dot-travel 2s ease-in-out infinite; }
+.ap-permissions-art { min-height: 330px; }
+.ap-permission-lock { display: flex; height: 74px; width: 74px; align-items: center; justify-content: center; border-radius: 22px; background: #3157D5; color: white; font-size: 32px; box-shadow: 0 0 0 10px #EAF0FA, 0 12px 32px rgba(49,87,213,.18); animation: ap-ring-breathe 3.6s ease-in-out infinite; }
+.ap-command-art { min-height: 350px; box-shadow: 0 22px 60px rgba(16,24,39,.2); }
+.ap-terminal-output { animation: ap-terminal-in 500ms cubic-bezier(.22,1,.36,1) both; }
+.ap-policy-art { min-height: 350px; }
+.ap-policy-decision { animation: ap-story-action-in 500ms cubic-bezier(.22,1,.36,1) both; }
+.ap-report-art { min-height: 360px; }
+.ap-report-backdrop { position: absolute; inset: 22px -8px -10px 18px; border: 1px solid #DCE4EE; background: #F6F8FB; transform: rotate(3deg); }
+.ap-report-excerpt { animation: ap-report-in 600ms cubic-bezier(.22,1,.36,1) both; }
 @media (prefers-reduced-motion: no-preference) {
   .ap-hero-section { animation: ap-hero-sky 18s ease-in-out infinite; }
   .ap-hero-cloud-one { animation: ap-hero-cloud-drift 10s ease-in-out infinite; }
