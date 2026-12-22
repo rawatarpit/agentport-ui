@@ -20,7 +20,7 @@ export function Sidebar({
 }) {
   const path = usePathname()
   const currentSection = sectionForPath(path).id
-  const primaryHrefs = ['/', '/analytics', '/insights', '/setup']
+  const primaryHrefs = ['/', '/analytics', '/activity', '/insights']
   const isPrimaryPath = primaryHrefs.some((href) => href === '/' ? path === '/' : path === href)
 
   const item = (href: string, label: string, hint: string) => {
@@ -62,17 +62,17 @@ export function Sidebar({
       </Link>
 
       <nav aria-label="Console" className="space-y-1">
-        <p className="px-3 pb-1 font-sans text-[10px] font-semibold uppercase tracking-[0.14em] text-bone-faint">Primary</p>
+        <p className="px-3 pb-1 font-sans text-[10px] font-semibold uppercase tracking-[0.14em] text-bone-faint">Workspace</p>
         <ul className="space-y-0.5">
-          <li>{item('/', 'Overview', 'Live state and the next honest step')}</li>
-          <li>{item('/setup', 'Configure', 'Shape the business boundary and capabilities')}</li>
-          <li>{item('/analytics', 'Analytics', 'Agent demand, outcomes and evidence')}</li>
-          <li>{item('/insights', 'Insights', 'Research and improvement opportunities')}</li>
+          <li>{item('/', 'Overview', 'Agent demand and the next decision')}</li>
+          <li>{item('/analytics', 'Analytics', 'Demand, outcomes, capabilities and sources')}</li>
+          <li>{item('/activity', 'Activity', 'Recent governed requests and outcomes')}</li>
+          <li>{item('/insights', 'Insights', 'Opportunities derived from agent behavior')}</li>
         </ul>
 
         <details open={!isPrimaryPath} className="group mt-3 rounded-[14px] border border-transparent open:border-ink-line/70 open:bg-surface-muted/35">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-[12px] px-3 py-2.5 transition-colors hover:bg-surface-muted/60 [&::-webkit-details-marker]:hidden">
-            <span className="font-sans text-[11px] font-semibold uppercase tracking-[0.14em] text-bone-faint">More tools</span>
+            <span className="font-sans text-[11px] font-semibold uppercase tracking-[0.14em] text-bone-faint">Configure & manage</span>
             <span className="font-mono text-[10px] text-bone-faint/60 transition-transform group-open:rotate-90" aria-hidden="true">›</span>
           </summary>
           <div className="space-y-2 px-1 pb-2">

@@ -46,7 +46,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <Breadcrumbs />
           {children}
         </main>
-        <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-ink-line py-6">
+        <footer className="console-footer flex flex-wrap items-center justify-between gap-2 border-t border-ink-line py-6">
           <p className="font-mono text-[11px] text-bone-faint">
             Agent Port console — every agent call is authorised before it runs and
             recorded after it settles.

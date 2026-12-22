@@ -42,7 +42,7 @@ export function Topbar({
           <AgentPortLogo size={28} markOnly />
         </span>
         <div className="min-w-0">
-          <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-bone-faint">Workspace</p>
+          <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-ring">AgentPort workspace</p>
           <div className="mt-0.5 flex min-w-0 items-center gap-2"><p className="truncate text-[14px] font-medium text-bone">{businessName}</p><span className="hidden rounded-full border border-ink-line px-2 py-0.5 font-sans text-[9px] font-semibold uppercase tracking-[0.12em] text-bone-faint sm:inline-flex">{role}</span></div>
         </div>
       </div>
