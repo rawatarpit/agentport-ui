@@ -533,6 +533,13 @@ body {
 .ap-discovery-premium .ap-agent-logo img, .ap-gateway-premium .ap-agent-logo img { display: none; }
 .ap-discovery-premium .ap-agent-logo::before, .ap-gateway-premium .ap-agent-logo::before { content: 'agent'; display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 6px; background: #EAF0FA; color: #3157D5; font: 8px var(--font-ap-mono); text-transform: uppercase; }
 .ap-gateway-premium .ap-agent-logo > span { display: none; }
+
+/* v2 finish: each scene has its own premium motion signature. */
+@keyframes ap-premium-sheen { 0% { transform: translateX(-130%); opacity: 0; } 18%, 72% { opacity: .42; } 100% { transform: translateX(130%); opacity: 0; } }
+@keyframes ap-signal-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(79,125,240,.2); } 50% { box-shadow: 0 0 0 10px rgba(79,125,240,0); } }
+.ap-discovery-premium::after, .ap-gateway-premium::after, .ap-information-premium::after, .ap-capability-premium::after, .ap-policy-premium::after, .ap-analytics-premium::after, .ap-section-three-premium::after { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.62) 50%, transparent 70%); transform: translateX(-130%); animation: ap-premium-sheen 8s ease-in-out infinite; z-index: 2; }
+.ap-discovery-premium::after { animation-delay: -1.2s; }.ap-gateway-premium::after { animation-delay: -2.4s; }.ap-information-premium::after { animation-delay: -3.6s; }.ap-capability-premium::after { animation-delay: -4.8s; }.ap-policy-premium::after { animation-delay: -6s; }.ap-analytics-premium::after { animation-delay: -7.2s; }.ap-section-three-premium::after { animation-delay: -8.4s; }
+.ap-discovery-premium .ap-discovery-rail { animation: ap-signal-pulse 3.4s ease-in-out infinite; }.ap-gateway-premium .ap-gateway-core { animation: ap-signal-pulse 3.8s ease-in-out infinite; }.ap-information-premium .ap-boundary-lock { animation: ap-signal-pulse 3.2s ease-in-out infinite; }.ap-capability-premium .ap-capability-terminal { animation: ap-terminal-in 500ms cubic-bezier(.22,1,.36,1) both, ap-signal-pulse 4.6s ease-in-out infinite 1s; }.ap-policy-premium .ap-policy-track { background-size: 180% 100%; animation: ap-flow-dot-travel 4.2s ease-in-out infinite; }.ap-section-three-premium .ap-browser-action { animation: ap-story-action-in 620ms cubic-bezier(.22,1,.36,1) both, ap-signal-pulse 4.4s ease-in-out infinite 1s; }
 @media (prefers-reduced-motion: no-preference) {
   .ap-hero-section { animation: ap-hero-sky 18s ease-in-out infinite; }
   .ap-hero-cloud-one { animation: ap-hero-cloud-drift 10s ease-in-out infinite; }

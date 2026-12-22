@@ -161,7 +161,7 @@ export default function HomePage() {
               A website alone is not enough.
             </h2>
             <p className="mt-6 max-w-[640px] text-[17px] leading-[1.85] text-[#64748B]">
-              Your website was built for people to browse. AI agents need clear information and clear actions they can use right away.
+              Your website was built for people to browse. AgentPort turns the same business knowledge into a clear, governed interface agents can actually use.
             </p>
           </Reveal>
           <Reveal delay={120} variant="visual" className="mt-10">
@@ -178,7 +178,7 @@ export default function HomePage() {
               One access layer between AI agents and your business.
             </h2>
             <p className="mt-6 max-w-[640px] text-[17px] leading-[1.85] text-[#64748B]">
-              AgentPort gives AI agents one controlled place to find the right business information and use the actions you allow.
+              AgentPort gives every agent one controlled place to discover the right information, request supported actions, and receive a clear outcome.
             </p>
           </Reveal>
           <Reveal delay={120} variant="visual" className="mt-14">
@@ -195,7 +195,7 @@ export default function HomePage() {
               Share the right information. Keep the rest private.
             </h2>
             <p className="mt-6 max-w-[640px] text-[17px] leading-[1.85] text-[#64748B]">
-              Choose what AI agents can see, like your services, hours, policies, and contact details. Everything else stays private.
+              Choose the exact business facts AI agents can see—services, hours, policies, and contact details—while private records stay outside the boundary.
             </p>
           </Reveal>
           <Reveal delay={120} variant="visual" className="mt-10">
@@ -212,7 +212,7 @@ export default function HomePage() {
               Let agents do more than read.
             </h2>
             <p className="mt-6 max-w-[640px] text-[17px] leading-[1.85] text-[#64748B]">
-              Let AI agents take supported actions like checking availability or requesting a booking, with your rules in place.
+              Let AI agents take useful, supported actions like checking availability or requesting a booking, with your rules evaluated first.
             </p>
           </Reveal>
           <Reveal delay={120} variant="visual" className="mt-10">
@@ -229,7 +229,7 @@ export default function HomePage() {
               Every request follows your rules.
             </h2>
             <p className="mt-6 max-w-[640px] text-[17px] leading-[1.85] text-[#64748B]">
-              Decide what is allowed, what needs confirmation, and what should be blocked before any action moves forward.
+              Every request passes through identity, scope, capability, limits, and approval checks before an action moves forward.
             </p>
           </Reveal>
           <Reveal delay={120} variant="visual" className="mt-10">
