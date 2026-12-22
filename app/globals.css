@@ -515,6 +515,24 @@ body {
 .ap-intelligence-premium { min-height: 420px; }.ap-report-stamp { position: absolute; right: 26px; top: 26px; transform: rotate(8deg); border: 1px solid #9DB7EE; padding: 5px 7px; color: #3157D5; font: 8px/1.1 var(--font-ap-mono); letter-spacing: .14em; }.ap-report-pullquote { animation: ap-report-in 600ms cubic-bezier(.22,1,.36,1) both; }
 .ap-closing-premium { min-height: 420px; background: radial-gradient(circle at 70% 40%, rgba(79,125,240,.22), transparent 28%), #0E1728; box-shadow: 0 25px 70px rgba(14,23,40,.28); }.ap-closing-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(127,160,234,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(127,160,234,.08) 1px, transparent 1px); background-size: 34px 34px; mask-image: linear-gradient(to bottom, black, transparent 78%); }.ap-closing-path { animation: ap-network-dash 8s linear infinite; }
 .ap-browser-scene { min-height: 500px; }.ap-browser-body { min-height: 450px; transition: filter 650ms cubic-bezier(.22,1,.36,1), opacity 650ms ease; }.ap-browser-body.is-soft { filter: blur(5px); opacity: .58; }.ap-browser-body i { display: block; height: 82px; border-radius: 14px; background: #F0F2F5; }.ap-browser-action { animation: ap-story-action-in 620ms cubic-bezier(.22,1,.36,1) both; }
+
+/* Marketing art direction: light-only surfaces. AI-interface logos are reserved
+   for the hero; every later section uses an abstract request token instead. */
+.ap-capability-premium { background: linear-gradient(135deg, #FFFFFF, #F4F8FF) !important; color: #101827 !important; border-color: #D7E2F6 !important; box-shadow: 0 24px 70px rgba(49,87,213,.11) !important; }
+.ap-capability-premium [class*="bg-[#08111F]"], .ap-capability-premium [class*="bg-[#0E1728]"], .ap-capability-premium [class*="bg-[#1A315B]"] { background: #FFFFFF !important; }
+.ap-capability-premium [class*="border-[#25344C]"], .ap-capability-premium [class*="border-[#2D4774]"], .ap-capability-premium [class*="border-white"] { border-color: #D7E2F6 !important; }
+.ap-capability-premium [class*="text-white"] { color: #101827 !important; }
+.ap-capability-premium .ap-capability-terminal { color: #3157D5 !important; box-shadow: 0 12px 30px rgba(49,87,213,.08); }
+.ap-closing-premium { background: radial-gradient(circle at 72% 36%, rgba(157,183,238,.26), transparent 28%), linear-gradient(135deg, #FFFFFF, #F3F7FF) !important; color: #101827 !important; border-color: #D7E2F6 !important; box-shadow: 0 24px 70px rgba(49,87,213,.11) !important; }
+.ap-closing-premium [class*="text-white"] { color: #101827 !important; }
+.ap-closing-premium [class*="bg-[#182640]"] { background: rgba(255,255,255,.88) !important; }
+.ap-closing-premium [class*="border-[#38527F]"] { border-color: #D7E2F6 !important; }
+.ap-closing-premium .ap-agent-logo { display: none; }
+.ap-analytics-premium .ap-agent-logo img, .ap-section-three-premium .ap-agent-logo img { display: none; }
+.ap-analytics-premium .ap-agent-logo::before, .ap-section-three-premium .ap-agent-logo::before { content: 'agent'; display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 6px; background: #EAF0FA; color: #3157D5; font: 8px var(--font-ap-mono); text-transform: uppercase; }
+.ap-discovery-premium .ap-agent-logo img, .ap-gateway-premium .ap-agent-logo img { display: none; }
+.ap-discovery-premium .ap-agent-logo::before, .ap-gateway-premium .ap-agent-logo::before { content: 'agent'; display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 6px; background: #EAF0FA; color: #3157D5; font: 8px var(--font-ap-mono); text-transform: uppercase; }
+.ap-gateway-premium .ap-agent-logo > span { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   .ap-hero-section { animation: ap-hero-sky 18s ease-in-out infinite; }
   .ap-hero-cloud-one { animation: ap-hero-cloud-drift 10s ease-in-out infinite; }
