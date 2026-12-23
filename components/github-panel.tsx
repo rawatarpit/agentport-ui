@@ -128,9 +128,12 @@ export function GithubPanel({
       return
     }
     if (prBlockedReason) {
-      setErr(prBlockedReason)
+      router.push('/setup')
       return
     }
+    // Reserve a tab from the click gesture. The API call is asynchronous, and
+    // opening GitHub only after it resolves is treated as a popup by browsers.
+    const githubPrTab = window.open('about:blank', '_blank')
     setBusy(true)
     setErr(null)
     setOpened([])
@@ -146,11 +149,16 @@ export function GithubPanel({
         if (body.status !== 'ok') throw new Error(`${repo}: ${body.reason ?? 'could not open the pull request.'}`)
         done.push({ repo, url: body.pr.url, number: body.pr.number })
         setOpened([...done])
+        if (done.length === 1 && githubPrTab) {
+          githubPrTab.opener = null
+          githubPrTab.location.href = body.pr.url
+        }
       }
       // The dashboard checklist is server-rendered; refresh it after the
       // PR record lands so the next step stops saying "open the PR".
       router.refresh()
     } catch (e) {
+      githubPrTab?.close()
       setErr(e instanceof Error ? e.message : 'Could not open the pull request.')
     } finally {
       setBusy(false)
@@ -253,13 +261,13 @@ export function GithubPanel({
             <button
               type="button"
               className="btn btn-primary"
-              disabled={busy || installationId === null || picked.length === 0 || !canManage || Boolean(prBlockedReason)}
+              disabled={busy || installationId === null || picked.length === 0 || !canManage}
               onClick={openPrs}
             >
-              {busy ? 'Opening…' : `Open install PR${picked.length > 1 ? `s (${picked.length})` : ''}`}
+              {busy ? 'Opening…' : prBlockedReason ? 'Set starter rules first' : `Open install PR${picked.length > 1 ? `s (${picked.length})` : ''}`}
             </button>
             {prBlockedReason ? (
-              <span className="font-mono text-[11px] text-amber">starter rules first</span>
+              <span className="font-mono text-[11px] text-amber">opens the starter rules step</span>
             ) : picked.length === 0 && (repos?.length ?? 0) > 0 ? (
               <span className="font-mono text-[11px] text-bone-faint">pick at least one repo — the button stays off until then</span>
             ) : (

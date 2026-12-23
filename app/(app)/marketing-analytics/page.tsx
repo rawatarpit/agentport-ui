@@ -1,7 +1,7 @@
-import { AIAnalyticsWorkspace } from '@/components/ai-analytics-workspace'
+import { redirect } from 'next/navigation'
 
 export const dynamic = 'force-dynamic'
 
 export default function MarketingAnalyticsPage() {
-  return <AIAnalyticsWorkspace />
+  redirect('/')
 }

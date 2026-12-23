@@ -20,7 +20,7 @@ export function Sidebar({
 }) {
   const path = usePathname()
   const currentSection = sectionForPath(path).id
-  const primaryHrefs = ['/', '/marketing-analytics', '/analytics', '/activity', '/insights']
+  const primaryHrefs = ['/', '/activity', '/insights', '/go-live']
   const isPrimaryPath = primaryHrefs.some((href) => href === '/' ? path === '/' : path === href)
 
   const item = (href: string, label: string, hint: string) => {
@@ -65,9 +65,9 @@ export function Sidebar({
         <p className="px-3 pb-1 font-sans text-[10px] font-semibold uppercase tracking-[0.14em] text-bone-faint">Workspace</p>
         <ul className="space-y-0.5">
           <li>{item('/', 'Overview', 'Agent demand and the next decision')}</li>
-          <li>{item('/marketing-analytics', 'Analytics', 'Demand, outcomes, capabilities and sources')}</li>
           <li>{item('/activity', 'Activity', 'Recent governed requests and outcomes')}</li>
           <li>{item('/insights', 'Insights', 'Opportunities derived from agent behavior')}</li>
+          <li>{item('/go-live', 'Launch', 'Connect, publish, and verify the site')}</li>
         </ul>
 
         <details open={!isPrimaryPath} className="group mt-3 rounded-[14px] border border-transparent open:border-ink-line/70 open:bg-surface-muted/35">
