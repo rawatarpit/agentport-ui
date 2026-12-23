@@ -355,6 +355,24 @@ describe('hosted intelligence routes', () => {
     ])
   })
 
+  it('collects a full public profile and binds its conversation report to the requested profile', async () => {
+    h.fetchJson.mockResolvedValueOnce({ taxonomyVersion: '1', industries: [{ id: 'i', label: 'I', researchQuestions: [] }], geographies: [{ id: 'g', label: 'G' }] })
+      .mockResolvedValueOnce({ token: 'prospect_0123456789abcdef0123456789abcdef' })
+      .mockResolvedValueOnce({ profileId: CLAIM_ID, status: 'queued' })
+    const body = { industryId: 'i', geography: 'g', country: 'G', businessName: 'Sample', website: 'https://example.org', subIndustry: 'Books', description: 'Paperbacks' }
+    const response = await publicResearch(new NextRequest('https://test/api', { method: 'POST', body: JSON.stringify(body) }))
+    expect(await response.json()).toMatchObject({ requestId: CLAIM_ID, status: 'queued' })
+    expect(h.fetchJson).toHaveBeenCalledWith(expect.objectContaining({ path: '/prospect-reports', body: expect.objectContaining({ targetGeography: 'g', description: 'Paperbacks' }) }))
+    const url = 'https://test/api?profile=1&id=' + CLAIM_ID
+    h.fetchJson.mockRejectedValueOnce(new HostedHttpError(404, 'report_exhausted', 'Unavailable'))
+    expect(await (await publicJob(new NextRequest(url))).json()).toMatchObject({ status: 'exhausted' })
+    h.fetchJson.mockResolvedValueOnce({ profile: { id: CLAIM_ID }, report: { profileId: 'other' } })
+    expect((await publicJob(new NextRequest(url))).status).toBe(502)
+    h.fetchJson.mockResolvedValueOnce({ profile: { id: CLAIM_ID, subIndustry: 'Books', targetGeography: 'g' },
+      report: { profileId: CLAIM_ID, sections: [{ id: 'public_conversations', title: 'Chats', claims: [{ text: 'Observed result' }] }] } })
+    expect(await (await publicJob(new NextRequest(url))).json()).toMatchObject({ status: 'completed', report: { industry: 'Books', geography: 'g' } })
+  })
+
   it('does not echo prospect token and sets signed cookie', async () => {
     h.fetchJson.mockImplementation(async (args: { path: string }) => {
       if (args.path === '/taxonomy') return { taxonomyVersion: '1', industries: [{ id: 'i', label: 'I', researchQuestions: [] }], geographies: [{ id: 'g', label: 'G' }] }

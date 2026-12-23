@@ -38,6 +38,9 @@ function safeErrorMessage(code: unknown, status: number): string {
 }
 
 function parseErrorCode(body: unknown, status: number): string {
+  if (status === 404 && isRecord(body) && body.error === 'report_not_ready') {
+    return typeof body.detail === 'string' && /\b(?:failed|exhausted)\b/.test(body.detail) ? 'report_exhausted' : 'report_not_ready'
+  }
   const record = body as HostedErrorBody | null
   if (record && record.ok === false && typeof record.error === 'string') return record.error
   return status >= 500 ? 'unavailable' : 'invalid_request'

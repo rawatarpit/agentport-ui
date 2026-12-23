@@ -44,11 +44,13 @@ const VALID_STATUSES = new Set<PublicHostedJobStatus>([
 
 export function HostedReportRunner({
   requestId,
+  profileBrief = false,
   claimRequested = false,
   signedIn = false,
   canClaim = false,
 }: {
   requestId: string
+  profileBrief?: boolean
   claimRequested?: boolean
   signedIn?: boolean
   canClaim?: boolean
@@ -74,7 +76,7 @@ export function HostedReportRunner({
   const load = useCallback(async () => {
     if (revokedRef.current) return false
     try {
-      const res = await fetch(`/api/intelligence/public/job?id=${encodeURIComponent(requestId)}`, {
+      const res = await fetch(`/api/intelligence/public/job?id=${encodeURIComponent(requestId)}${profileBrief ? '&profile=1' : ''}`, {
         cache: 'no-store',
       })
       const body = (await res.json().catch(() => ({}))) as JobResponse
@@ -123,7 +125,7 @@ export function HostedReportRunner({
       setStatus('unknown')
       return false
     }
-  }, [requestId])
+  }, [profileBrief, requestId])
 
   useEffect(() => {
     let cancelled = false
@@ -186,11 +188,11 @@ export function HostedReportRunner({
   }, [report, requestId])
 
   useEffect(() => {
-    if (!claimRequested || !canClaim || !report || revokedRef.current) return
+    if (profileBrief || !claimRequested || !canClaim || !report || revokedRef.current) return
     if (claimAttemptFor.current === requestId) return
     claimAttemptFor.current = requestId
     void claimReport()
-  }, [canClaim, claimRequested, claimReport, report, requestId])
+  }, [profileBrief, canClaim, claimRequested, claimReport, report, requestId])
 
   const revoke = useCallback(async () => {
     revokedRef.current = true
@@ -243,9 +245,9 @@ export function HostedReportRunner({
           <Link href="/intelligence" className="link">
             Start another brief
           </Link>
-          <Link href="/install" className="link">
+          {!profileBrief && <Link href="/install" className="link">
             Continue to installation
-          </Link>
+          </Link>}
           <button type="button" onClick={revoke} className="btn btn-secondary px-4 py-2.5">
             End this research session
           </button>
@@ -286,7 +288,7 @@ export function HostedReportRunner({
             ) : null}
           </Callout>
         ) : null}
-        {claimState === 'idle' ? (
+        {!profileBrief && claimState === 'idle' ? (
           signedIn && canClaim ? (
             <div className="panel p-4">
               <p className="text-[13px] leading-relaxed text-bone-dim">
@@ -334,7 +336,7 @@ export function HostedReportRunner({
             {revokeMessage}
           </Callout>
         ) : null}
-        <HostedReportView report={report} />
+        {profileBrief ? <ConversationReport report={report} /> : <HostedReportView report={report} />}
       </div>
     )
   }
@@ -374,5 +376,37 @@ export function HostedReportRunner({
         </button>
       </div>
     </ResearchWaitingPanel>
+  )
+}
+
+function ConversationReport({ report }: { report: HostedReport }) {
+  const sections = report.legacySections ?? []
+  return (
+    <article className="mx-auto max-w-4xl space-y-5 text-[#101827]">
+      <header className="border-b border-[#DCE4F1] pb-6">
+        <p className="ap-label">AI shopping intelligence</p>
+        <h1 className="mt-3 font-ap-display text-4xl font-semibold">{report.profileLabel} · {report.industry}</h1>
+        <p className="mt-2 text-sm capitalize">{report.geography?.replaceAll('_', ' ')} · {report.generatedAt?.slice(0, 10)}</p>
+      </header>
+      {sections.map((section) => (
+        <section key={section.id} className="rounded-2xl border border-[#DCE4F1] bg-white p-6">
+          <h2 className="text-xl font-semibold">{typeof section.title === 'string' ? section.title : section.id}</h2>
+          <ul className="mt-3 divide-y divide-[#EDF1F6] text-[15px] leading-6">
+            {Array.isArray(section.claims) ? section.claims.map((claim, i) =>
+              claim && typeof claim === 'object' && !Array.isArray(claim) && typeof claim.text === 'string'
+                ? <li key={i} className="py-2">{claim.text}</li> : null,
+            ) : null}
+          </ul>
+        </section>
+      ))}
+      <footer className="space-y-2 text-sm leading-6 text-[#46556B]">
+        <h2 className="font-semibold text-[#101827]">Sources and limits</h2>
+        {report.limitations.map((line, i) => typeof line === 'string' ? <p key={i}>{line}</p> : null)}
+        <p>{Array.from(new Set(report.sources.flatMap((item) => item && typeof item === 'object' && !Array.isArray(item)
+          && typeof item.sourceName === 'string' ? [item.sourceName] : []))).join(' · ')}</p>
+        {report.sources.some((item) => item && typeof item === 'object' && !Array.isArray(item) && item.sourceName === 'WildChat-1M public conversation corpus')
+          ? <a className="underline" href="https://huggingface.co/datasets/allenai/WildChat-1M">WildChat-1M · Zhao et al. (2024) · Allen Institute for AI · ODC-By</a> : null}
+      </footer>
+    </article>
   )
 }

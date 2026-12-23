@@ -5,7 +5,7 @@ import { guardStateChange } from '@/lib/request-guard'
 import { hostedErrorResponse, HostedHttpError } from '@/lib/hosted-intelligence/http'
 import { clearProspectTokenCookie, readProspectToken, setProspectTokenCookie } from '@/lib/hosted-intelligence/prospect-session'
 import { fetchPublicTaxonomy, resolveGeography, resolveIndustryId } from '@/lib/hosted-intelligence/taxonomy'
-import { createProspectSession, createPublicResearchRequest, deleteProspectSession } from '@/lib/hosted-intelligence/job'
+import { createProspectSession, createProspectReportRequest, createPublicResearchRequest, deleteProspectSession } from '@/lib/hosted-intelligence/job'
 
 export const dynamic = 'force-dynamic'
 
@@ -46,6 +46,31 @@ export async function POST(req: NextRequest) {
     const geography = resolveGeography(taxonomy, body.geography)
     if (!industryId || !geography) {
       return NextResponse.json({ status: 'error', reason: 'The request was invalid.' }, { status: 400 })
+    }
+
+    if (['businessName', 'website', 'subIndustry', 'description'].some((key) => key in body)) {
+      const profile = {
+        industryId,
+        refresh,
+        targetGeography: geography,
+        businessName: typeof body.businessName === 'string' ? body.businessName.trim() : '',
+        website: typeof body.website === 'string' ? body.website.trim() : '',
+        subIndustry: typeof body.subIndustry === 'string' ? body.subIndustry.trim() : '',
+        country: typeof body.country === 'string' ? body.country.trim() : '',
+        description: typeof body.description === 'string' ? body.description.trim() : '',
+      }
+      if (!profile.businessName || !profile.website || !profile.subIndustry || !profile.country || !profile.description) {
+        return NextResponse.json({ status: 'error', reason: 'Complete the business profile before starting research.' }, { status: 400 })
+      }
+
+      // The service upserts one profile per prospect. A fresh session prevents
+      // a previous brand's completed report from winning the next poll.
+      const session = await createProspectSession()
+      const created = await createProspectReportRequest({ bearer: session.token, profile })
+      if (!setProspectTokenCookie(session.token)) {
+        return NextResponse.json({ status: 'error', reason: 'Hosted intelligence is unavailable.' }, { status: 503 })
+      }
+      return NextResponse.json({ requestId: created.profileId, status: created.status, scope: { industryId, geography } })
     }
 
     let token = readProspectToken()

@@ -74,6 +74,41 @@ export async function createPublicResearchRequest(args: {
   return normalized
 }
 
+export async function createProspectReportRequest(args: {
+  bearer: string
+  profile: {
+    refresh?: boolean
+    businessName: string
+    website: string
+    industryId: string
+    subIndustry: string
+    country: string
+    targetGeography: string
+    description: string
+  }
+}): Promise<{ profileId: string; status: HostedResearchRequestStatus }> {
+  const raw = await hostedFetchJson<unknown>({
+    service: 'intelligence-public',
+    path: '/prospect-reports',
+    method: 'POST',
+    bearer: args.bearer,
+    body: args.profile,
+  })
+  if (!isRecord(raw) || !isUuid(raw.profileId) || !normalizeStatus(raw.status)) {
+    throw new Error('invalid_prospect_report_response')
+  }
+  return { profileId: raw.profileId, status: normalizeStatus(raw.status)! }
+}
+
+export async function getProspectReport(args: { bearer: string; profileId: string }): Promise<unknown> {
+  return hostedFetchJson<unknown>({
+    service: 'intelligence-public',
+    path: '/prospect-reports',
+    bearer: args.bearer,
+    query: { profileId: args.profileId },
+  })
+}
+
 export async function getPublicRawJob(args: { bearer: string; requestId: string }): Promise<unknown> {
   return hostedFetchJson<unknown>({
     service: 'intelligence-public',

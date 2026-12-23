@@ -75,7 +75,7 @@ export default async function ReportPage({ searchParams }: { searchParams: Searc
     return (
       <div className="bg-[#F7F8FA] text-[#101827]">
         <div className="ap-container space-y-8 py-12 sm:py-16">
-          <Reveal className="max-w-3xl">
+          {first(searchParams.profile) !== '1' && <Reveal className="max-w-3xl">
             <p className="ap-label">Hosted research brief</p>
             <h1 className="mt-5 font-ap-display text-[clamp(2rem,4.5vw,3.5rem)] font-semibold leading-[1.02] tracking-[-0.04em] text-[#101827]">
               A live research request, shown with its limits.
@@ -83,8 +83,9 @@ export default async function ReportPage({ searchParams }: { searchParams: Searc
             <p className="mt-5 max-w-[68ch] text-[16px] leading-[1.8] text-[#64748B]">
               This page reads the hosted request record. It does not publish, approve, or execute anything.
             </p>
-          </Reveal>
+          </Reveal>}
           <HostedReportRunner
+            profileBrief={first(searchParams.profile) === '1'}
             requestId={hostedRequestId}
             claimRequested={first(searchParams.claim) === '1'}
             signedIn={signedIn}

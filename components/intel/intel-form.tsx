@@ -240,6 +240,12 @@ export function IntelForm({ initialProfile }: { initialProfile?: ResearchProfile
         body: JSON.stringify({
           industryId: resolvedIndustryId,
           geography: resolvedGeographyId,
+          businessName: companyName,
+          website,
+          subIndustry: subIndustry || industry,
+          country: geography,
+          targetGeography: geography,
+          description: [productsServices || subIndustry || industry, objective, businessModel, customerSegment].filter(Boolean).join('; '),
         }),
       })
       const body = await res.json().catch(() => ({}))
@@ -248,16 +254,7 @@ export function IntelForm({ initialProfile }: { initialProfile?: ResearchProfile
       }
       const paramsOut = new URLSearchParams()
       paramsOut.set('requestId', body.requestId)
-      paramsOut.set('industry', industry)
-      paramsOut.set('subIndustry', subIndustry)
-      paramsOut.set('country', geography)
-      paramsOut.set('geography', geography)
-      paramsOut.set('companyName', companyName)
-      paramsOut.set('website', website)
-      paramsOut.set('productsServices', productsServices)
-      paramsOut.set('businessModel', businessModel)
-      paramsOut.set('customerSegment', customerSegment)
-      paramsOut.set('objective', objective)
+      paramsOut.set('profile', '1')
       router.push(`/intelligence/report?${paramsOut.toString()}`)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'The research request could not be started.')
