@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Reveal } from '@/components/marketing/reveal'
 import { TrackedCta } from '@/components/landing/tracked-cta'
-import { PremiumHeroVisual, PremiumSectionThreeVisual, PremiumDiscoveryVisual, PremiumGatewayVisual, PremiumInformationVisual, PremiumCapabilityVisual, PremiumPolicyVisual, PremiumAnalyticsVisual, PremiumIntelligenceVisual, PremiumClosingVisual } from '@/components/marketing/visuals/premium-marketing-visuals'
+import { PremiumHeroVisual, PremiumSectionThreeVisual, PremiumDiscoveryVisual, PremiumGatewayVisual, PremiumCapabilityVisual, PremiumPolicyVisual, PremiumAnalyticsVisual, PremiumIntelligenceVisual, PremiumClosingVisual } from '@/components/marketing/visuals/premium-marketing-visuals'
 import { FaqAccordion } from '@/components/marketing/visuals/faq-accordion'
 
 export const metadata: Metadata = {
@@ -197,9 +197,6 @@ export default function HomePage() {
             <p className="mt-6 max-w-[640px] text-[17px] leading-[1.85] text-[#64748B]">
               Choose the exact business facts AI agents can see—services, hours, policies, and contact details—while private records stay outside the boundary.
             </p>
-          </Reveal>
-          <Reveal delay={120} variant="visual" className="mt-10">
-            <PremiumInformationVisual />
           </Reveal>
         </div>
       </section>

@@ -40,15 +40,22 @@ export function PremiumDiscoveryVisual() {
 export function PremiumGatewayVisual() {
   const [active, setActive] = useState(1)
   const ref = useViewportCycle(() => setActive((value) => (value + 1) % 3), 3500)
-  const layers = [['Discover', 'Find the approved surface'], ['Govern', 'Check identity and policy'], ['Act', 'Return a recorded outcome']]
-  return <div ref={ref} className="ap-premium-visual ap-gateway-premium ap-gate-scene overflow-hidden rounded-[30px] border border-[#C9D7F3] bg-[#F4F8FF] p-5 sm:p-8"><div className="flex items-end justify-between"><div><p className="font-ap-mono text-[10px] uppercase tracking-[.18em] text-[#3157D5]">One access layer</p><h3 className="mt-3 text-[24px] font-medium tracking-[-.05em] text-[#101827]">Every request passes through a gate.</h3></div><span className="font-ap-mono text-[10px] text-[#94A3B8]">GATE / 0{active + 1}</span></div><div className="ap-gate-stage mt-8"><div className="ap-gate-agent"><span className="ap-gate-chatbot"><Image src="/brands/openai.webp" alt="Chatbot" width={32} height={32} /></span><b>Agent request</b><small>incoming</small></div><div className="ap-gate-stack">{layers.map(([label, text], index) => <button type="button" key={label} onClick={() => setActive(index)} className={`ap-gate-layer layer-${index} ${active === index ? 'is-active' : ''}`}><span>0{index + 1}</span><div><b>{label}</b><small>{text}</small></div><i>{index < active ? '✓' : index === active ? '→' : '·'}</i></button>)}</div><div className="ap-gate-result" key={active}><span className="ap-gate-result-mark">{active === 2 ? '✓' : '…'}</span><small>AgentPort outcome</small><b>{active === 2 ? 'Approved response' : 'Evaluating request'}</b><p>{active === 2 ? 'Useful, governed, recorded.' : 'The next control is running.'}</p></div></div></div>
-}
-
-export function PremiumInformationVisual() {
-  const [active, setActive] = useState(0)
-  const ref = useViewportCycle(() => setActive((value) => (value + 1) % 4), 3200)
-  const fields = ['Services', 'Availability', 'Policies', 'Private records']
-  return <div ref={ref} className="ap-premium-visual ap-information-premium ap-vault-scene overflow-hidden rounded-[30px] border border-[#DCE4EE] bg-white p-5 sm:p-7"><div className="flex items-end justify-between border-b border-[#E8EDF3] pb-5"><div><p className="font-ap-mono text-[10px] uppercase tracking-[.18em] text-[#64748B]">Business information</p><h3 className="mt-3 text-[24px] font-medium tracking-[-.05em] text-[#101827]">A visibility vault for your facts.</h3></div><span className="font-ap-mono text-[10px] text-[#94A3B8]">VISIBLE / PRIVATE</span></div><div className="ap-vault-stage mt-7"><div className="ap-vault-files">{fields.map((field, index) => <button type="button" key={field} onClick={() => setActive(index)} className={active === index ? 'is-active' : ''}><span>{index === 3 ? '×' : '✓'}</span><b>{field}</b><small>{index === 3 ? 'restricted' : 'agent-ready'}</small></button>)}</div><div className="ap-vault-divider"><span>boundary</span><i /></div><div className="ap-vault-window" key={active}><div className="ap-vault-window-top"><span>agent view</span><span>{active === 3 ? 'blocked' : 'selected'}</span></div><div className="ap-vault-window-mark">{active === 3 ? '×' : '✓'}</div><b>{fields[active]}</b><p>{active === 3 ? 'This record stays outside the agent boundary.' : 'Selected information is available with its business context.'}</p></div></div></div>
+  const gates = [
+    ['Discover', 'Find the approved surface', 'Selected facts and supported actions only'],
+    ['Govern', 'Check identity and policy', 'Rules are evaluated before anything runs'],
+    ['Act', 'Return a recorded outcome', 'A clear answer, or a request held for review'],
+  ]
+  const asks = [
+    'What services do you offer?',
+    'Can we book a team session tomorrow?',
+    'Apply our booking policy to this request.',
+  ]
+  const checks = [
+    ['identity', active >= 0 ? 'checked' : 'pending'],
+    ['policy', active >= 1 ? 'checked' : 'pending'],
+    ['record', active === 2 ? 'written' : 'pending'],
+  ]
+  return <div ref={ref} className="ap-premium-visual ap-gateway-premium ap-gate-scene overflow-hidden rounded-[30px] border border-[#C9D7F3] bg-[#F4F8FF] p-5 sm:p-8"><div className="flex items-end justify-between"><div><p className="font-ap-mono text-[10px] uppercase tracking-[.18em] text-[#3157D5]">One access layer</p><h3 className="mt-3 text-[24px] font-medium tracking-[-.05em] text-[#101827]">One governed path for every request.</h3></div><span className="font-ap-mono text-[10px] text-[#94A3B8]">GATE / 0{active + 1}</span></div><div className="ap-gate-flow mt-8"><div className="ap-gate-flow-rail"><div className="ap-gate-flow-entry"><span>agent</span><small>incoming request</small></div><div className="ap-gate-flow-steps">{gates.map(([label, text], index) => <button type="button" key={label} onClick={() => setActive(index)} className={`ap-gate-flow-step ${active === index ? 'is-active' : ''} ${index < active ? 'is-passed' : ''}`}><span>0{index + 1}</span><div><b>{label}</b><small>{text}</small></div><i>{index < active ? '✓' : index === active ? '→' : '·'}</i></button>)}</div><div className="ap-gate-flow-exit"><span>AgentPort</span><small>recorded outcome</small></div></div><div className="ap-gate-flow-detail" key={active}><div className="ap-gate-flow-detail-top"><span>0{active + 1} / {gates[active][0]}</span><small>{active === 2 ? 'answered' : 'held'}</small></div><b>{asks[active]}</b><p>{gates[active][2]}</p><div className="ap-gate-flow-checks">{checks.map(([label, value]) => <span key={label}>{label} <strong>{value}</strong></span>)}</div></div></div></div>
 }
 
 export function PremiumCapabilityVisual() {

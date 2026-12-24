@@ -198,6 +198,28 @@ describe('homepage discovery and translation visuals keep distinct, honest gramm
     expect(css).toMatch(/\.ap-scan-progress\s*\{/)
     expect(css).toMatch(/\.ap-scan-copy p\.is-highlighted\s*\{/)
   })
+
+  it('frames the access layer as one sequential governed path', () => {
+    const gateway = visuals.slice(
+      visuals.indexOf('export function PremiumGatewayVisual()'),
+      visuals.indexOf('export function PremiumCapabilityVisual()'),
+    )
+    expect(gateway).toContain('ap-gate-flow-rail')
+    expect(gateway).toContain('ap-gate-flow-detail')
+    expect(gateway).not.toContain('/brands/openai.webp')
+    expect(css).toMatch(/\.ap-gate-flow\s*\{/)
+  })
+
+  it('keeps the business information section text-only', () => {
+    const home = read('app/(site)/home/page.tsx')
+    const information = home.slice(
+      home.indexOf('<section id="business-information"'),
+      home.indexOf('<section id="business-capabilities"'),
+    )
+    expect(information).not.toContain('variant="visual"')
+    expect(information).not.toContain('PremiumInformationVisual')
+    expect(visuals).not.toContain('PremiumInformationVisual')
+  })
 })
 
 describe('public industry report', () => {
