@@ -376,7 +376,7 @@ describe('hosted intelligence routes', () => {
           value: 1200, lower: 400, upper: 2400, unit: 'prompts_per_day', platform: 'ChatGPT', geography: 'India',
           asOf: '2026-09-30', confidence: 'low', basis: 'September retail prompt anchor and historical category share.', sourceUrl: 'https://internal.example',
         }, platformActivity: [
-          { platform: 'Claude', value: 50, display: '50%', unit: 'agent_request_share', period: '2026', geography: 'Global', scope: 'Cloudflare network', label: 'Share of AI agent requests', sourceUrl: 'https://internal.example' },
+          { platform: 'ChatGPT', value: 1200, display: '1.2K', unit: 'weekly_users', period: '2026', geography: 'Global', scope: 'All topics', label: 'Weekly users' }, { platform: 'Claude', value: 50, display: '50%', unit: 'agent_request_share', period: '2026', geography: 'Global', scope: 'Cloudflare network', label: 'Share of AI agent requests', sourceUrl: 'https://internal.example' },
           { platform: 'Invalid', value: -1, display: '-1', unit: 'weekly_users', period: '2026', geography: 'Global', scope: 'Invalid', label: 'Invalid' },
         ] },
       ] } })
@@ -388,7 +388,7 @@ describe('hosted intelligence routes', () => {
       unit: 'prompts_per_day', platform: 'ChatGPT', geography: 'India', asOf: '2026-09-30', confidence: 'low' })
     expect(JSON.stringify(payload)).not.toContain('September retail prompt anchor')
     expect(payload.report.legacySections[1].platformActivity).toEqual([
-      { platform: 'Claude', value: 50, display: '50%', unit: 'agent_request_share', period: '2026', geography: 'Global', scope: 'Cloudflare network', label: 'Share of AI agent requests' },
+      { platform: 'ChatGPT', value: 1200, display: '1.2K', unit: 'weekly_users', period: '2026', geography: 'Global', scope: 'All topics', label: 'Weekly users' }, { platform: 'Claude', value: 50, display: '50%', unit: 'agent_request_share', period: '2026', geography: 'Global', scope: 'Cloudflare network', label: 'Share of AI agent requests' },
     ])
   })
 

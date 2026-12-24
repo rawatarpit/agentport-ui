@@ -152,7 +152,7 @@ export function ConversationReportView({ report }: { report: HostedReport }) {
             <p className="!mt-0 text-sm font-semibold text-[#172D39]">Question patterns to test</p>
             <div className="grid gap-2 sm:grid-cols-3">{[
               `Which ${exampleProduct} should I choose?`,
-              `How does ${exampleProduct} compare with alternatives?`,
+              `Which alternatives to ${exampleProduct} should I compare?`,
               'What fits my budget?',
             ].map((question, i) => <div key={question} className="rounded-xl bg-white p-4 text-sm"><span className="mb-2 block text-xs font-bold text-[#007360]">0{i + 1}</span>“{question}”</div>)}</div>
             <p className="text-xs text-[#5D7379]">Illustrative test questions based on measured intent signals. They are not quotations from shoppers.</p>
@@ -187,7 +187,7 @@ export function ConversationReportView({ report }: { report: HostedReport }) {
           {group.lines.length === 0 && group.id !== 'opportunity' && <p>There is not enough category-specific evidence to draw a conclusion for this part of the report yet.</p>}
         </div>
       </section>)}
-      <footer className="py-7 text-xs leading-5 text-[#61747A]">{report.limitations.filter((value): value is string => typeof value === 'string').slice(0, 3).join(' ')}</footer>
+      <footer className="py-7 text-xs leading-5 text-[#61747A]">{report.limitations.filter((value): value is string => typeof value === 'string' && !value.startsWith('Reading activity and breakout searches')).slice(0, 2).join(' ')}</footer>
     </div>
   </article>
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { readdirSync, readFileSync } from 'node:fs'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 
 /**
@@ -49,7 +49,7 @@ describe('App Router modules', () => {
     }
   })
 
-  it('resolves every literal internal href to a page route', () => {
+  it('resolves every literal internal href to a page route or public file', () => {
     const routes = new Set(pages.map(routeForPage))
     const files = [...walk(join(ROOT, 'app')), ...walk(join(ROOT, 'components'))]
     const missing: string[] = []
@@ -59,7 +59,8 @@ describe('App Router modules', () => {
       for (const match of source.matchAll(/href\s*[=:]\s*["'](\/[^"']*)["']/g)) {
         const href = match[1].split('#')[0].split('?')[0]
         if (!href.startsWith('/') || href.startsWith('/api/')) continue
-        if (!routes.has(href)) missing.push(`${relative(ROOT, file)} → ${href}`)
+        const publicFile = !href.split('/').includes('..') && statSync(join(ROOT, 'public', href), { throwIfNoEntry: false })?.isFile()
+        if (!routes.has(href) && !publicFile) missing.push(`${relative(ROOT, file)} → ${href}`)
       }
     }
 

@@ -38,7 +38,7 @@ function briefPlatformActivity(value: unknown) {
   const records = value.slice(0, 12).flatMap((item: unknown) => {
     if (!item || typeof item !== 'object' || Array.isArray(item)) return []
     const data = item as Record<string, unknown>
-    const platform = briefText(data.platform)
+    const platform = data.platform === 'ChatGPT' ? 'ChatGPT' : briefText(data.platform)
     const display = briefText(data.display)
     const geography = briefText(data.geography)
     const scope = briefText(data.scope)
