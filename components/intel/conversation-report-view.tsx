@@ -1,7 +1,5 @@
 import type { HostedReport, HostedReportSection } from '@/lib/intelligence/types'
 
-type BriefSection = { id: string; title: string; lines: string[] }
-
 type DailyScenario = { value: number; lower: number; upper: number; unit: 'prompts_per_day'; platform: string; geography: string; asOf: string; confidence: 'low' | 'medium' | 'high' }
 type PlatformActivity = { platform: string; value: number; display: string; unit: 'weekly_users' | 'weekly_prompts' | 'monthly_users' | 'agent_request_share'; period: string; geography: string; scope: string; label: string }
 
@@ -16,11 +14,6 @@ function platformActivity(section: HostedReportSection | undefined): PlatformAct
       || typeof data.unit !== 'string' || !units.has(data.unit) || typeof data.value !== 'number') return []
     return [data as PlatformActivity]
   })
-}
-
-const unitLabels: Record<PlatformActivity['unit'], string> = {
-  weekly_users: 'Weekly active people', weekly_prompts: 'Weekly prompts',
-  monthly_users: 'Monthly active people', agent_request_share: 'Share of AI agent requests',
 }
 
 function dailyScenario(section: HostedReportSection | undefined): DailyScenario | null {
@@ -43,17 +36,16 @@ function ScenarioGraphic({ estimate }: { estimate: DailyScenario }) {
   const upper = Math.max(estimate.upper, 1)
   const left = Math.max(0, Math.min(100, 100 * estimate.lower / upper))
   const point = Math.max(0, Math.min(100, 100 * estimate.value / upper))
-  return <div className="ap-panel-muted p-5 sm:p-7" aria-label={`Modeled daily scenario, ${displayCount(estimate.lower)} to ${displayCount(estimate.upper)} prompts per day`}>
-    <p className="!mt-0 ap-label !text-ap-brand">Modeled daily scenario</p>
-    <div className="mt-3 flex flex-wrap items-end gap-x-4 gap-y-1"><strong className="font-ap-display tabular-nums text-[clamp(2rem,5vw,3.5rem)] leading-none tracking-[-.06em] text-ap-brand-dark">{displayCount(estimate.value)}</strong><span className="pb-1 text-sm text-ap-brand-dark">prompts per day · modeled center</span></div>
-    <p className="!mt-2 text-sm font-semibold text-ap-brand-dark">Range {displayCount(estimate.lower)}–{displayCount(estimate.upper)} per day</p>
+  return <div className="ap-panel-muted p-5 sm:p-7" aria-label={`Estimated daily prompts, ${displayCount(estimate.lower)} to ${displayCount(estimate.upper)} prompts per day`}>
+    <p className="!mt-0 ap-label !text-ap-brand">Modeled daily estimate · {estimate.confidence} confidence</p>
+    <div className="mt-3 flex flex-wrap items-end gap-x-4 gap-y-1"><strong className="font-ap-display tabular-nums text-[clamp(2rem,5vw,3.5rem)] leading-none tracking-[-.06em] text-ap-brand-dark">{displayCount(estimate.value)}</strong><span className="pb-1 text-sm text-ap-brand-dark">prompts per day</span></div>
+
     <div className="relative mt-5 h-4 rounded-full bg-white" role="img" aria-label={`Scenario range from ${displayCount(estimate.lower)} to ${displayCount(estimate.upper)}, central value ${displayCount(estimate.value)}`}>
       <div className="absolute inset-y-0 rounded-full bg-ap-brand" style={{ left: `${left}%`, right: '0%' }} />
       <div className="absolute -top-1 h-6 w-1 rounded-full bg-ap-ink" style={{ left: `${point}%` }} />
     </div>
-    <div className="mt-2 flex justify-between text-xs text-ap-text-dim"><span>{displayCount(estimate.lower)}</span><span>{displayCount(estimate.upper)}</span></div>
-    <p className="!mt-4 text-sm text-ap-text-dim">{estimate.platform} · {estimate.geography} · {estimate.asOf} anchor · {estimate.confidence} confidence</p>
-    <p className="!mt-2 text-xs leading-5 text-ap-text-dim">Exploratory scenario · the range reflects uncertainty in category and market coverage.</p>
+    <div className="mt-2 flex justify-between text-xs text-ap-text-dim"><span>Low · {displayCount(estimate.lower)}</span><span>High · {displayCount(estimate.upper)}</span></div>
+    <p className="!mt-4 text-sm text-ap-text-dim">{estimate.platform} · {estimate.geography} · Based on {estimate.asOf} activity</p>
   </div>
 }
 
@@ -63,110 +55,225 @@ function lines(section: HostedReportSection | undefined): string[] {
     && 'text' in claim && typeof claim.text === 'string' ? [claim.text] : [])
 }
 
-function present(report: HostedReport) {
-  const sections = report.legacySections ?? []
-  const byId = (id: string) => lines(sections.find((section) => section.id === id))
-  const category = report.industry ?? 'your category'
-  const estimate = dailyScenario(sections.find((section) => section.id === 'industry_demand'))
-  const activity = platformActivity(sections.find((section) => section.id === 'industry_demand'))
-  const intent = byId('commercial_intent')
-  const gap = byId('information_gap')
-  const story = byId('category_story')
-  const appendixSection = sections.find((section) => section.id === 'public_competitor_landscape')
-  const appendix = lines(appendixSection)
-  const groups: BriefSection[] = [
-    { id: 'opportunity', title: 'The opportunity in AI conversations', lines: [] },
-    { id: 'questions', title: 'What people ask', lines: [
-      ...intent.slice(0, 2), ...byId('product_topics').slice(0, 1), ...byId('conversation_depth').slice(0, 1),
-    ] },
-    { id: 'decisions', title: 'Where decisions are made', lines: [
-      ...gap.slice(0, 2), ...byId('ai_ecosystem').slice(0, 1),
-    ] },
-    { id: 'changes', title: 'AI adoption in this category', lines: [
-      ...byId('industry_ai_adoption').slice(-2), ...gap.slice(1, 2),
-    ] },
-    { id: 'implications', title: 'Category implications', lines: [
-      ...story.slice(0, 1), ...gap.slice(0, 1),
-    ] },
-  ]
-  const intentMatch = intent[0]?.match(/Among ([\d,]+) short matching user messages, ([\d,]+) included recommendation wording, ([\d,]+) comparison wording and ([\d,]+) purchase or price wording/)
-  const testTitle = typeof appendixSection?.title === 'string' ? appendixSection.title : ''
-  const testScope = testTitle.match(/^AI suggestions for (.+) in (.+)$/)
-  const exampleProduct = byId('product_topics')[0]?.match(/“([^”]+)”/)?.[1] ?? testScope?.[1] ?? category.toLowerCase()
-  return { groups, category, activity, intentMatch, story, appendix, testScope, exampleProduct, estimate }
+function count(value: string) {
+  return Number(value.replaceAll(',', ''))
 }
 
-function SignalBar({ label, value, total, color }: { label: string; value: number; total: number; color: string }) {
-  return <div className="space-y-1.5">
-    <div className="flex justify-between gap-3 text-[13px]"><span>{label}</span><strong>{value.toLocaleString('en-US')}</strong></div>
-    <div className="h-2 overflow-hidden rounded-full bg-ap-brand-soft" role="img" aria-label={`${label}: ${value} of ${total} short messages`}>
-      <div className={`h-full rounded-full ${color}`} style={{ width: `${100 * value / total}%` }} />
+function readReport(report: HostedReport) {
+  const section = (id: string) => report.legacySections?.find(item => item.id === id)
+  const text = (id: string) => lines(section(id))
+  const demand = section('industry_demand')
+  const intent = text('commercial_intent')
+  const purchase = intent.join(' ').match(/([\d,]+) of ([\d,]+) chats \(([\d.]+)%\) contained purchase or price wording/)
+  const cues = intent.join(' ').match(/Purchase terms appeared in ([\d,]+) chats, price terms in ([\d,]+), comparison terms in ([\d,]+) and recommendation terms in ([\d,]+)/)
+  const topics = Array.from((text('product_topics')[0] ?? '').matchAll(/“([^”]+)” in ([\d,]+) chats/g),
+    match => ({ label: match[1], value: count(match[2]) }))
+  const tests = section('public_competitor_landscape')
+  const scope = typeof tests?.title === 'string' ? tests.title.match(/^AI suggestions for (.+) in (.+)$/) : null
+  const gap = text('information_gap')
+  const story = text('category_story')
+  const adoption = text('industry_ai_adoption')
+  const growth = adoption.join(' ').match(/Across (\d+) surveyed markets, AI use in shopping rose from (\d+)% in (\d+) to (\d+)% in (\d+)/)
+  const evaluation = adoption.join(' ').match(/About (\d+)% of shopping chats involved evaluating options from (.+?)\./)
+  const festival = adoption.join(' ').match(/India’s (\d+) festive season, (\d+)% of surveyed AI users said AI helped them decide. The study reports ([\d.]+) chatbot consultations/)
+  const health = story.join(' ').match(/(\d+)% of Indian respondents used AI to look up health or wellness concerns, versus (\d+)% globally/)
+  const nutrition = gap.join(' ').match(/(\d+)% of Indian respondents were comfortable with AI nutrition assistance versus (\d+)% globally/)
+  const electronics = gap.join(' ').match(/India estimate puts AI adoption in electronics shopping at (\d+)%/)
+  const links = text('ai_ecosystem')[0]?.match(/([\d,]+) of ([\d,]+) first replies .* included a web address/)
+  return {
+    category: report.industry ?? 'Your category', estimate: dailyScenario(demand),
+    activity: platformActivity(demand), purchase, cues, topics, tests: lines(tests), scope,
+    growth, festival, health, nutrition, electronics, links, evaluation, advice: gap[0], story, adoption,
+    gap, ecosystem: text('ai_ecosystem'),
+  }
+}
+
+function Bars({ rows, percent = false }: { rows: { label: string; value: number }[]; percent?: boolean }) {
+  const max = percent ? 100 : Math.max(1, ...rows.map(row => row.value))
+  return <div className="space-y-4">
+    {rows.map(({ label, value }) => <div key={label}>
+      <div className="flex items-baseline justify-between gap-2 text-sm">
+        <span className="capitalize text-ap-text">{label}</span>
+        <strong className="tabular-nums text-ap-ink">{displayCount(value)}{percent && '%'}</strong>
+      </div>
+      <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-ap-brand-soft" aria-hidden="true">
+        <div className="h-full rounded-full bg-ap-brand" style={{ width: `${100 * value / max}%` }} />
+      </div>
+    </div>)}
+  </div>
+}
+
+function Ring({ value, label, note }: { value: number; label: string; note: string }) {
+  return <div className="ap-panel flex min-w-0 flex-col items-center justify-center gap-4 p-5 text-center">
+    <div className="grid aspect-square w-36 place-items-center rounded-full"
+      style={{ background: `conic-gradient(rgb(var(--ap-brand)) ${value}%, rgb(var(--ap-brand-soft)) 0)` }}>
+      <strong className="grid h-[80%] w-[80%] place-items-center rounded-full bg-white font-ap-display text-3xl tracking-tight text-ap-ink">{value}%</strong>
+    </div>
+    <div><h3 className="font-semibold text-ap-ink">{label}</h3><p className="mt-1 text-xs leading-5 text-ap-text-dim">{note}</p></div>
+  </div>
+}
+
+function Chart({ title, note, rows, percent }: { title: string; note: string; rows: { label: string; value: number }[]; percent?: boolean }) {
+  return <div className="ap-panel min-w-0 p-5 sm:p-6">
+    <h3 className="font-semibold text-ap-ink">{title}</h3>
+    <p className="mb-5 mt-1 text-xs leading-5 text-ap-text-dim">{note}</p>
+    <Bars rows={rows} percent={percent} />
+  </div>
+}
+
+function Evidence({ lines }: { lines: string[] }) {
+  return <details className="mt-4 text-sm text-ap-text-dim">
+    <summary className="cursor-pointer font-medium text-ap-brand">Read the findings</summary>
+    {lines.map(line => <p key={line} className="mt-3 leading-6">{line}</p>)}
+  </details>
+}
+
+function PlatformGrid({ activity }: { activity: PlatformActivity[] }) {
+  const groups = [
+    { label: 'Weekly users', unit: 'weekly_users' },
+    { label: 'Monthly users', unit: 'monthly_users' },
+    { label: 'Weekly prompts', unit: 'weekly_prompts' },
+    { label: 'AI agent requests', unit: 'agent_request_share' },
+  ]
+  return <div className="grid gap-3 sm:grid-cols-2" aria-label="Platform activity with separate units">
+    {groups.map(group => {
+      const metrics = activity.filter(item => item.unit === group.unit)
+      if (!metrics.length) return null
+      return <div key={group.unit} className="ap-panel p-5">
+        <h3 className="ap-label !text-ap-brand">{group.label}</h3>
+        {metrics.map(item => <div key={item.platform + item.scope} className="mt-4 flex items-center justify-between gap-3">
+          <div><p className="text-sm font-semibold text-ap-ink">{item.platform}</p>
+            <p className="text-xs leading-5 text-ap-text-dim">{item.scope} · {item.geography} · {item.period}</p>
+          </div>
+          <strong className="shrink-0 font-ap-display text-2xl font-semibold tracking-tight text-ap-brand-dark">{item.display}</strong>
+        </div>)}
+        {group.unit === 'agent_request_share' && <p className="mt-2 text-xs text-ap-text-dim">Share of requests on the observed network</p>}
+      </div>
+    })}
+  </div>
+}
+
+function ShoppingSignals({ data }: { data: ReturnType<typeof readReport> }) {
+  const { growth, festival, health, nutrition, electronics, evaluation } = data
+  const comparisons = [
+    { title: 'AI for health and wellness questions', values: health },
+    { title: 'Comfort with AI nutrition advice', values: nutrition },
+  ]
+  if (!growth && !festival && !health && !nutrition && !electronics && !evaluation) return <p>{data.adoption[0] ?? "No survey figures available for this category."}</p>
+  return <div className="grid gap-4 sm:grid-cols-2">
+    {growth && <Chart title="Shoppers using AI" note={`${growth[1]} surveyed markets · share of respondents`} percent rows={[
+      { label: growth[3], value: count(growth[2]) }, { label: growth[5], value: count(growth[4]) },
+    ]} />}
+    {festival && <Ring value={count(festival[2])} label="AI helped them decide" note={`Surveyed AI users · India’s ${festival[1]} festive season`} />}
+    {comparisons.map(({ title, values }) => values && <Chart key={title} title={title} note="2026 survey · share of respondents" percent rows={[
+      { label: 'India', value: count(values[1]) }, { label: 'Global', value: count(values[2]) },
+    ]} />)}
+    {electronics && <Ring value={count(electronics[1])} label="AI adoption in electronics shopping" note="India · estimated share" />}
+    {evaluation && <Ring value={count(evaluation[1])} label="Shopping chats evaluating options"
+      note={`Approximate share · one assistant · ${evaluation[2]}`} />}
+    {festival && <div className="ap-panel-muted flex flex-col justify-center p-5 sm:p-6">
+      <strong className="font-ap-display text-4xl font-semibold text-ap-brand-dark">{festival[3]}</strong>
+      <h3 className="mt-1 font-semibold">Chatbot consultations per shopper</h3>
+      <p className="mt-1 text-xs text-ap-text-dim">Average across seven retail categories · India, festive season {festival[1]}</p>
+    </div>}
+  </div>
+}
+
+function DecisionGuide({ data }: { data: ReturnType<typeof readReport> }) {
+  const { advice, links } = data
+  const fields = advice?.match(/(?:give the assistant the|keep) (.+) together\./)?.[1]
+  const factors = fields?.split(/, | and /) ?? []
+  const takeaway = advice?.split(' together. ')[1]
+  const total = links && count(links[2])
+  const linked = links && count(links[1])
+  return <div className="grid gap-4 sm:grid-cols-2">
+    {total && linked !== null && linked <= total ? <div className="ap-panel p-5 sm:p-6">
+      <h3 className="font-semibold">How often did AI include a link?</h3>
+      <p className="mt-1 text-xs text-ap-text-dim">Historical chats · all markets · Apr 2023–Apr 2024</p>
+      <div className="mt-4 flex items-baseline gap-2">
+        <strong className="font-ap-display text-4xl font-semibold tracking-tight text-ap-brand-dark">{displayCount(linked)}</strong>
+        <span className="text-sm text-ap-text-dim">of {displayCount(total)} first replies</span>
+      </div>
+      <div className="mt-4 flex h-3 overflow-hidden rounded-full bg-ap-brand-soft" aria-hidden="true">
+        <div className="bg-ap-brand" style={{ width: `${100 * linked / total}%` }} />
+      </div>
+      <p className="mt-3 text-sm text-ap-text-dim">{displayCount(total - linked)} replies had no link. Give shoppers enough detail to compare products in the answer itself.</p>
+    </div> : null}
+    <div className="ap-panel-muted p-5 sm:p-6">
+      <h3 className="font-semibold">{factors.length ? 'What to show side by side' : 'What to test next'}</h3>
+      {factors.length ? <ul className="mt-4 grid grid-cols-2 gap-2">
+        {factors.map(name => <li key={name} className="flex items-center gap-2 rounded-[var(--ap-radius)] bg-white p-3 text-sm font-medium">
+          <span aria-hidden="true" className="text-ap-brand">✓</span><span className="capitalize">{name}</span>
+        </li>)}
+      </ul> : <p className="mt-3 text-sm leading-6">{advice ?? data.story[0]?.split('. ')[0] ?? 'Compare the answers to a first purchase question and a budget question.'}</p>}
+      {takeaway && <p className="mt-4 text-sm text-ap-brand-dark">{takeaway}</p>}
     </div>
   </div>
 }
 
 export function ConversationReportView({ report }: { report: HostedReport }) {
-  const { groups, category, activity, intentMatch, story, appendix, testScope, exampleProduct, estimate } = present(report)
-  const shortTotal = intentMatch ? Number(intentMatch[1].replaceAll(',', '')) : null
-  const counts = intentMatch ? [Number(intentMatch[2].replaceAll(',', '')), Number(intentMatch[3].replaceAll(',', '')), Number(intentMatch[4].replaceAll(',', ''))] : null
-  const openers: Record<string, string> = {
-    opportunity: `See the scale of AI activity, then explore a category scenario for ${category.toLowerCase()}. Each figure keeps its own unit and time period.`,
-    questions: 'The wording of a question shows what a shopper needs next. Recommendation, comparison and price signals reveal different stages of that decision.',
-    decisions: 'Which brands made the shortlist as the shopper’s priorities changed?',
-    changes: 'AI shopping studies show where people already use assistants to evaluate choices. Each survey describes its own audience and period.',
-    implications: `For a business in ${category.toLowerCase()}, the next move is to test the questions that matter most to its customers.`,
-  }
-  return <article className="mx-auto max-w-5xl overflow-hidden ap-panel-strong font-ap-body text-ap-text">
-    <header className="ap-surface-navy px-6 py-9 text-white sm:px-11 sm:py-12">
-      <p className="ap-label !text-white">AI industry intelligence · {report.geography?.replaceAll('_', ' ') ?? 'Your market'}</p>
-      <h1 className="mt-4 max-w-[17ch] font-ap-display text-[clamp(2.2rem,5vw,3.8rem)] font-semibold leading-[1.06] tracking-[-.05em]">How AI conversations shape {category.toLowerCase()} discovery</h1>
-      <p className="mt-5 max-w-2xl text-[15px] leading-7 text-white">A focused look at the questions people bring to AI, where answers shape choices, and what to test next.</p>
-      {report.generatedAt && <p className="mt-5 text-xs text-white">Prepared {report.generatedAt.slice(0, 10)}</p>}
+  const data = readReport(report)
+  const { category, purchase, cues, topics, tests, scope, estimate, activity } = data
+  const intentRows = cues ? [
+    { label: 'Recommendations', value: count(cues[4]) },
+    { label: 'Comparisons', value: count(cues[3]) },
+    { label: 'Price', value: count(cues[2]) },
+    { label: 'Purchase', value: count(cues[1]) },
+  ].sort((a, b) => b.value - a.value) : []
+  const sample = 'Historical chats · all markets · Apr 2023–Apr 2024'
+  const market = report.geography?.replaceAll('_', ' ') ?? 'Your market'
+  const sections = [
+    { title: 'AI conversation volume', content: <>
+      {estimate && <ScenarioGraphic estimate={estimate} />}
+      {activity.length > 0 && <PlatformGrid activity={activity} />}
+      {!estimate && !activity.length && <p>Category volume is unavailable for this market.</p>}
+    </> },
+    { title: 'What shoppers ask about', content: <>
+      <div className="grid gap-4 sm:grid-cols-2">
+        {purchase && <Ring value={Number(purchase[3])} label="Chats with price or purchase language"
+          note={`${purchase[1]} of ${purchase[2]} category chats · ${sample}`} />}
+        {intentRows.length > 0 && <Chart title="Shopping signals" note={`Chats per signal · signals can overlap · ${sample}`} rows={intentRows} />}
+        {topics.length > 0 && <div className="sm:col-span-2"><Chart title="Products people mention"
+          note={`Chats per product · products can overlap · ${sample}`} rows={topics.sort((a, b) => b.value - a.value)} /></div>}
+      </div>
+      {!purchase && !cues && !topics.length && <p>There are too few matching chats for an intent breakdown.</p>}
+    </> },
+    { title: 'Which brands AI suggests', content: tests.length > 1 && scope
+      ? <PromptMap results={tests} product={scope[1]} market={scope[2]} />
+      : <p>{tests[0] ?? 'No completed brand comparisons for this profile.'}</p> },
+    { title: 'How shoppers use AI', content: <>
+      <ShoppingSignals data={data} />
+      {data.adoption.length > 0 && <Evidence lines={[...data.adoption, ...data.story.slice(1), ...data.gap.slice(1, 2)]} />}
+    </> },
+    { title: 'What helps shoppers decide', content: <>
+      <DecisionGuide data={data} />
+      {data.ecosystem.length > 0 && <Evidence lines={[...data.ecosystem, ...data.story.slice(0, 1)]} />}
+    </> },
+  ]
+  return <article className="ap-panel-strong mx-auto max-w-5xl overflow-hidden font-ap-body text-ap-text">
+    <header className="ap-surface-navy px-6 py-9 sm:px-11 sm:py-12">
+      <p className="ap-label !text-white">AI industry intelligence · {market}</p>
+      <h1 className="mt-3 font-ap-display text-[clamp(2rem,5vw,3.5rem)] font-semibold leading-tight tracking-tight">{category}</h1>
+      {(purchase || scope || intentRows.length > 0) && <div className="mt-5 grid gap-4 border-t border-white/20 pt-5 sm:grid-cols-3">
+        {purchase && <div><strong className="text-2xl tabular-nums">{purchase[2]}</strong>
+          <p className="text-sm">Historical category chats · all markets</p></div>}
+        {intentRows.length > 0 && <div><strong className="text-2xl">{intentRows[0].label}</strong>
+          <p className="text-sm">Most common shopping signal in the sample</p></div>}
+        {scope && <div><strong className="text-2xl capitalize">{scope[1]}</strong>
+          <p className="text-sm">Product tested · {scope[2]}</p></div>}
+      </div>}
+      {report.generatedAt && <p className="mt-5 text-xs">Prepared {report.generatedAt.slice(0, 10)}</p>}
     </header>
-    <div className="px-6 sm:px-11">
-      {groups.map((group, index) => <section key={group.id} className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5 border-b border-ap-line py-9 sm:grid-cols-[180px_minmax(0,1fr)] sm:gap-9 sm:py-11">
-        <div><span className="text-xs font-bold text-ap-brand">0{index + 1} / 05</span><h2 className="mt-2 font-ap-display text-xl font-semibold leading-tight tracking-tight">{group.title}</h2></div>
-        <div className="min-w-0 space-y-4 text-[15px] leading-7 text-ap-text-dim">
-          <p className="font-medium text-ap-brand-dark">{openers[group.id]}</p>
-          {group.id === 'opportunity' && estimate && <ScenarioGraphic estimate={estimate} />}
-          {group.id === 'opportunity' && activity.length > 0 && <div className="grid gap-3 sm:grid-cols-2" aria-label="Platform activity with separate units">
-            {activity.map((item, i) => <div key={`${item.platform}-${item.unit}-${i}`} className="ap-panel p-5">
-              <div className="flex items-center justify-between gap-2"><span className="ap-label !text-ap-brand">{item.platform}</span><span className="text-xs text-ap-text-dim">{item.period}</span></div>
-              <strong className="mt-3 block font-ap-display tabular-nums text-[clamp(1.8rem,4vw,2.5rem)] leading-none tracking-tight text-ap-brand-dark">{item.display}</strong>
-              <span className="mt-2 block text-sm font-semibold text-ap-ink">{unitLabels[item.unit]}</span>
-              <p className="!mt-2 text-xs leading-5 text-ap-text-dim">{item.scope} · {item.geography}</p>
-              <p className="!mt-1 text-xs leading-5 text-ap-text-dim">{item.label}</p>
-            </div>)}
-          </div>}
-          {group.id === 'opportunity' && activity.length === 0 && !estimate && <div className="ap-panel p-5 text-sm">A current category estimate is unavailable for this profile.</div>}
-          {group.id === 'implications' && story[0] && <p className="rounded-[var(--ap-radius)] bg-ap-brand-soft px-5 py-4 font-medium text-ap-brand-dark">{story[0]}</p>}
-          {group.id === 'questions' && counts && shortTotal && <div className="space-y-3 ap-panel p-5">
-            <p className="mb-3 text-sm font-semibold text-ap-ink">Signals in {shortTotal.toLocaleString('en-US')} short matching messages</p>
-            <SignalBar label="Recommendations" value={counts[0]} total={shortTotal} color="bg-ap-brand" />
-            <SignalBar label="Comparisons" value={counts[1]} total={shortTotal} color="bg-ap-brand-dark" />
-            <SignalBar label="Price or purchase" value={counts[2]} total={shortTotal} color="bg-warning" />
-            <p className="!mt-3 text-xs text-ap-text-dim">Keyword signals can overlap. Bars share the same denominator.</p>
-          </div>}
-          {group.id === 'questions' && <div className="ap-panel-muted p-5">
-            <p className="!mt-0 text-sm font-semibold text-ap-ink">Question patterns to test</p>
-            <div className="grid gap-2 sm:grid-cols-3">{[
-              `Which ${exampleProduct} should I choose?`,
-              `Which alternatives to ${exampleProduct} should I compare?`,
-              'What fits my budget?',
-            ].map((question, i) => <div key={question} className="rounded-[var(--ap-radius)] bg-white p-4 text-sm"><span className="mb-2 block text-xs font-bold text-ap-brand">0{i + 1}</span>“{question}”</div>)}</div>
-            <p className="text-xs text-ap-text-dim">Illustrative test questions based on measured intent signals. They are not quotations from shoppers.</p>
-          </div>}
-          {group.id === 'changes' && <div className="grid gap-3 sm:grid-cols-2">{group.lines.map((line, i) => <div key={i} className="ap-panel p-5"><span className="ap-label !text-ap-brand">Signal {i + 1}</span><p className="!mb-0 mt-3 text-sm leading-6">{line}</p></div>)}</div>}
-          {group.id === 'implications' && <div className="grid gap-3 sm:grid-cols-2">{group.lines.filter((line) => line !== story[0]).map((line, i) => <div key={i} className="ap-panel p-5"><span className="ap-label !text-ap-brand">Opportunity {i + 1}</span><p className="!mb-0 mt-3 text-sm leading-6">{line}</p></div>)}</div>}
-          {group.id === 'decisions' && appendix.length > 1 && testScope &&
-            <PromptMap results={appendix} product={testScope[1]} market={testScope[2]} />}
-          {group.lines.length === 0 && group.id !== 'opportunity' && <p>There is not enough category-specific evidence to draw a conclusion for this part of the report yet.</p>}
-        </div>
+    <div className="px-5 sm:px-10">
+      {sections.map(({ title, content }) => <section key={title} className="space-y-4 border-b border-ap-line py-8 sm:py-10">
+        <h2 className="font-ap-display text-2xl font-semibold tracking-tight text-ap-ink">{title}</h2>
+        {content}
       </section>)}
-      <footer className="py-7 text-xs leading-5 text-ap-text-dim">{report.limitations.filter((value): value is string => typeof value === 'string' && !value.startsWith('Reading activity and breakout searches')).slice(0, 2).join(' ')}</footer>
+      <footer className="py-6 text-xs leading-5 text-ap-text-dim">Chat counts describe a historical sample. Model tests reflect one assistant’s answers. Survey results describe their stated audiences.</footer>
     </div>
   </article>
 }
+
 function PromptMap({ results, product, market }: { results: string[]; product: string; market: string }) {
   const summary = results[0].match(/^(.+) appeared in (\d+) of (\d+) valid answers/)
   const instruction = results[1]?.startsWith('Model instruction — ') ? results[1].slice('Model instruction — '.length) : ''

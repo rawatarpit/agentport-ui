@@ -1,0 +1,48 @@
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it, vi } from 'vitest'
+import { ConversationReportView } from './conversation-report-view'
+import { normalizeHostedCompletedReport } from '@/lib/hosted-intelligence/adapters/hosted-report'
+
+vi.mock('server-only', () => ({}))
+
+function renderBrief(sections: { id: string; title: string; claims: { text: string }[] }[]) {
+  const normalized = normalizeHostedCompletedReport({
+    requestId: '11111111-1111-4111-8111-111111111111',
+    status: 'completed',
+    report: { industry: 'Supplements', geography: 'India', sections },
+  })
+  if (!normalized) throw new Error('Invalid public report')
+  return renderToStaticMarkup(<ConversationReportView report={normalized.report} />)
+}
+
+describe('industry infographic', () => {
+  it('shows the full chat sample, comparable survey results and the tested shortlist', () => {
+    const html = renderBrief([
+      { id: 'commercial_intent', title: 'Shopping', claims: [
+        { text: '273 of 1,319 chats (20.7%) contained purchase or price wording in a message matching the category.' },
+        { text: 'Purchase terms appeared in 109 chats, price terms in 236, comparison terms in 236 and recommendation terms in 382.' },
+      ] },
+      { id: 'industry_ai_adoption', title: 'Adoption', claims: [
+        { text: 'Across 12 surveyed markets, AI use in shopping rose from 10% in 2025 to 31% in 2026.' },
+      ] },
+      { id: 'public_competitor_landscape', title: 'AI suggestions for protein powder in India', claims: [
+        { text: 'GNC appeared in 1 of 2 valid answers when the prompt omitted the brand.' },
+        { text: 'First purchase — Input: {"priority":"First purchase"}. Answer: GNC, MyProtein.' },
+        { text: 'Premium options — Input: {"priority":"Premium options"}. Answer: MyProtein.' },
+      ] },
+    ])
+    expect(html).toContain('273 of 1,319 category chats')
+    expect(html).toContain('20.7%')
+    expect(html).toContain('width:31%')
+    expect(html).toContain('GNC appeared in 1 of 2 answers')
+    expect(html).toContain('View prompts and answers')
+    expect(html).toContain('&quot;priority&quot;')
+  })
+
+  it('keeps missing metrics out of the charts for a sparse profile', () => {
+    const html = renderBrief([{ id: 'information_gap', title: 'Next step', claims: [{ text: 'Compare fares.' }] }])
+    expect(html).toContain('Compare fares.')
+    expect(html).toContain('Category volume is unavailable')
+    expect(html).not.toMatch(/NaN|Infinity|0%|<table/)
+  })
+})
