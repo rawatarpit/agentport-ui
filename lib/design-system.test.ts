@@ -210,7 +210,7 @@ describe('homepage discovery and translation visuals keep distinct, honest gramm
     expect(css).toMatch(/\.ap-gate-flow\s*\{/)
   })
 
-  it('keeps the business information section text-only', () => {
+  it('keeps the business information section text-only on a dark break', () => {
     const home = read('app/(site)/home/page.tsx')
     const information = home.slice(
       home.indexOf('<section id="business-information"'),
@@ -219,6 +219,12 @@ describe('homepage discovery and translation visuals keep distinct, honest gramm
     expect(information).not.toContain('variant="visual"')
     expect(information).not.toContain('PremiumInformationVisual')
     expect(visuals).not.toContain('PremiumInformationVisual')
+    expect(information).toContain('bg-[#101827]')
+    expect(information).toContain('text-white')
+    expect(information).toContain('text-[#B9C7DC]')
+    expect(information).toContain('text-[#9DB7EE]')
+    expect(information).toContain('Available to agents')
+    expect(information).toContain('Outside the boundary')
   })
 })
 

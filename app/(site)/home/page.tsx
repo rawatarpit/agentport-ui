@@ -187,17 +187,31 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="business-information" className="scroll-mt-32 border-b border-[#E3E8EF] bg-white py-[88px]">
+      <section id="business-information" className="scroll-mt-32 border-b border-[#243451] bg-[#101827] py-[96px]">
         <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8">
-          <Reveal variant="headline" className="max-w-[760px]">
-            <p className="font-ap-mono text-[12px] font-medium uppercase tracking-[0.16em] text-[#3157D5]">Business information</p>
-            <h2 className="mt-5 font-ap-display text-[clamp(2rem,4.2vw,3.5rem)] font-semibold leading-[1.06] tracking-[-0.035em] text-[#101827]">
-              Share the right information. Keep the rest private.
-            </h2>
-            <p className="mt-6 max-w-[640px] text-[17px] leading-[1.85] text-[#64748B]">
-              Choose the exact business facts AI agents can see—services, hours, policies, and contact details—while private records stay outside the boundary.
-            </p>
-          </Reveal>
+          <div className="grid gap-12 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-end lg:gap-16">
+            <Reveal variant="headline">
+              <p className="font-ap-mono text-[12px] font-medium uppercase tracking-[0.16em] text-[#9DB7EE]">Business information</p>
+              <h2 className="mt-5 font-ap-display text-[clamp(2rem,4.2vw,3.5rem)] font-semibold leading-[1.06] tracking-[-0.035em] text-white">
+                Share the right information. Keep the rest private.
+              </h2>
+              <p className="mt-6 max-w-[640px] text-[17px] leading-[1.85] text-[#B9C7DC]">
+                Choose the exact business facts AI agents can see—services, hours, policies, and contact details—while private records stay outside the boundary.
+              </p>
+            </Reveal>
+            <Reveal delay={100}>
+              <div className="border-t border-[#2B3C59]">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-b border-[#2B3C59] py-4">
+                  <span className="font-ap-mono text-[10px] uppercase tracking-[0.16em] text-[#9DB7EE]">Available to agents</span>
+                  <b className="text-[14px] font-normal text-white">Services, hours, policies, contact details</b>
+                </div>
+                <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-b border-[#2B3C59] py-4">
+                  <span className="font-ap-mono text-[10px] uppercase tracking-[0.16em] text-[#9DB7EE]">Outside the boundary</span>
+                  <b className="text-[14px] font-normal text-[#B9C7DC]">Private records</b>
+                </div>
+              </div>
+            </Reveal>
+          </div>
         </div>
       </section>
 
