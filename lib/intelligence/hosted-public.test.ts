@@ -48,6 +48,7 @@ describe('hosted public taxonomy matching', () => {
   it('maps free text to hosted ids without inventing a match', () => {
     expect(matchHostedIndustryId(taxonomy, 'retail_ecommerce')).toBe('retail_ecommerce')
     expect(matchHostedIndustryId(taxonomy, 'Specialty retail')).toBe('retail_ecommerce')
+    expect(matchHostedIndustryId(taxonomy, 'Supplements')).toBe('retail_ecommerce')
     expect(matchHostedIndustryId(taxonomy, 'aerospace')).toBeNull()
     expect(matchHostedGeographyId(taxonomy, 'India')).toBe('india')
     expect(matchHostedGeographyId(taxonomy, 'Brazil')).toBeNull()

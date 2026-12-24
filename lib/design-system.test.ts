@@ -199,3 +199,13 @@ describe('homepage discovery and translation visuals keep distinct, honest gramm
     expect(css).toMatch(/\.ap-scan-copy p\.is-highlighted\s*\{/)
   })
 })
+
+describe('public industry report', () => {
+  it('uses the AgentPort palette and shared public surfaces', () => {
+    const report = read('components/intel/conversation-report-view.tsx')
+    expect(report).not.toMatch(/#[0-9a-f]{3,8}\b/i)
+    expect(report).toContain('ap-panel')
+    expect(report).toContain('ap-surface-navy')
+    expect(report).toContain('font-ap-display')
+  })
+})

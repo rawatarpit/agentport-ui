@@ -47,7 +47,7 @@ export function isPublicHostedTaxonomy(value: unknown): value is PublicHostedTax
 
 const INDUSTRY_KEYWORDS: Record<string, string[]> = {
   retail_ecommerce: [
-    'retail', 'e-commerce', 'ecommerce', 'online shop', 'consumer goods', 'specialty retail',
+    'retail', 'e-commerce', 'ecommerce', 'online shop', 'consumer goods', 'specialty retail', 'supplement', 'protein powder',
     'grocery', 'fashion', 'electronics', 'furniture', 'store', 'shop',
   ],
   manufacturing: ['manufactur', 'industrial', 'factory', 'production', 'components', 'materials'],
