@@ -48,6 +48,7 @@ export function isPublicHostedTaxonomy(value: unknown): value is PublicHostedTax
 const INDUSTRY_KEYWORDS: Record<string, string[]> = {
   retail_ecommerce: [
     'retail', 'e-commerce', 'ecommerce', 'online shop', 'consumer goods', 'specialty retail', 'supplement', 'protein powder',
+    'travel', 'hospitality', 'hotel', 'lodging', 'tourism', 'accommodation',
     'grocery', 'fashion', 'electronics', 'furniture', 'store', 'shop',
   ],
   manufacturing: ['manufactur', 'industrial', 'factory', 'production', 'components', 'materials'],
@@ -85,8 +86,13 @@ export function matchHostedIndustryId(taxonomy: PublicHostedTaxonomy, input: unk
   )
   if (partial) return partial.id
 
+  // Prefer a dedicated travel scope when the hosted taxonomy provides one.
+  if (/\b(travel|hospitality|hotels?|lodging|tourism|accommodation)\b/.test(needle)) {
+    const travel = taxonomy.industries.find(item => /travel|hospitality|tourism/.test(item.id))
+    if (travel) return travel.id
+  }
   const keyword = taxonomy.industries.find((industry) =>
-    (INDUSTRY_KEYWORDS[industry.id] ?? []).some((term) => needle.includes(term)),
+    (INDUSTRY_KEYWORDS[industry.id] ?? []).some((term) => term === 'hospital' ? /\bhospitals?\b/.test(needle) : needle.includes(term)),
   )
   return keyword?.id ?? null
 }

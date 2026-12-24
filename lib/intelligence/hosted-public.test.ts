@@ -54,6 +54,16 @@ describe('hosted public taxonomy matching', () => {
     expect(matchHostedGeographyId(taxonomy, 'Brazil')).toBeNull()
   })
 
+  it('routes travel bookings separately from hospitals and prefers a dedicated travel category', () => {
+    const industries = [{ id: 'healthcare', label: 'Healthcare', researchQuestions: [] }, ...taxonomy.industries]
+    const hosted = { ...taxonomy, industries }
+    expect(matchHostedIndustryId(hosted, 'Travel and hospitality')).toBe('retail_ecommerce')
+    expect(matchHostedIndustryId(hosted, 'Hotels')).toBe('retail_ecommerce')
+    expect(matchHostedIndustryId(hosted, 'Hospitals')).toBe('healthcare')
+    const travel = { id: 'travel_hospitality', label: 'Travel', researchQuestions: [] }
+    expect(matchHostedIndustryId({ ...hosted, industries: [...industries, travel] }, 'Hospitality & Travel')).toBe(travel.id)
+  })
+
   it('resolves country shorthand to the right geography and not a substring neighbour', () => {
     expect(matchHostedGeographyId(taxonomy, 'US')).toBe('united_states')
     expect(matchHostedGeographyId(taxonomy, 'USA')).toBe('united_states')
