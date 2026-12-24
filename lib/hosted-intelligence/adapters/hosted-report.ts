@@ -54,6 +54,8 @@ const SECTION_ALLOWED_KEYS = new Set([
   'bullets',
   'items',
   'claims',
+  'estimate',
+  'platformActivity',
   'tables',
 ])
 
@@ -81,6 +83,13 @@ const PAYLOAD_ALLOWED_KEYS = new Set([
   'industry',
   'kind',
   'confidence',
+  'lower',
+  'upper',
+  'asOf',
+  'basis',
+  'platform',
+  'display',
+  'scope',
   'sourceId',
   'source_ids',
   'sourceName',

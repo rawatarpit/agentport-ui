@@ -170,3 +170,32 @@ describe('console shell stays simple without losing truth', () => {
     expect(topbar).not.toContain('GitHub connected')
   })
 })
+
+describe('homepage discovery and translation visuals keep distinct, honest grammars', () => {
+  const visuals = read('components/marketing/visuals/premium-marketing-visuals.tsx')
+  const css = read('app/globals.css')
+
+  const discovery = visuals.slice(
+    visuals.indexOf('export function PremiumDiscoveryVisual()'),
+    visuals.indexOf('export function PremiumGatewayVisual()'),
+  )
+  const translation = visuals.slice(visuals.indexOf('export function PremiumSectionThreeVisual()'))
+
+  it('frames the discovery shift as a conversation with a before/after contrast', () => {
+    expect(discovery).toContain('ap-shift-thread')
+    expect(discovery).toContain('ap-shift-contrast-row is-before')
+    expect(discovery).toContain('ap-shift-contrast-row is-now')
+    expect(discovery).not.toContain('ap-discovery-signal-stage')
+    expect(css).toMatch(/\.ap-shift-scene\s*\{/)
+  })
+
+  it('shows unresolved website facts as unknown rather than a ready answer', () => {
+    expect(translation).toContain("status: 'unknown'")
+    expect(translation).toContain("status: 'mapped'")
+    expect(translation).toContain("status: 'ready'")
+    expect(translation).toContain('ap-scan-progress')
+    expect(translation).toContain("'Drop by or give us a call. Hours can vary.'")
+    expect(css).toMatch(/\.ap-scan-progress\s*\{/)
+    expect(css).toMatch(/\.ap-scan-copy p\.is-highlighted\s*\{/)
+  })
+})

@@ -91,6 +91,9 @@ export default async function ReportPage({ searchParams }: { searchParams: Searc
             signedIn={signedIn}
             canClaim={canClaim}
           />
+          {first(searchParams.profile) === '1' && (
+            <a href="/intelligence-licences.txt" className="text-xs text-[#46556B] underline print:hidden">Data licences</a>
+          )}
         </div>
       </div>
     )

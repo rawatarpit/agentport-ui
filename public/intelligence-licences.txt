@@ -1,0 +1,5 @@
+Data licence
+
+The conversation metrics contain information from WildChat-1M (Zhao et al., 2024, Allen Institute for AI), available under the Open Data Commons Attribution License.
+https://opendatacommons.org/licenses/by/1-0/
+https://huggingface.co/datasets/allenai/WildChat-1M

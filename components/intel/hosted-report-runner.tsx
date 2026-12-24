@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { HostedReportView } from '@/components/intel/hosted-report-view'
+import { ConversationReportView } from '@/components/intel/conversation-report-view'
 import { ResearchWaitingPanel } from '@/components/intel/research-waiting'
 import { Callout } from '@/components/ui/callout'
 import { isHostedReport, type HostedReport } from '@/lib/intelligence/types'
@@ -336,7 +337,7 @@ export function HostedReportRunner({
             {revokeMessage}
           </Callout>
         ) : null}
-        {profileBrief ? <ConversationReport report={report} /> : <HostedReportView report={report} />}
+        {profileBrief ? <ConversationReportView report={report} /> : <HostedReportView report={report} />}
       </div>
     )
   }
@@ -376,37 +377,5 @@ export function HostedReportRunner({
         </button>
       </div>
     </ResearchWaitingPanel>
-  )
-}
-
-function ConversationReport({ report }: { report: HostedReport }) {
-  const sections = report.legacySections ?? []
-  return (
-    <article className="mx-auto max-w-4xl space-y-5 text-[#101827]">
-      <header className="border-b border-[#DCE4F1] pb-6">
-        <p className="ap-label">AI shopping intelligence</p>
-        <h1 className="mt-3 font-ap-display text-4xl font-semibold">{report.profileLabel} · {report.industry}</h1>
-        <p className="mt-2 text-sm capitalize">{report.geography?.replaceAll('_', ' ')} · {report.generatedAt?.slice(0, 10)}</p>
-      </header>
-      {sections.map((section) => (
-        <section key={section.id} className="rounded-2xl border border-[#DCE4F1] bg-white p-6">
-          <h2 className="text-xl font-semibold">{typeof section.title === 'string' ? section.title : section.id}</h2>
-          <ul className="mt-3 divide-y divide-[#EDF1F6] text-[15px] leading-6">
-            {Array.isArray(section.claims) ? section.claims.map((claim, i) =>
-              claim && typeof claim === 'object' && !Array.isArray(claim) && typeof claim.text === 'string'
-                ? <li key={i} className="py-2">{claim.text}</li> : null,
-            ) : null}
-          </ul>
-        </section>
-      ))}
-      <footer className="space-y-2 text-sm leading-6 text-[#46556B]">
-        <h2 className="font-semibold text-[#101827]">Sources and limits</h2>
-        {report.limitations.map((line, i) => typeof line === 'string' ? <p key={i}>{line}</p> : null)}
-        <p>{Array.from(new Set(report.sources.flatMap((item) => item && typeof item === 'object' && !Array.isArray(item)
-          && typeof item.sourceName === 'string' ? [item.sourceName] : []))).join(' · ')}</p>
-        {report.sources.some((item) => item && typeof item === 'object' && !Array.isArray(item) && item.sourceName === 'WildChat-1M public conversation corpus')
-          ? <a className="underline" href="https://huggingface.co/datasets/allenai/WildChat-1M">WildChat-1M · Zhao et al. (2024) · Allen Institute for AI · ODC-By</a> : null}
-      </footer>
-    </article>
   )
 }

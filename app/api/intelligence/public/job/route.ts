@@ -9,6 +9,69 @@ import { normalizeHostedCompletedReport } from '@/lib/hosted-intelligence/adapte
 
 export const dynamic = 'force-dynamic'
 
+// Historical profile rows can still contain private evidence metadata.
+function briefText(value: unknown) {
+  if (typeof value !== 'string' || /https?:\/\/|OpenAI|Common Crawl|Wikimedia|Google Trends|Hugging Face/i.test(value)) return ''
+  return value.replace(/WildChat(?:-1M)?/gi, 'the chat sample')
+    .replace(/ChatGPT/gi, 'AI').replace(/NVIDIA model/gi, 'language model')
+}
+
+function briefEstimate(value: unknown) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined
+  const data = value as Record<string, unknown>
+  const { value: point, lower, upper, unit, platform, geography, asOf, confidence } = data
+  if (typeof point !== 'number' || typeof lower !== 'number' || typeof upper !== 'number'
+    || !Number.isFinite(point) || !Number.isFinite(lower) || !Number.isFinite(upper)
+    || lower < 0 || lower > point || point > upper || unit !== 'prompts_per_day'
+    || !['low', 'medium', 'high'].includes(String(confidence))
+    || typeof asOf !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(asOf)) return undefined
+  const cleanPlatform = platform === 'ChatGPT' ? 'ChatGPT' : briefText(platform)
+  const cleanGeography = briefText(geography)
+  if (!cleanPlatform || !cleanGeography) return undefined
+  return { value: point, lower, upper, unit, platform: cleanPlatform, geography: cleanGeography,
+    asOf, confidence }
+}
+
+function briefPlatformActivity(value: unknown) {
+  if (!Array.isArray(value)) return undefined
+  const units = new Set(['weekly_users', 'weekly_prompts', 'monthly_users', 'agent_request_share'])
+  const records = value.slice(0, 12).flatMap((item: unknown) => {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return []
+    const data = item as Record<string, unknown>
+    const platform = briefText(data.platform)
+    const display = briefText(data.display)
+    const geography = briefText(data.geography)
+    const scope = briefText(data.scope)
+    const label = briefText(data.label)
+    const period = briefText(data.period)
+    if (!platform || !display || !geography || !scope || !label || !period
+      || [platform, display, geography, scope, label, period].some((entry) => entry.length > 180)
+      || typeof data.unit !== 'string' || !units.has(data.unit)
+      || typeof data.value !== 'number' || !Number.isFinite(data.value) || data.value < 0) return []
+    return [{ platform, display, geography, scope, label, period, unit: data.unit, value: data.value }]
+  })
+  return records.length ? records : undefined
+}
+
+function briefSections(value: unknown) {
+  if (!Array.isArray(value)) return []
+  return value.flatMap((section: unknown) => {
+    if (!section || typeof section !== 'object' || !('id' in section) || typeof section.id !== 'string'
+      || section.id === 'industry_studies' || !('claims' in section) || !Array.isArray(section.claims)) return []
+    const claims = section.claims.flatMap((claim: unknown) => {
+      const text = briefText(claim && typeof claim === 'object' && 'text' in claim ? claim.text : null)
+      return text ? [{ text }] : []
+    })
+    const title = briefText('title' in section ? section.title : null)
+    const estimate = section.id === 'industry_demand' && 'estimate' in section
+      ? briefEstimate(section.estimate) : undefined
+    const platformActivity = section.id === 'industry_demand' && 'platformActivity' in section
+      ? briefPlatformActivity(section.platformActivity) : undefined
+    return title && (claims.length || estimate || platformActivity) ? [{ id: section.id, title, claims,
+      ...(estimate ? { estimate } : {}), ...(platformActivity ? { platformActivity } : {}) }] : []
+  })
+}
+
 export async function GET(req: NextRequest) {
   // GET is not state-changing, but it fans out to the hosted worker. Meter it
   // without imposing a same-origin mutation guard.
@@ -71,7 +134,9 @@ export async function GET(req: NextRequest) {
       requestId: id,
       status: 'completed',
       report: {
-        ...report,
+        sections: briefSections(report?.sections),
+        limitations: Array.isArray(report?.limitations) ? report.limitations.map(briefText).filter(Boolean) : [],
+        createdAt: report?.createdAt ?? report?.created_at,
         profileLabel: profile.businessName ?? profile.business_name,
         industry: profile.subIndustry ?? profile.sub_industry,
         geography: profile.targetGeography ?? profile.target_geography,

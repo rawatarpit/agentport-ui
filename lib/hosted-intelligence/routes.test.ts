@@ -369,8 +369,27 @@ describe('hosted intelligence routes', () => {
     h.fetchJson.mockResolvedValueOnce({ profile: { id: CLAIM_ID }, report: { profileId: 'other' } })
     expect((await publicJob(new NextRequest(url))).status).toBe(502)
     h.fetchJson.mockResolvedValueOnce({ profile: { id: CLAIM_ID, subIndustry: 'Books', targetGeography: 'g' },
-      report: { profileId: CLAIM_ID, sections: [{ id: 'public_conversations', title: 'Chats', claims: [{ text: 'Observed result' }] }] } })
-    expect(await (await publicJob(new NextRequest(url))).json()).toMatchObject({ status: 'completed', report: { industry: 'Books', geography: 'g' } })
+      report: { profileId: CLAIM_ID, sources: [{ sourceUrl: 'https://internal.example' }], sections: [
+        { id: 'industry_studies', title: 'Published studies', claims: [{ text: 'Source details' }] },
+        { id: 'public_conversations', title: 'Chats', claims: [{ text: 'Observed result', evidenceIds: ['hidden-id'], sourceName: 'WildChat' }] },
+        { id: 'industry_demand', title: 'Demand', claims: [{ text: 'Historical sample' }], estimate: {
+          value: 1200, lower: 400, upper: 2400, unit: 'prompts_per_day', platform: 'ChatGPT', geography: 'India',
+          asOf: '2026-09-30', confidence: 'low', basis: 'September retail prompt anchor and historical category share.', sourceUrl: 'https://internal.example',
+        }, platformActivity: [
+          { platform: 'Claude', value: 50, display: '50%', unit: 'agent_request_share', period: '2026', geography: 'Global', scope: 'Cloudflare network', label: 'Share of AI agent requests', sourceUrl: 'https://internal.example' },
+          { platform: 'Invalid', value: -1, display: '-1', unit: 'weekly_users', period: '2026', geography: 'Global', scope: 'Invalid', label: 'Invalid' },
+        ] },
+      ] } })
+    const payload = await (await publicJob(new NextRequest(url))).json()
+    expect(payload).toMatchObject({ status: 'completed', report: { industry: 'Books', geography: 'g',
+      legacySections: [{ id: 'public_conversations', claims: [{ text: 'Observed result' }] }, { id: 'industry_demand' }] } })
+    expect(JSON.stringify(payload)).not.toMatch(/internal\.example|hidden-id|WildChat|industry_studies|Source details/)
+    expect(payload.report.legacySections[1].estimate).toEqual({ value: 1200, lower: 400, upper: 2400,
+      unit: 'prompts_per_day', platform: 'ChatGPT', geography: 'India', asOf: '2026-09-30', confidence: 'low' })
+    expect(JSON.stringify(payload)).not.toContain('September retail prompt anchor')
+    expect(payload.report.legacySections[1].platformActivity).toEqual([
+      { platform: 'Claude', value: 50, display: '50%', unit: 'agent_request_share', period: '2026', geography: 'Global', scope: 'Cloudflare network', label: 'Share of AI agent requests' },
+    ])
   })
 
   it('does not echo prospect token and sets signed cookie', async () => {
