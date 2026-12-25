@@ -28,6 +28,7 @@ describe('industry infographic', () => {
       { id: 'public_competitor_landscape', title: 'AI suggestions for protein powder in India', claims: [
         { text: 'GNC appeared in 1 of 2 valid answers when the prompt omitted the brand.' },
         { text: 'First purchase — Input: {"priority":"First purchase"}. Answer: GNC, MyProtein.' },
+        { text: 'Incomplete tests — Value for money' },
         { text: 'Premium options — Input: {"priority":"Premium options"}. Answer: MyProtein.' },
       ] },
     ])
@@ -36,6 +37,8 @@ describe('industry infographic', () => {
     expect(html).toContain('width:31%')
     expect(html).toContain('GNC appeared in 1 of 2 answers')
     expect(html).toContain('View prompts and answers')
+    expect(html).toContain('No valid answer for Value for money.')
+    expect(html).not.toContain('Incomplete tests —')
     expect(html).toContain('&quot;priority&quot;')
   })
 

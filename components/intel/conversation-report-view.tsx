@@ -46,6 +46,7 @@ function ScenarioGraphic({ estimate }: { estimate: DailyScenario }) {
     </div>
     <div className="mt-2 flex justify-between text-xs text-ap-text-dim"><span>Low · {displayCount(estimate.lower)}</span><span>High · {displayCount(estimate.upper)}</span></div>
     <p className="!mt-4 text-sm text-ap-text-dim">{estimate.platform} · {estimate.geography} · Based on {estimate.asOf} activity</p>
+    <p className="mt-1 text-xs text-ap-text-dim">Historical chat sample · Apr 2023–Apr 2024</p>
   </div>
 }
 
@@ -226,7 +227,7 @@ export function ConversationReportView({ report }: { report: HostedReport }) {
     { title: 'AI conversation volume', content: <>
       {estimate && <ScenarioGraphic estimate={estimate} />}
       {activity.length > 0 && <PlatformGrid activity={activity} />}
-      {!estimate && !activity.length && <p>Category volume is unavailable for this market.</p>}
+      {!estimate && <p>Category volume is unavailable for this market.</p>}
     </> },
     { title: 'What shoppers ask about', content: <>
       <div className="grid gap-4 sm:grid-cols-2">
@@ -277,7 +278,8 @@ export function ConversationReportView({ report }: { report: HostedReport }) {
 function PromptMap({ results, product, market }: { results: string[]; product: string; market: string }) {
   const summary = results[0].match(/^(.+) appeared in (\d+) of (\d+) valid answers/)
   const instruction = results[1]?.startsWith('Model instruction — ') ? results[1].slice('Model instruction — '.length) : ''
-  const tests = results.slice(instruction ? 2 : 1).map((entry) => {
+  const missing = results.find(entry => entry.startsWith('Incomplete tests — '))?.slice('Incomplete tests — '.length)
+  const tests = results.slice(instruction ? 2 : 1).filter(entry => !entry.startsWith('Incomplete tests — ')).map((entry) => {
     const [priority, ...rest] = entry.split(' — ')
     const raw = rest.join(' — ').replace(/\.$/, '')
     const saved = raw.match(/^Input: (\{.*\})\. Answer: (.*)$/)
@@ -309,6 +311,7 @@ function PromptMap({ results, product, market }: { results: string[]; product: s
           <span key={i} className={`h-3 w-10 rounded-full ${hit ? 'bg-ap-brand' : 'bg-white'}`} />)}</div>
       </div>}
       <p className="mt-3 text-xs text-ap-text-dim">One model · The prompts omitted the brand name.</p>
+      {missing && <p className="mt-2 text-sm font-medium text-ap-brand-dark">No valid answer for {missing}.</p>}
     </div>
     {tests.every(test => test.answer && test.priority) && <div className="overflow-x-auto">
       <table className="w-full table-fixed text-left text-xs sm:text-sm">
