@@ -337,7 +337,9 @@ export function HostedReportRunner({
             {revokeMessage}
           </Callout>
         ) : null}
-        {profileBrief ? <ConversationReportView report={report} /> : <HostedReportView report={report} />}
+        {profileBrief ? (
+          <ConversationReportView report={report} signedIn={signedIn} />
+        ) : <HostedReportView report={report} />}
       </div>
     )
   }

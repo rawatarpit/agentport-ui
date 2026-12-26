@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import type { HostedReport, HostedReportSection } from '@/lib/intelligence/types'
 
 type DailyScenario = { value: number; lower: number; upper: number; unit: 'prompts_per_day'; platform: string; geography: string; asOf: string; confidence: 'low' | 'medium' | 'high' }
@@ -212,7 +213,7 @@ function DecisionGuide({ data }: { data: ReturnType<typeof readReport> }) {
   </div>
 }
 
-export function ConversationReportView({ report }: { report: HostedReport }) {
+export function ConversationReportView({ report, signedIn }: { report: HostedReport; signedIn?: boolean }) {
   const data = readReport(report)
   const { category, purchase, cues, topics, tests, scope, estimate, activity } = data
   const intentRows = cues ? [
@@ -241,7 +242,7 @@ export function ConversationReportView({ report }: { report: HostedReport }) {
     </> },
     { title: 'Which brands AI suggests', content: tests.length > 1 && scope
       ? <PromptMap results={tests} product={scope[1]} market={scope[2]} />
-      : <p>{tests[0] ?? 'No completed brand comparisons for this profile.'}</p> },
+      : <p>No completed brand comparisons for this profile.</p> },
     { title: 'How shoppers use AI', content: <>
       <ShoppingSignals data={data} />
       {data.adoption.length > 0 && <Evidence lines={[...data.adoption, ...data.story.slice(1), ...data.gap.slice(1, 2)]} />}
@@ -270,6 +271,11 @@ export function ConversationReportView({ report }: { report: HostedReport }) {
         <h2 className="font-ap-display text-2xl font-semibold tracking-tight text-ap-ink">{title}</h2>
         {content}
       </section>)}
+      {signedIn !== undefined && <div className="flex justify-center pt-6 print:hidden">
+        <Link href={signedIn ? '/setup' : '/signup?next=%2Fsetup'} className="ap-btn ap-btn-primary">
+          {signedIn ? 'Continue to setup' : 'Create an account to get started'}
+        </Link>
+      </div>}
       <footer className="py-6 text-xs leading-5 text-ap-text-dim">Chat counts describe a historical sample. Model tests reflect one assistant’s answers. Survey results describe their stated audiences.</footer>
     </div>
   </article>

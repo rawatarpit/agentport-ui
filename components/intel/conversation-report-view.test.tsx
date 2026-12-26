@@ -5,14 +5,14 @@ import { normalizeHostedCompletedReport } from '@/lib/hosted-intelligence/adapte
 
 vi.mock('server-only', () => ({}))
 
-function renderBrief(sections: { id: string; title: string; claims: { text: string }[] }[]) {
+function renderBrief(sections: { id: string; title: string; claims: { text: string }[] }[], signedIn?: boolean) {
   const normalized = normalizeHostedCompletedReport({
     requestId: '11111111-1111-4111-8111-111111111111',
     status: 'completed',
     report: { industry: 'Supplements', geography: 'India', sections },
   })
   if (!normalized) throw new Error('Invalid public report')
-  return renderToStaticMarkup(<ConversationReportView report={normalized.report} />)
+  return renderToStaticMarkup(<ConversationReportView report={normalized.report} signedIn={signedIn} />)
 }
 
 describe('industry infographic', () => {
@@ -40,6 +40,21 @@ describe('industry infographic', () => {
     expect(html).toContain('No valid answer for Value for money.')
     expect(html).not.toContain('Incomplete tests —')
     expect(html).toContain('&quot;priority&quot;')
+  })
+
+  it('links the public brief to signup and an active workspace to setup', () => {
+    const sections = [{ id: 'information_gap', title: 'Next step', claims: [{ text: 'Compare fares.' }] }]
+    expect(renderBrief(sections, false)).toContain('href="/signup?next=%2Fsetup"')
+    expect(renderBrief(sections, true)).toContain('href="/setup"')
+    expect(renderBrief(sections)).not.toContain('href="/signup')
+  })
+
+  it('does not present a generic industry description as a brand recommendation', () => {
+    const html = renderBrief([{ id: 'public_competitor_landscape', title: 'SaaS landscape', claims: [
+      { text: 'SaaS products typically run on rented infrastructure.' },
+    ] }])
+    expect(html).toContain('No completed brand comparisons for this profile.')
+    expect(html).not.toContain('rented infrastructure')
   })
 
   it('keeps missing metrics out of the charts for a sparse profile', () => {
