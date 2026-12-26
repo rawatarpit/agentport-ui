@@ -108,9 +108,16 @@ describe('marketing analytics null propagation', () => {
 
     expect(data.sources).toMatchObject([
       { label: 'SentraZero E2E Test', evidence: 'credential', agents: 1, requests: 2 },
-      { label: 'Unidentified caller', evidence: 'unidentified', agents: 1, requests: 1 },
+      { label: 'Unidentified public caller', evidence: 'unidentified', agents: 1, requests: 1 },
     ])
     expect(data.kpis.totalAgents).toBe(2)
+  })
+
+  it('does not present a generic public-read label as an agent identity', async () => {
+    const data = await fetchMarketingAnalytics(fakeSupabase({
+      ledger_console_view: [{ ...DEMAND_ROW, agent_id: 'public:read', agent_label: 'public-read', agent_label_source: 'declared' }],
+    }), 'tenant')
+    expect(data.sources[0]).toMatchObject({ label: 'Unidentified public caller', evidence: 'unidentified' })
   })
 
   it('renders no stored window as unknown, not healthy zero', async () => {

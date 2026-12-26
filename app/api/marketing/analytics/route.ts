@@ -477,6 +477,9 @@ export async function fetchMarketingAnalytics(
 /** A label records what the credential owner or caller called itself; neither proves a model vendor. */
 export function resolveSource(demand: DemandRow): { key: string; label: string; evidence: MarketingAnalytics['sources'][number]['evidence'] } {
   const label = safeAgentLabel(demand.agent_label)
+  if (demand.agent_id.startsWith('public:') || label === 'public-read') {
+    return { key: 'unidentified-public', label: 'Unidentified public caller', evidence: 'unidentified' }
+  }
   if (label && demand.agent_label_source === 'credential') {
     return { key: `credential:${label}`, label, evidence: 'credential' }
   }
