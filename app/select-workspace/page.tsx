@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { AuthShell } from '@/components/auth-shell'
-import { WorkspacePicker, type WorkspaceChoice } from '@/components/workspace-picker'
+import { CreateWorkspace, WorkspacePicker, type WorkspaceChoice } from '@/components/workspace-picker'
 import { sanitizeNextPath } from '@/lib/redirect'
 import { resolveRequestTenant } from '@/lib/tenant-server'
 
@@ -31,10 +31,9 @@ export default async function SelectWorkspacePage({
           lede="This login is not a member of any business, so there is no workspace to open."
           footer={<Link className="text-bone underline underline-offset-4" href="/login">Back to sign in</Link>}
         >
-          <p className="text-[13px] leading-relaxed text-bone-dim" role="alert">
-            Finish signup first. If you expected an invitation, ask the business
-            owner to add this account. Access comes from a membership, never from
-            guessing a tenant id.
+          <CreateWorkspace />
+          <p className="text-[13px] leading-relaxed text-bone-dim">
+            If you expected an invitation, ask the business owner to add this account.
           </p>
         </AuthShell>
       </main>

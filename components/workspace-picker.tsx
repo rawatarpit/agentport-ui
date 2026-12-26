@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
 
 export type WorkspaceChoice = {
@@ -94,5 +94,47 @@ export function WorkspacePicker({
         </p>
       ) : null}
     </div>
+  )
+}
+
+export function CreateWorkspace() {
+  const [name, setName] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setBusy(true)
+    setError(null)
+    try {
+      const res = await fetch('/api/workspace/create', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ businessName: name.trim() }),
+      })
+      const body = await res.json()
+      if (res.ok && body.status === 'ok') {
+        window.location.assign('/setup')
+        return
+      }
+      setError(body.reason ?? 'Could not create the workspace.')
+    } catch {
+      setError('Could not confirm creation. Reload to check your workspace.')
+    }
+    setBusy(false)
+  }
+
+  return (
+    <form onSubmit={submit} className="space-y-4">
+      <div>
+        <label className="field-label" htmlFor="business-name">Business name</label>
+        <input id="business-name" autoComplete="organization" className="input" required maxLength={120}
+          value={name} onChange={event => setName(event.target.value)} />
+      </div>
+      <button className="btn btn-primary w-full py-2.5" disabled={busy || !name.trim()}>
+        {busy ? 'Creating…' : 'Create workspace'}
+      </button>
+      {error && <p role="alert">{error}</p>}
+    </form>
   )
 }
