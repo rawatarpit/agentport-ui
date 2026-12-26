@@ -81,8 +81,8 @@ export type MarketingAnalytics = {
   sources: Array<{
     source: string
     label: string
-    /** The label is inferred from an opaque id, never a verified caller identity. */
-    evidence: 'agent_id_heuristic'
+    /** A credential label names the issued credential, not the AI platform. */
+    evidence: 'credential' | 'declared' | 'unidentified'
     agents: number
     requests: number
     allowed: number
@@ -123,7 +123,7 @@ export type MarketingAnalytics = {
     label: string
     labelSource: 'declared' | 'credential' | 'none' | null
     source: string
-    sourceEvidence: 'agent_id_heuristic'
+    sourceEvidence: 'credential' | 'declared' | 'unidentified'
     assurance: 'verified' | 'unverified'
     requests: number
     allowed: number
@@ -200,8 +200,10 @@ export async function fetchMarketingAnalytics(
   const demand = (demandRes.data ?? []) as DemandRow[]
   const rawCapabilities = (capsRes.data ?? []) as CapabilityRow[]
 
-  // --- Sources: group demand by agent source (from agent_id detection) ---
+  // --- Sources: show recorded labels with their actual provenance. ---
   const bySource = new Map<string, {
+    label: string
+    evidence: MarketingAnalytics['sources'][number]['evidence']
     agents: Set<string>
     requests: number
     allowed: number
@@ -212,10 +214,10 @@ export async function fetchMarketingAnalytics(
 
   for (const r of demand) {
     const source = resolveSource(r)
-    let cur = bySource.get(source)
+    let cur = bySource.get(source.key)
     if (!cur) {
-      cur = { agents: new Set(), requests: 0, allowed: 0, held: 0, refused: 0, executed: 0 }
-      bySource.set(source, cur)
+      cur = { label: source.label, evidence: source.evidence, agents: new Set(), requests: 0, allowed: 0, held: 0, refused: 0, executed: 0 }
+      bySource.set(source.key, cur)
     }
     cur.agents.add(agentKey(r))
     cur.requests += 1
@@ -230,8 +232,8 @@ export async function fetchMarketingAnalytics(
   const sources = [...bySource.entries()]
     .map(([source, c]) => ({
       source,
-      label: source,
-      evidence: 'agent_id_heuristic' as const,
+      label: c.label,
+      evidence: c.evidence,
       agents: c.agents.size,
       requests: c.requests,
       allowed: c.allowed,
@@ -371,7 +373,7 @@ export async function fetchMarketingAnalytics(
     key: string
     agent_id: string
     source: string
-    sourceEvidence: 'agent_id_heuristic'
+    sourceEvidence: 'credential' | 'declared' | 'unidentified'
     label: string
     labelSource: 'declared' | 'credential' | 'none' | null
     assurance: 'verified' | 'unverified'
@@ -392,8 +394,8 @@ export async function fetchMarketingAnalytics(
       cur = {
         key,
         agent_id: r.agent_id,
-        source,
-        sourceEvidence: 'agent_id_heuristic' as const,
+        source: source.label,
+        sourceEvidence: source.evidence,
         label: safeAgentLabel(r.agent_label) ||
           (r.agent_label_source === 'credential' ? 'Unnamed credential' : 'Unidentified agent'),
         labelSource: r.agent_label_source ?? null,
@@ -472,15 +474,16 @@ export async function fetchMarketingAnalytics(
   }
 }
 
-/** Heuristic only: an opaque id is never proof of a caller's identity. */
-function resolveSource(demand: DemandRow): string {
-  const lower = demand.agent_id.toLowerCase()
-  if (lower.includes('chatgpt')) return 'Inferred ChatGPT'
-  if (lower.includes('claude')) return 'Inferred Claude'
-  if (lower.includes('gpt')) return 'Inferred GPT'
-  if (lower.includes('gemini')) return 'Inferred Gemini'
-  if (lower.includes('copilot')) return 'Inferred Copilot'
-  return 'Unclassified agent id'
+/** A label records what the credential owner or caller called itself; neither proves a model vendor. */
+export function resolveSource(demand: DemandRow): { key: string; label: string; evidence: MarketingAnalytics['sources'][number]['evidence'] } {
+  const label = safeAgentLabel(demand.agent_label)
+  if (label && demand.agent_label_source === 'credential') {
+    return { key: `credential:${label}`, label, evidence: 'credential' }
+  }
+  if (label && demand.agent_label_source === 'declared') {
+    return { key: `declared:${label}`, label, evidence: 'declared' }
+  }
+  return { key: 'unidentified', label: 'Unidentified caller', evidence: 'unidentified' }
 }
 
 export async function GET(req: Request) {

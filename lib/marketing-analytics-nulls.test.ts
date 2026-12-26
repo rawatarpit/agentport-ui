@@ -92,9 +92,25 @@ describe('marketing analytics null propagation', () => {
     expect(data.capabilities[0].conversionRate).toBeNull()
     expect(data.weekly[0].executed).toBeNull()
     expect(data.sources[0]).toMatchObject({
-      label: 'Inferred ChatGPT',
-      evidence: 'agent_id_heuristic',
+      label: 'Unidentified caller',
+      evidence: 'unidentified',
     })
+  })
+
+  it('separates issued credential labels from unverified callers', async () => {
+    const data = await fetchMarketingAnalytics(fakeSupabase({
+      ledger_console_view: [
+        { ...DEMAND_ROW, agent_id: 'credential:one', agent_label: 'SentraZero E2E Test', agent_label_source: 'credential', assurance: 'verified' },
+        { ...DEMAND_ROW, agent_id: 'credential:one', agent_label: 'SentraZero E2E Test', agent_label_source: 'credential', assurance: 'verified' },
+        { ...DEMAND_ROW, agent_id: 'public:two', agent_label: 'ChatGPT', agent_label_source: 'none' },
+      ],
+    }), 'tenant')
+
+    expect(data.sources).toMatchObject([
+      { label: 'SentraZero E2E Test', evidence: 'credential', agents: 1, requests: 2 },
+      { label: 'Unidentified caller', evidence: 'unidentified', agents: 1, requests: 1 },
+    ])
+    expect(data.kpis.totalAgents).toBe(2)
   })
 
   it('renders no stored window as unknown, not healthy zero', async () => {

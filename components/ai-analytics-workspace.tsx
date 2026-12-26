@@ -6,7 +6,7 @@ import { EmptyState } from '@/components/ui/empty-state'
 
 type AnalyticsData = {
   kpis: { totalRequests: number | null; totalAgents: number | null; totalExecuted: number | null; totalHeld: number | null; totalRefused: number | null; activeSources: number | null; conversionRate: number | null; holdRate: number | null }
-  sources: Array<{ source: string; label: string; agents: number; requests: number; allowed: number; held: number; refused: number; executed: number }>
+  sources: Array<{ source: string; label: string; evidence: 'credential' | 'declared' | 'unidentified'; agents: number; requests: number; allowed: number; held: number; refused: number; executed: number }>
   capabilities: Array<{ capability: string; access: 'read' | 'write' | null; requests: number; allowed: number; held: number; refused: number; executed: number | null; conversionRate: number | null }>
   weekly: Array<{ week: string; requests: number | null; agents: number | null; executed: number | null; held: number | null }>
 }
@@ -67,7 +67,7 @@ export function AIAnalyticsWorkspace() {
 
     <section className="overview-metrics" aria-label="AI analytics summary">
       <Metric label="Agent requests" value={display(data.kpis.totalRequests)} note="All governed demand" />
-      <Metric label="Active agents" value={display(data.kpis.totalAgents)} note="Distinct identities" tone="blue" />
+      <Metric label="Caller identities" value={display(data.kpis.totalAgents)} note="Distinct recorded IDs" tone="blue" />
       <Metric label="Executed" value={display(data.kpis.totalExecuted)} note="Successful actions" tone="green" />
       <Metric label="Conversion" value={display(data.kpis.conversionRate, '%')} note="Requests to outcomes" tone="green" />
       <Metric label="Held" value={display(data.kpis.totalHeld)} note="Waiting for approval" tone="amber" />
@@ -79,7 +79,7 @@ export function AIAnalyticsWorkspace() {
       <article className="overview-panel"><Heading eyebrow="Decision health" title="What happened to demand" note="Every request ends in a visible outcome." /><div className="overview-outcomes"><div><span>Allowed</span><b>{display(allowed)}</b><i className="green" /></div><div><span>Held</span><b>{display(data.kpis.totalHeld)}</b><i className="amber" /></div><div><span>Refused</span><b>{display(data.kpis.totalRefused)}</b><i className="red" /></div></div><Link href="/activity" className="overview-link">Review activity →</Link></article>
     </section>
 
-    <section className="overview-panel"><Heading eyebrow="Agent sources" title="Where demand starts" note="The agents and surfaces bringing questions to your business." action={<Link href="/insights" className="overview-link">Open insights →</Link>} /><div className="overview-source-list">{data.sources.length ? data.sources.slice(0, 5).map((source) => <div className="overview-source-row" key={source.source}><div><b>{source.label}</b><span>{source.agents} agents · {source.requests} requests</span></div><div className="overview-bar"><i style={{ width: `${Math.round((source.requests / maxSourceRequests) * 100)}%` }} /></div><strong>{source.requests}</strong></div>) : <EmptyState title="No sources yet" body="Source attribution will appear after agent requests are recorded." />}</div></section>
+    <section className="overview-panel"><Heading eyebrow="Agent sources" title="Who made requests" note="Recorded caller labels and their provenance. A label does not prove the AI platform." action={<Link href="/activity" className="overview-link">Open activity →</Link>} /><div className="overview-source-list">{data.sources.length ? data.sources.slice(0, 5).map((source) => <div className="overview-source-row" key={source.source}><div><b>{source.label}</b><span>{source.evidence === 'credential' ? 'Issued credential' : source.evidence === 'declared' ? 'Caller declared' : 'Identity unverified'} · {source.agents} {source.agents === 1 ? 'identity' : 'identities'} · {source.requests} {source.requests === 1 ? 'request' : 'requests'}</span></div><div className="overview-bar"><i style={{ width: `${Math.round((source.requests / maxSourceRequests) * 100)}%` }} /></div><strong>{source.requests}</strong></div>) : <EmptyState title="No sources yet" body="Caller attribution will appear after governed requests are recorded." />}</div></section>
 
     <section className="overview-grid overview-grid-secondary">
       <article className="overview-panel"><Heading eyebrow="Capabilities" title="What agents need most" note="Prioritise the surface with the strongest demand signal." /><div className="overview-capability-list">{data.capabilities.slice(0, 5).map((capability) => <div key={capability.capability}><div><b>{capability.capability}</b><span>{capability.access ?? 'unknown'} · {capability.requests} requests</span></div><strong>{display(capability.conversionRate, '%')}</strong></div>)}{!data.capabilities.length ? <EmptyState title="No capability demand yet" body="Capability performance will appear after the first governed request." /> : null}</div><Link href="/capabilities" className="overview-link">Manage capabilities →</Link></article>
