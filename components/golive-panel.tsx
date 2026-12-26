@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
 import { Badge } from '@/components/stat'
+import { matchesBusinessName } from '@/lib/publish-ceremony'
 
 /**
  * Publishing, where the merchant can see the exact policy and capability set
@@ -40,6 +41,8 @@ export function GolivePanel() {
   const [phase, setPhase] = useState<string | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
   const [err, setErr] = useState<string | null>(null)
+  const [typedChallenge, setTypedChallenge] = useState<{ version: number; fromVersion?: number } | null>(null)
+  const [typedName, setTypedName] = useState('')
 
   const load = useCallback(async () => {
     setErr(null)
@@ -74,17 +77,16 @@ export function GolivePanel() {
     setPhase('Applying…')
     try {
       let body = await apply(payload)
-      // A widening change always asks for the business name, whether this is
-      // a normal apply or a rollback. The version row is not written until the
-      // name matches, so a cancelled prompt records nothing.
+      // A widening change is confirmed by a typed business name. Keep the
+      // server's ceremony intact while showing the challenge in the page.
       if (body.status !== 'ok' && body.tier === 'typed' && typeof body.version === 'number') {
-        const typed = window.prompt(
-          `This widens what agents may do. Type your business name to apply v${body.version}:`,
-        )
-        if (typed === null) return
-        body = await apply({ ...payload, confirm: typed })
+        setTypedChallenge({ version: body.version, fromVersion: payload.fromVersion })
+        if (typeof payload.confirm === 'string') setErr(body.reason ?? 'Business name did not match.')
+        return
       }
       if (body.status !== 'ok') throw new Error(body.reason ?? 'Apply refused.')
+      setTypedChallenge(null)
+      setTypedName('')
       const applied =
         body.next ??
         `Applied version ${body.version}. The hosted governor reads it on its next registry poll.`
@@ -220,6 +222,40 @@ export function GolivePanel() {
               review above — approval covers exactly this content
             </span>
           </div>
+          {typedChallenge ? (
+            <div className="space-y-3 rounded-xl border border-bone/15 p-4">
+              <p className="text-[13px] leading-relaxed text-bone-dim">
+                This change widens what agents may do. To apply version {typedChallenge.version},
+                type your business name exactly as shown: <strong>{s.businessName}</strong>.
+              </p>
+              <label htmlFor="publish-business-name" className="label">Business name confirmation</label>
+              <input
+                id="publish-business-name"
+                className="input w-full"
+                autoComplete="off"
+                value={typedName}
+                onChange={(event) => setTypedName(event.target.value)}
+              />
+              <div className="flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  disabled={busy || !matchesBusinessName(typedName, s.businessName)}
+                  onClick={() => void applyConfig({ confirm: typedName, fromVersion: typedChallenge.fromVersion })}
+                >
+                  Confirm business name &amp; apply
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  disabled={busy}
+                  onClick={() => { setTypedChallenge(null); setTypedName(''); setErr(null) }}
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          ) : null}
           <p className="font-mono text-[11px] leading-relaxed text-bone-faint">
             Applying writes one append-only config version and advances the runtime pointer. The hosted
             governor reads it on its next registry poll. Until then, this is an Applied row, not served proof.
