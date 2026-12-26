@@ -648,9 +648,7 @@ export async function openInstallPr(opts: {
   )
   if (!head.ok) return { ok: false, reason: 'could not read the base commit' }
 
-  type TreeEntry =
-    | { path: string; mode: '100644'; type: 'blob'; sha: string }
-    | { path: string; sha: null }
+  type TreeEntry = { path: string; mode: '100644'; type: 'blob'; sha: string | null }
   const treeEntries: TreeEntry[] = []
   for (const file of opts.files) {
     const blob = await gh<{ sha: string }>(`/repos/${owner}/${repo}/git/blobs`, opts.installationToken, {
@@ -666,7 +664,7 @@ export async function openInstallPr(opts: {
   }
   // A null blob SHA removes the path in the commit built from this tree. This
   // is how a redirect-mode upgrade removes a previously committed snapshot.
-  for (const path of deleteSet) treeEntries.push({ path, sha: null })
+  for (const path of deleteSet) treeEntries.push({ path, mode: '100644', type: 'blob', sha: null })
 
   const tree = await gh<{ sha: string }>(`/repos/${owner}/${repo}/git/trees`, opts.installationToken, {
     method: 'POST',

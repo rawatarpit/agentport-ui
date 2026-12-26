@@ -308,6 +308,8 @@ describe('install PR branch handling', () => {
     const tree = calls.find((c) => c.method === 'POST' && c.url.endsWith('/git/trees'))
     expect(tree?.body?.tree).toContainEqual({
       path: 'public/.well-known/agent.json',
+      mode: '100644',
+      type: 'blob',
       sha: null,
     })
   })
