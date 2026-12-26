@@ -167,6 +167,8 @@ export function CapabilitiesEditor({
   }, [])
 
   const save = async () => {
+    setTypedChallenge(null)
+    setTypedName('')
     if (!loaded || loadError) {
       setSaveError(
         'Reload the page before saving — the current draft could not be read, so saving could overwrite mapped routes.',
@@ -175,7 +177,6 @@ export function CapabilitiesEditor({
     }
     setSaving(true)
     setSaveError(null)
-    setAppliedVersion(null)
     try {
       const res = await fetch('/api/drafts/capabilities', {
         method: 'PUT',
@@ -192,13 +193,18 @@ export function CapabilitiesEditor({
     }
   }
 
-  const toggle = (cap: string, field: string) =>
+  const toggle = (cap: string, field: string) => {
+    setTypedChallenge(null)
+    setTypedName('')
     setHidden((h) => ({
       ...h,
       [cap]: h[cap]!.includes(field) ? h[cap]!.filter((f) => f !== field) : [...h[cap]!, field],
     }))
+  }
 
   const updateExtra = (key: string, patch: Partial<ExtraCap>) => {
+    setTypedChallenge(null)
+    setTypedName('')
     setExtra((rows) =>
       rows.map((row) => {
         if (`${row.method} ${row.path}` !== key) return row
@@ -215,9 +221,8 @@ export function CapabilitiesEditor({
 
   // Add and remove are the primary actions. Each one saves the draft and
   // applies it in one step, so the governor — not a build-time snapshot — is
-  // what changes. The tier rule stays in lib/publish.ts: adding a write is a
-  // widening change and keeps the typed-name ceremony; adding a read and
-  // removing anything are light.
+  // what changes. The tier rule stays in lib/publish.ts: widening access
+  // keeps the typed-name ceremony.
   const [addOpen, setAddOpen] = useState(false)
   const [newName, setNewName] = useState('')
   const [newMethod, setNewMethod] = useState('GET')
@@ -227,6 +232,8 @@ export function CapabilitiesEditor({
   const [applying, setApplying] = useState(false)
   const [applyMsg, setApplyMsg] = useState<string | null>(null)
   const [applyError, setApplyError] = useState<string | null>(null)
+  const [typedChallenge, setTypedChallenge] = useState<number | null>(null)
+  const [typedName, setTypedName] = useState('')
   // A successful apply is live; a draft is not. The old screen only knew
   // `saved`, so it claimed "not published" after a real activation.
   const [appliedVersion, setAppliedVersion] = useState<number | null>(initialAppliedVersion)
@@ -246,6 +253,8 @@ export function CapabilitiesEditor({
   }
 
   const commit = async (nextExtra: ExtraCap[]) => {
+    setTypedChallenge(null)
+    setTypedName('')
     if (!loaded || loadError) {
       setApplyError('Reload the page before changing capabilities — the current draft could not be read.')
       return
@@ -253,7 +262,6 @@ export function CapabilitiesEditor({
     setApplying(true)
     setApplyError(null)
     setApplyMsg(null)
-    setAppliedVersion(null)
     try {
       const put = await fetch('/api/drafts/capabilities', {
         method: 'PUT',
@@ -267,17 +275,35 @@ export function CapabilitiesEditor({
       setExtra(nextExtra)
       setSavedAt('draft')
       let res = await applyConfig({ confirm: true })
-      if (res.status !== 'ok' && res.tier === 'typed') {
-        const typed = window.prompt(
-          `This adds a write capability. Type your business name to activate version ${res.version ?? ''}:`,
-        )
-        if (typed === null) {
-          setApplyMsg('Saved as draft. Not activated.')
-          return
-        }
-        res = await applyConfig({ confirm: typed })
+      if (res.status !== 'ok' && res.tier === 'typed' && typeof res.version === 'number') {
+        setTypedChallenge(res.version)
+        setTypedName('')
+        setApplyMsg('Saved as draft. The current version remains active until you confirm this change.')
+        return
       }
       if (res.status !== 'ok') throw new Error(res.reason ?? 'Apply refused.')
+      setTypedChallenge(null)
+      setTypedName('')
+      setAppliedVersion(typeof res.version === 'number' ? res.version : null)
+      setApplyMsg(`Active in version ${res.version}. The hosted governor serves it on its next poll.`)
+      setSavedAt('applied')
+      router.refresh()
+    } catch (e) {
+      setApplyError(e instanceof Error ? e.message : 'Could not apply the change.')
+    } finally {
+      setApplying(false)
+    }
+  }
+
+  const confirmTypedApply = async () => {
+    if (typedChallenge === null || !typedName.trim()) return
+    setApplying(true)
+    setApplyError(null)
+    try {
+      const res = await applyConfig({ confirm: typedName })
+      if (res.status !== 'ok') throw new Error(res.reason ?? 'Apply refused.')
+      setTypedChallenge(null)
+      setTypedName('')
       setAppliedVersion(typeof res.version === 'number' ? res.version : null)
       setApplyMsg(`Active in version ${res.version}. The hosted governor serves it on its next poll.`)
       setSavedAt('applied')
@@ -376,6 +402,47 @@ export function CapabilitiesEditor({
       {applyError ? (
         <p className="text-[13px] text-rust" role="alert">{applyError}</p>
       ) : null}
+      {typedChallenge !== null ? (
+        <div className="panel-strong space-y-3 p-5" role="group" aria-label="Confirm capability change">
+          <p className="label">Review before applying version {typedChallenge}</p>
+          <p className="text-[13px] text-bone-dim">
+            This change widens access to a capability. Your saved draft is not active yet.
+            Type your business name to apply it to the hosted governor.
+          </p>
+          <label className="block text-[12px] text-bone-dim" htmlFor="capability-business-name">
+            Business name
+          </label>
+          <input
+            id="capability-business-name"
+            className="input max-w-sm"
+            value={typedName}
+            onChange={(event) => setTypedName(event.target.value)}
+            autoComplete="off"
+          />
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              className="btn btn-primary"
+              disabled={applying || !typedName.trim()}
+              onClick={() => void confirmTypedApply()}
+            >
+              {applying ? 'Applying…' : 'Confirm business name & apply'}
+            </button>
+            <button
+              type="button"
+              className="btn"
+              disabled={applying}
+              onClick={() => {
+                setTypedChallenge(null)
+                setTypedName('')
+                setApplyMsg('Saved as draft. The current version remains active.')
+              }}
+            >
+              Keep as draft
+            </button>
+          </div>
+        </div>
+      ) : null}
 
       <div className="panel p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
@@ -383,7 +450,7 @@ export function CapabilitiesEditor({
             <p className="label">Capabilities</p>
             <p className="mt-1 text-[13px] text-bone-dim">
               Add an API or remove one. Adding a read or removing anything activates in one step;
-              adding a write asks you to type your business name first. The hosted governor is the
+              widening access asks you to type your business name first. The hosted governor is the
               only thing that changes — no rebuild and no pull request.
             </p>
           </div>
