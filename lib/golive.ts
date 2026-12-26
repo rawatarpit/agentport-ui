@@ -66,6 +66,8 @@ export type CapabilitiesDraft = {
      * opts in for that route. Absent means held; a read is unaffected.
      */
     allowUnattended?: boolean
+    /** A non-order write has no order amount to measure. Explicit opt-in only. */
+    orderAmountExempt?: boolean
     /**
      * What this route touches. Absent means `internal`: a merchant must promote
      * a route to public deliberately, because public reads can be auto-issued.
@@ -85,6 +87,7 @@ export type ValidatedCapability = {
   path: string
   kind: 'read' | 'write'
   allowUnattended?: boolean
+  orderAmountExempt: boolean
   dataClass: DataClass
   autoIssue: boolean
 }
@@ -170,6 +173,10 @@ export function validateCapabilities(p: unknown): { ok: true; value: ValidatedCa
           errors.push(`"${r.name}" needs allowUnattended to be true or false.`)
           continue
         }
+        if (r.orderAmountExempt !== undefined && typeof r.orderAmountExempt !== 'boolean') {
+          errors.push(`"${r.name}" needs orderAmountExempt to be true or false.`)
+          continue
+        }
         const dataClass = r.dataClass === undefined ? 'internal' : r.dataClass
         if (!['public', 'internal', 'pii', 'payment'].includes(String(dataClass))) {
           errors.push(`"${r.name}" needs dataClass public, internal, pii or payment.`)
@@ -184,6 +191,14 @@ export function validateCapabilities(p: unknown): { ok: true; value: ValidatedCa
         // GET and HEAD are the only methods that can be read-only.
         const kind = r.method === 'GET' || r.method === 'HEAD' ? 'read' : 'write'
         const autoIssue = r.autoIssue === true
+        if (r.orderAmountExempt === true && kind !== 'write') {
+          errors.push(`"${r.name}" cannot mark a read as a non-order write.`)
+          continue
+        }
+        if (r.orderAmountExempt === true && r.allowUnattended === true) {
+          errors.push(`"${r.name}" cannot be both non-order and unattended; a non-order write must wait for approval.`)
+          continue
+        }
         // Auto-issue skips the human grant. It is only defensible for data the
         // business has already published. The governor enforces this too; this
         // check keeps an invalid draft from ever reaching it.
@@ -204,6 +219,7 @@ export function validateCapabilities(p: unknown): { ok: true; value: ValidatedCa
           // Reads are already unattended. A write is held unless the merchant
           // made the opt-in explicit for this exact route.
           allowUnattended: kind === 'write' && r.allowUnattended === true,
+          orderAmountExempt: kind === 'write' && r.orderAmountExempt === true,
           dataClass: dataClass as DataClass,
           autoIssue,
         })
@@ -317,6 +333,7 @@ export function compileLiveFrom(drafts: {
   // merchant can narrow that later, but never by omission.
   const mappedWrites = extra.filter((e) => e.kind === 'write' && !e.allowUnattended).map((e) => e.name)
   const unattendedWrites = extra.filter((e) => e.kind === 'write' && e.allowUnattended).map((e) => e.name)
+  const nonOrderWrites = extra.filter((e) => e.orderAmountExempt).map((e) => e.name)
   const alwaysRequireApproval = [
     ...new Set([...(alwaysAsk ? ['createOrder'] : []), ...mappedWrites]),
   ]
@@ -326,7 +343,7 @@ export function compileLiveFrom(drafts: {
     bulkOrderThreshold: { units: bulk },
     alwaysRequireApproval,
     forbiddenCapabilities: forbidRefunds ? ['requestRefund'] : [],
-    ceilingExempt: ['searchProducts', 'checkInventory'],
+    ceilingExempt: ['searchProducts', 'checkInventory', ...nonOrderWrites],
     restrictedDataClasses: ['pii'],
   }
   // Mapped extras join the known set here and nowhere else: one append
@@ -348,9 +365,10 @@ export function compileLiveFrom(drafts: {
   if (mappedWrites.length > 0) writeSummary.push(`Mapped writes wait for you: ${mappedWrites.join(', ')}.`)
   if (unattendedWrites.length > 0) {
     writeSummary.push(
-      `Mapped writes you allowed to run unattended: ${unattendedWrites.join(', ')}. Amount and bulk rules still apply.`,
+      `Mapped writes you allowed to run unattended: ${unattendedWrites.join(', ')}. Order amount rules still apply.`,
     )
   }
+  if (nonOrderWrites.length > 0) writeSummary.push(`Non-order writes may omit order figures but still wait for approval: ${nonOrderWrites.join(', ')}. Supplied figures remain subject to order limits.`)
   if (writeSummary.length === 0) writeSummary.push('No mapped write routes — every mapped capability is read-only.')
   const summary = [
     `Orders above ${inr(ask)} wait for your approval — nothing moves until you say so.`,

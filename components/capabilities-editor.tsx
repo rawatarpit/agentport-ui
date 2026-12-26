@@ -41,6 +41,7 @@ type ExtraCap = {
   path: string
   kind: 'read' | 'write'
   allowUnattended?: boolean
+  orderAmountExempt: boolean
   dataClass: DataClass
   autoIssue: boolean
 }
@@ -150,6 +151,7 @@ export function CapabilitiesEditor({
               ...e,
               dataClass: e.dataClass ?? 'internal',
               autoIssue: e.autoIssue === true,
+              orderAmountExempt: e.orderAmountExempt === true,
             })),
           )
         }
@@ -212,6 +214,7 @@ export function CapabilitiesEditor({
         // Auto-issue is only legal for a public read. Changing the class or
         // method away from that must not leave a stale true behind.
         if (next.kind !== 'read' || next.dataClass !== 'public') next.autoIssue = false
+        if (next.kind !== 'write') next.orderAmountExempt = false
         return next
       }),
     )
@@ -338,7 +341,7 @@ export function CapabilitiesEditor({
     const kind: 'read' | 'write' = newMethod === 'GET' || newMethod === 'HEAD' ? 'read' : 'write'
     const next: ExtraCap[] = [
       ...extra,
-      { name, method: newMethod, path, kind, dataClass: newDataClass, autoIssue: false },
+      { name, method: newMethod, path, kind, dataClass: newDataClass, autoIssue: false, orderAmountExempt: false },
     ]
     setNewName('')
     setNewPath('')
@@ -585,6 +588,24 @@ export function CapabilitiesEditor({
                         {DATA_CLASS_HELP[e.dataClass]}
                       </span>
                     </label>
+                    {e.kind === 'write' ? (
+                      <label className="flex max-w-72 items-start gap-2 text-[12px] text-bone-dim">
+                        <input
+                          type="checkbox"
+                          className="mt-0.5"
+                          checked={e.orderAmountExempt}
+                          disabled={applying}
+                          onChange={(event) => updateExtra(key, { orderAmountExempt: event.target.checked })}
+                          aria-label={`Non-order write ${e.name}`}
+                        />
+                        <span>
+                          This is not an order
+                          <span className="block text-[11px] text-bone-faint">
+                            An order amount is not required. This route stays held for approval; supplied figures still face order limits.
+                          </span>
+                        </span>
+                      </label>
+                    ) : null}
                     <label className="flex max-w-72 items-start gap-2 text-[12px] text-bone-dim">
                       <input
                         type="checkbox"

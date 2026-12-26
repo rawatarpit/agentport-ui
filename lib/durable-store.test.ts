@@ -54,6 +54,25 @@ describe('compileLiveFrom (durable-drafts path)', () => {
     expect(r.compiled.summary).toContain('Mapped writes wait for you: createShipment.')
   })
 
+  it('exempts only explicitly marked non-order writes from order ceilings while still holding them', () => {
+    const r = compileLiveFrom({
+      setup: { ceilingMinor: 25000, hardCeilingMinor: 100000, alwaysAsk: false, forbidRefunds: true },
+      capabilities: {
+        hidden: {},
+        extra: [
+          { name: 'submitAssessment', method: 'POST', path: '/contact/api', kind: 'write', orderAmountExempt: true },
+          { name: 'submitOrder', method: 'POST', path: '/orders', kind: 'write' },
+        ],
+      },
+    })
+    expect(r.ok).toBe(true)
+    if (!r.ok) return
+    expect(r.compiled.policy.ceilingExempt).toContain('submitAssessment')
+    expect(r.compiled.policy.ceilingExempt).not.toContain('submitOrder')
+    expect(r.compiled.policy.alwaysRequireApproval).toEqual(['submitAssessment', 'submitOrder'])
+    expect(r.compiled.summary).toContain('Non-order writes may omit order figures but still wait for approval: submitAssessment. Supplied figures remain subject to order limits.')
+  })
+
   it('holds a destructive method even when the draft labels it read', () => {
     const r = compileLiveFrom({
       setup: { ceilingMinor: 25000, hardCeilingMinor: 100000, alwaysAsk: false, forbidRefunds: true },

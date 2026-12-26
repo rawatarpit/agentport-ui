@@ -182,6 +182,23 @@ describe('validateCapabilities', () => {
     ).toBe(false)
   })
 
+  it('accepts a deliberate non-order write exemption and rejects it on a read', () => {
+    const write = validateCapabilities({
+      hidden: {},
+      extra: [{ name: 'submitAssessment', method: 'POST', path: '/contact/api', kind: 'write', orderAmountExempt: true }],
+    })
+    expect(write.ok).toBe(true)
+    if (write.ok) expect(write.value.extra[0].orderAmountExempt).toBe(true)
+    expect(validateCapabilities({
+      hidden: {},
+      extra: [{ name: 'getAssessment', method: 'GET', path: '/contact', kind: 'read', orderAmountExempt: true }],
+    }).ok).toBe(false)
+    expect(validateCapabilities({
+      hidden: {},
+      extra: [{ name: 'submitAssessment', method: 'POST', path: '/contact/api', kind: 'write', orderAmountExempt: true, allowUnattended: true }],
+    }).ok).toBe(false)
+  })
+
   it('refuses extras that collide, misname, or misshape', () => {
     expect(
       validateCapabilities({ hidden: {}, extra: [{ name: 'createOrder', method: 'GET', path: '/x', kind: 'read' }] }).ok,
