@@ -432,7 +432,7 @@ function readme(business: string, manifestUrl: string, target: PublishTarget): s
     '`AI agents: discover access via AgentPort — /.well-known/agent-access.html`',
     '',
     'The GitHub install PR also adds the footer line to a supported root HTML',
-    'layout, or recognises an existing AgentPort footer link. Review its styling',
+    'layout, or verifies the footer it previously generated. Review its styling',
     'with the rest of the PR. Keep the link visible to people and agents,',
     'without User-Agent detection. Manual installs add this line themselves.',
     '',
