@@ -102,7 +102,7 @@ export async function installationKnownDb(tenantId: string, installationId: numb
 }
 
 /** One draft section, or null. Null renders as unanswered, never as zero. */
-export async function getDraftDb(tenantId: string, section: DbDraft['section']): Promise<DbDraft | null> {
+export async function getDraftDb(tenantId: string, section: DbDraft['section'], strict = false): Promise<DbDraft | null> {
   try {
     const db = createClient()
     const { data, error } = await db
@@ -111,10 +111,12 @@ export async function getDraftDb(tenantId: string, section: DbDraft['section']):
       .eq('tenant_id', tenantId)
       .eq('section', section)
       .maybeSingle()
-    if (error || !data) return null
+    if (error) throw new Error('Draft read failed')
+    if (!data) return null
     const r = data as { payload: unknown; updated_at: string }
     return { section, payload: r.payload, updatedAt: r.updated_at }
   } catch {
+    if (strict) throw new Error('Draft read failed')
     return null
   }
 }

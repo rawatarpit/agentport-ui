@@ -79,6 +79,7 @@ describe('console navigation', () => {
       '/setup',
       '/map',
       '/capabilities',
+      '/storage',
       '/rules',
       '/policies',
       '/permissions',
@@ -88,6 +89,6 @@ describe('console navigation', () => {
   })
 
   it('keeps the link count fixed', () => {
-    expect(hrefs).toHaveLength(25)
+    expect(hrefs).toHaveLength(26)
   })
 })

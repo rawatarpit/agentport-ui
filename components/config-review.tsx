@@ -1,0 +1,24 @@
+export type ConfigReview = {
+  status: 'review'
+  tier: string
+  version: number
+  reviewDigest: string
+  policy: Record<string, unknown>
+  capabilities: { name: string; method: string; path: string; dataClass: string; autoIssue: boolean; requiresApproval: boolean }[]
+  websiteUrl: string
+}
+
+export function ConfigReviewPanel({ review }: { review: ConfigReview }) {
+  return <div className="space-y-3 rounded-xl border border-ink-line p-4 text-sm">
+    <h3 className="font-semibold">Review version {review.version} · {review.websiteUrl}</h3>
+    <p>These are all the capabilities that will be active after you apply.</p>
+    {review.capabilities.map(cap => <div className="break-words border-t border-ink-line pt-2" key={cap.name}>
+      <b>{cap.name}</b> · {cap.method} {cap.path}
+      <p className="text-bone-dim">{cap.dataClass} · {cap.autoIssue ? 'Public access' : 'Scoped access'} · {cap.requiresApproval ? 'Approval required' : 'No per-route approval'}</p>
+    </div>)}
+    <details open>
+      <summary className="cursor-pointer font-medium">Policy settings</summary>
+      <pre className="mt-2 whitespace-pre-wrap break-words text-xs">{JSON.stringify(review.policy, null, 2)}</pre>
+    </details>
+  </div>
+}

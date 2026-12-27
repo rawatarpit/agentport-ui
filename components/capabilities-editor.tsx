@@ -6,6 +6,8 @@ import { useEffect, useState } from 'react'
 import { Badge } from '@/components/stat'
 import { Select } from '@/components/ui/select'
 import type { DataClass } from '@/lib/contracts'
+import { ConfigReviewPanel, type ConfigReview } from '@/components/config-review'
+import { isCapabilityPath, suggestCapabilityName } from '@/lib/capability-name'
 
 /**
  * What agents may see.
@@ -96,10 +98,14 @@ const CAPS: Cap[] = [
 ]
 
 export function CapabilitiesEditor({
+  canManage = true,
+  initialAdd,
   inventory = [],
   activeNames = null,
   appliedVersion: initialAppliedVersion = null,
 }: {
+  canManage?: boolean
+  initialAdd?: boolean
   inventory?: InventoryCap[]
   /** Names the active config serves. Null/absent means unknown, not empty. */
   activeNames?: string[] | null
@@ -132,7 +138,10 @@ export function CapabilitiesEditor({
   useEffect(() => {
     let live = true
     fetch('/api/drafts/capabilities')
-      .then((r) => r.json())
+      .then((r) => {
+        if (!r.ok) throw new Error('Draft unavailable')
+        return r.json()
+      })
       .then((body: { draft?: { hidden?: Record<string, string[]>; extra?: ExtraCap[] } | null }) => {
         if (!live || !body.draft) return
         if (body.draft.hidden) {
@@ -140,7 +149,7 @@ export function CapabilitiesEditor({
           setHidden((h) => {
             const next = { ...h }
             for (const [cap, fields] of Object.entries(savedHidden)) {
-              if (next[cap] && Array.isArray(fields)) next[cap] = fields.filter((f) => typeof f === 'string')
+              if (Array.isArray(fields)) next[cap] = fields.filter((f) => typeof f === 'string')
             }
             return next
           })
@@ -222,11 +231,8 @@ export function CapabilitiesEditor({
 
   const totalHidden = Object.values(hidden).reduce((n, f) => n + f.length, 0)
 
-  // Add and remove are the primary actions. Each one saves the draft and
-  // applies it in one step, so the governor — not a build-time snapshot — is
-  // what changes. The tier rule stays in lib/publish.ts: widening access
-  // keeps the typed-name ceremony.
-  const [addOpen, setAddOpen] = useState(false)
+  const [addOpen, setAddOpen] = useState(canManage && Boolean(initialAdd))
+  const [customName, setCustomName] = useState(false)
   const [newName, setNewName] = useState('')
   const [newMethod, setNewMethod] = useState('GET')
   const [newPath, setNewPath] = useState('')
@@ -235,13 +241,13 @@ export function CapabilitiesEditor({
   const [applying, setApplying] = useState(false)
   const [applyMsg, setApplyMsg] = useState<string | null>(null)
   const [applyError, setApplyError] = useState<string | null>(null)
-  const [typedChallenge, setTypedChallenge] = useState<number | null>(null)
+  const [typedChallenge, setTypedChallenge] = useState<ConfigReview | null>(null)
   const [typedName, setTypedName] = useState('')
   // A successful apply is live; a draft is not. The old screen only knew
   // `saved`, so it claimed "not published" after a real activation.
   const [appliedVersion, setAppliedVersion] = useState<number | null>(initialAppliedVersion)
 
-  const applyConfig = async (payload: { confirm: boolean | string }): Promise<{
+  const applyConfig = async (payload: { confirm?: boolean | string; preview?: boolean; reviewDigest?: string }): Promise<{
     status: string
     reason?: string
     tier?: string
@@ -255,7 +261,7 @@ export function CapabilitiesEditor({
     return (await res.json()) as { status: string; reason?: string; tier?: string; version?: number }
   }
 
-  const commit = async (nextExtra: ExtraCap[]) => {
+  const commit = async (nextExtra: ExtraCap[], draftOnly = false) => {
     setTypedChallenge(null)
     setTypedName('')
     if (!loaded || loadError) {
@@ -277,20 +283,18 @@ export function CapabilitiesEditor({
       }
       setExtra(nextExtra)
       setSavedAt('draft')
-      let res = await applyConfig({ confirm: true })
-      if (res.status !== 'ok' && res.tier === 'typed' && typeof res.version === 'number') {
-        setTypedChallenge(res.version)
-        setTypedName('')
-        setApplyMsg('Saved as draft. The current version remains active until you confirm this change.')
+      setNewName('')
+      setNewPath('')
+      setCustomName(false)
+      setAddOpen(false)
+      if (draftOnly) {
+        setApplyMsg('Draft saved. Review the changes in Launch when you’re ready to publish.')
         return
       }
-      if (res.status !== 'ok') throw new Error(res.reason ?? 'Apply refused.')
-      setTypedChallenge(null)
-      setTypedName('')
-      setAppliedVersion(typeof res.version === 'number' ? res.version : null)
-      setApplyMsg(`Active in version ${res.version}. The hosted governor serves it on its next poll.`)
-      setSavedAt('applied')
-      router.refresh()
+      const res = await applyConfig({ preview: true })
+      if (res.status !== 'review') throw new Error(res.reason ?? 'Review unavailable.')
+      setTypedChallenge(res as ConfigReview)
+      setApplyMsg('Saved as draft. The current version remains active until you confirm this change.')
     } catch (e) {
       setApplyError(e instanceof Error ? e.message : 'Could not apply the change.')
     } finally {
@@ -299,11 +303,14 @@ export function CapabilitiesEditor({
   }
 
   const confirmTypedApply = async () => {
-    if (typedChallenge === null || !typedName.trim()) return
+    if (!typedChallenge || (typedChallenge.tier === 'typed' && !typedName.trim())) return
     setApplying(true)
     setApplyError(null)
     try {
-      const res = await applyConfig({ confirm: typedName })
+      const res = await applyConfig({
+        confirm: typedChallenge.tier === 'typed' ? typedName : true,
+        reviewDigest: typedChallenge.reviewDigest,
+      })
       if (res.status !== 'ok') throw new Error(res.reason ?? 'Apply refused.')
       setTypedChallenge(null)
       setTypedName('')
@@ -318,19 +325,20 @@ export function CapabilitiesEditor({
     }
   }
 
-  const addCapability = async () => {
+  const suggestedName = suggestCapabilityName(newMethod, newPath)
+  const addCapability = async (draftOnly = false) => {
     setAddError(null)
-    const name = newName.trim()
+    const name = customName ? newName.trim() : suggestedName
     const path = newPath.trim()
     if (!/^[A-Za-z][A-Za-z0-9_]{2,63}$/.test(name)) {
       setAddError('Name must start with a letter and be 3–64 characters (letters, digits, underscore).')
       return
     }
-    if (!path.startsWith('/') || path.startsWith('//') || path.includes('://') || path.length > 512) {
-      setAddError('Path must be a single leading slash relative path, at most 512 characters.')
+    if (!isCapabilityPath(path)) {
+      setAddError('Enter a path on your website, without a domain, query string or credentials.')
       return
     }
-    if (extra.some((e) => e.name === name)) {
+    if (extra.some((e) => e.name === name) || CAPS.some(cap => cap.name === name)) {
       setAddError(`"${name}" already exists in this draft.`)
       return
     }
@@ -343,14 +351,11 @@ export function CapabilitiesEditor({
       ...extra,
       { name, method: newMethod, path, kind, dataClass: newDataClass, autoIssue: false, orderAmountExempt: false },
     ]
-    setNewName('')
-    setNewPath('')
-    setAddOpen(false)
-    await commit(next)
+    await commit(next, draftOnly)
   }
 
   const removeCapability = async (key: string) => {
-    await commit(extra.filter((e) => `${e.method} ${e.path}` !== key))
+    await commit(extra.filter((e) => `${e.method} ${e.path}` !== key), true)
   }
 
   return (
@@ -378,16 +383,16 @@ export function CapabilitiesEditor({
           ) : (
             <Badge tone="idle">publication unknown</Badge>
           )}
-          <button type="button" className="btn" disabled={saving || !loaded || loadError} onClick={save}>
+          {canManage && <button type="button" className="btn" disabled={saving || !loaded || loadError} onClick={save}>
             {saving ? 'Saving…' : !loaded ? 'Reading draft…' : 'Save as draft'}
-          </button>
+          </button>}
           <button
             type="button"
             className="btn btn-primary"
-            disabled={applying || !loaded || loadError}
+            disabled={!canManage || applying || !loaded || loadError}
             onClick={() => void commit(extra)}
           >
-            {applying ? 'Applying…' : 'Apply changes'}
+            {applying ? 'Saving…' : 'Review changes'}
           </button>
         </div>
       </div>
@@ -407,29 +412,20 @@ export function CapabilitiesEditor({
       ) : null}
       {typedChallenge !== null ? (
         <div className="panel-strong space-y-3 p-5" role="group" aria-label="Confirm capability change">
-          <p className="label">Review before applying version {typedChallenge}</p>
-          <p className="text-[13px] text-bone-dim">
-            This change widens access to a capability. Your saved draft is not active yet.
-            Type your business name to apply it to the hosted governor.
-          </p>
-          <label className="block text-[12px] text-bone-dim" htmlFor="capability-business-name">
-            Business name
-          </label>
-          <input
-            id="capability-business-name"
-            className="input max-w-sm"
-            value={typedName}
-            onChange={(event) => setTypedName(event.target.value)}
-            autoComplete="off"
-          />
+          <p className="label">Review before applying version {typedChallenge.version}</p>
+          <ConfigReviewPanel review={typedChallenge} />
+          {typedChallenge.tier === 'typed' && <label className="block text-sm">
+            Type your business name to confirm wider access
+            <input className="input max-w-sm" value={typedName} onChange={event => setTypedName(event.target.value)} autoComplete="off" />
+          </label>}
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
               className="btn btn-primary"
-              disabled={applying || !typedName.trim()}
+              disabled={applying || (typedChallenge.tier === 'typed' && !typedName.trim())}
               onClick={() => void confirmTypedApply()}
             >
-              {applying ? 'Applying…' : 'Confirm business name & apply'}
+              {applying ? 'Applying…' : typedChallenge.tier === 'typed' ? 'Confirm business name & apply' : 'Apply reviewed changes'}
             </button>
             <button
               type="button"
@@ -452,22 +448,21 @@ export function CapabilitiesEditor({
           <div>
             <p className="label">Capabilities</p>
             <p className="mt-1 text-[13px] text-bone-dim">
-              Add an API or remove one. Adding a read or removing anything activates in one step;
-              widening access asks you to type your business name first. The hosted governor is the
-              only thing that changes — no rebuild and no pull request.
+              Choose an endpoint on your website. Save a draft or review the full configuration before applying.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <button
+            {canManage && <button
               type="button"
               className="btn btn-primary"
+              disabled={applying}
               onClick={() => {
                 setAddOpen((v) => !v)
                 setAddError(null)
               }}
             >
-              {addOpen ? 'Close' : '+ Add API'}
-            </button>
+              {addOpen ? 'Close' : '+ Add capability'}
+            </button>}
             <Link href="/map" className="btn">
               Scan site
             </Link>
@@ -475,15 +470,21 @@ export function CapabilitiesEditor({
         </div>
 
         {addOpen ? (
-          <div className="mt-4 rounded-lg border border-ink-line bg-ink/30 p-4">
+          <div id="add-capability" className="mt-4 scroll-mt-6 rounded-lg border border-ink-line bg-ink/30 p-4">
+            <p className="mb-4 text-sm text-bone-dim">Start with a read or a write. The name fills in from the path.</p>
+            <div className="mb-4 flex flex-wrap gap-2">
+              {['GET', 'POST'].map(method => <button key={method} type="button" aria-pressed={newMethod === method}
+                className={newMethod === method ? 'btn btn-primary btn-sm' : 'btn btn-sm'}
+                onClick={() => setNewMethod(method)}>{method === 'GET' ? 'Read information' : 'Submit an action'}</button>)}
+            </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="flex flex-col gap-1 text-[11px] text-bone-faint">
                 <span className="label">Capability name</span>
                 <input
                   className="input font-mono text-[12px]"
-                  value={newName}
-                  onChange={(e) => setNewName(e.target.value)}
-                  placeholder="submitContactForm"
+                  value={customName ? newName : suggestedName}
+                  onChange={(e) => { setNewName(e.target.value); setCustomName(Boolean(e.target.value)) }}
+                  placeholder="Generated from path"
                 />
               </label>
               <label className="flex flex-col gap-1 text-[11px] text-bone-faint">
@@ -504,7 +505,7 @@ export function CapabilitiesEditor({
                   className="input font-mono text-[12px]"
                   value={newPath}
                   onChange={(e) => setNewPath(e.target.value)}
-                  placeholder="/.netlify/functions/submit-contact"
+                  placeholder={newMethod === 'GET' ? '/api/products' : '/contact/api'}
                 />
               </label>
               <label className="flex flex-col gap-1 text-[11px] text-bone-faint sm:col-span-2">
@@ -521,18 +522,18 @@ export function CapabilitiesEditor({
               </label>
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-2">
+              <button type="button" className="btn btn-primary btn-sm" disabled={applying || !loaded || loadError}
+                onClick={() => void addCapability(true)}>Save draft</button>
               <button
                 type="button"
-                className="btn btn-primary btn-sm"
-                disabled={applying}
+                className="btn btn-sm"
+                disabled={applying || !loaded || loadError}
                 onClick={() => void addCapability()}
               >
-                {applying ? 'Adding…' : 'Add & activate'}
+                {applying ? 'Saving…' : 'Save & review'}
               </button>
               <span className="text-[11px] text-bone-faint">
-                {newMethod === 'GET' || newMethod === 'HEAD'
-                  ? 'Read — activates immediately.'
-                  : 'Write — type your business name to activate.'}
+                Applying publishes the full draft. Wider access requires business name confirmation.
               </span>
             </div>
             {addError ? (
@@ -570,7 +571,7 @@ export function CapabilitiesEditor({
                         disabled={applying}
                         onClick={() => void removeCapability(key)}
                       >
-                        Remove
+                        Remove from draft
                       </button>
                     </div>
                   </div>

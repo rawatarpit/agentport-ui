@@ -7,9 +7,9 @@ describe('capability publish ceremony', () => {
   it('renders an inline business-name challenge and does not call prompt()', () => {
     const source = readFileSync('components/capabilities-editor.tsx', 'utf8')
     expect(source).not.toContain('window.prompt(')
-    expect(source).toContain('setTypedChallenge(res.version)')
+    expect(source).toContain('applyConfig({ preview: true })')
     expect(source).toContain('Confirm business name & apply')
-    expect(source).toContain('applyConfig({ confirm: typedName })')
+    expect(source).toContain('reviewDigest: typedChallenge.reviewDigest')
     expect(source).toContain('The current version remains active')
   })
 

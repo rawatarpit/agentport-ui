@@ -91,7 +91,8 @@ export async function GET(_req: Request, { params }: { params: { section: string
   }
   const t = await callerTenant()
   if (t.tenantId === null) return tenantRefusalResponse(t)
-  const draft = await getDraftDb(t.tenantId, section)
+  const draft = await getDraftDb(t.tenantId, section, true).catch(() => undefined)
+  if (draft === undefined) return Response.json({ status: 'error', reason: 'Draft unavailable. Retry before editing.' }, { status: 503 })
   return Response.json({ status: 'ok', section, draft: draft?.payload ?? null, updatedAt: draft?.updatedAt ?? null })
 }
 

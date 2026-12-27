@@ -92,6 +92,7 @@ export type MarketingAnalytics = {
   }>
   capabilities: Array<{
     capability: string
+    activityRequests: number | null
     access: 'read' | 'write' | null
     requests: number
     allowed: number
@@ -166,6 +167,7 @@ export async function fetchMarketingAnalytics(
         .from('ledger_console_view')
         .select('agent_id,agent_label,agent_label_source,assurance,capability,decision,result,rule')
         .eq('tenant_id', tenantId)
+        .order('at', { ascending: false })
         .limit(1000),
       supabase
         .from('agent_capabilities')
@@ -257,6 +259,7 @@ export async function fetchMarketingAnalytics(
 
   // Map capability→access from agent_capabilities
   const capAccess = new Map<string, 'read' | 'write'>()
+  const activityCounts = new Map<string, { asked: number | null; executed: number | null }>()
   for (const c of rawCapabilities) capAccess.set(c.name, c.kind)
 
   for (const r of demand) {
@@ -277,7 +280,9 @@ export async function fetchMarketingAnalytics(
       cur = { access: capAccess.get(r.capability) ?? null, requests: 0, allowed: 0, held: 0, refused: 0, executed: null, succeeded: null, failed: null }
       byCap.set(r.capability, cur)
     }
-    cur.executed = addNullable(cur.executed, r.executed)
+    const previous = activityCounts.get(r.capability) ?? { asked: 0, executed: 0 }
+    cur.executed = addNullable(previous.executed, r.executed)
+    activityCounts.set(r.capability, { asked: addNullable(previous.asked, r.asked), executed: cur.executed })
   }
 
   for (const c of conversion) {
@@ -301,7 +306,8 @@ export async function fetchMarketingAnalytics(
       held: c.held,
       refused: c.refused,
       executed: c.executed,
-      conversionRate: c.requests > 0 && c.executed !== null ? Math.round((c.executed / c.requests) * 100) : null,
+      activityRequests: activityCounts.get(capability)?.asked ?? null,
+      conversionRate: rate(c.executed, activityCounts.get(capability)?.asked ?? null),
     }))
     .sort((a, b) => b.requests - a.requests)
 
@@ -342,8 +348,9 @@ export async function fetchMarketingAnalytics(
   const asked = sumNullableCounts(activity.map((r) => r.asked))
   const approved = sumNullableCounts(activity.map((r) => r.approved))
   const executed = sumNullableCounts(activity.map((r) => r.executed))
-  const rate = (part: number | null, whole: number | null): number | null =>
-    part !== null && whole !== null && whole > 0 ? Math.round((part / whole) * 100) : null
+  function rate(part: number | null, whole: number | null): number | null {
+    return part !== null && whole !== null && whole > 0 && part <= whole ? Math.round((part / whole) * 100) : null
+  }
 
   const funnel = [
     { step: 'asked', label: 'Requests received', count: asked, conversionRate: null },

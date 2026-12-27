@@ -52,6 +52,20 @@ const DEMAND_ROW = {
 }
 
 describe('marketing analytics null propagation', () => {
+  it('totals known executions across weeks while preserving missing and partial counts', async () => {
+    const row = { capability: 'orders.read', window_start: '2026-11-16', asked: 1, executed: 1, approved: 1, held: 0, denied: 0 }
+    const data = await fetchMarketingAnalytics(fakeSupabase({
+      ledger_console_view: [DEMAND_ROW, DEMAND_ROW, DEMAND_ROW, { ...DEMAND_ROW, capability: 'missing' }],
+      v_ledger_capability_activity: [row, { ...row, window_start: '2026-11-23' }],
+    }), 'tenant')
+    expect(data.capabilities[0]).toMatchObject({ executed: 2, conversionRate: 100 })
+    expect(data.capabilities[1].executed).toBeNull()
+    const partial = await fetchMarketingAnalytics(fakeSupabase({
+      v_ledger_capability_activity: [row, { ...row, executed: null, window_start: '2026-11-23' }],
+    }), 'tenant')
+    expect(partial.capabilities[0].executed).toBeNull()
+  })
+
   it('keeps a window unknown when a contributing count is null', async () => {
     const log: ReadLog = []
     const data = await fetchMarketingAnalytics(

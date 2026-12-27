@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
+import { ConfigReviewPanel, type ConfigReview } from '@/components/config-review'
 import { Badge } from '@/components/stat'
 import { matchesBusinessName } from '@/lib/publish-ceremony'
 
@@ -41,7 +42,7 @@ export function GolivePanel() {
   const [phase, setPhase] = useState<string | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
   const [err, setErr] = useState<string | null>(null)
-  const [typedChallenge, setTypedChallenge] = useState<{ version: number; fromVersion?: number } | null>(null)
+  const [typedChallenge, setTypedChallenge] = useState<(ConfigReview & { fromVersion?: number }) | null>(null)
   const [typedName, setTypedName] = useState('')
 
   const load = useCallback(async () => {
@@ -60,7 +61,7 @@ export function GolivePanel() {
     void load()
   }, [load])
 
-  const apply = async (payload: { confirm: boolean | string; fromVersion?: number }): Promise<ApplyResponse> => {
+  const apply = async (payload: { confirm?: boolean | string; fromVersion?: number; preview?: boolean; reviewDigest?: string }): Promise<ApplyResponse> => {
     const res = await fetch('/api/publish/apply', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -69,19 +70,17 @@ export function GolivePanel() {
     return (await res.json()) as ApplyResponse
   }
 
-  const applyConfig = async (payload: { confirm: boolean | string; fromVersion?: number }) => {
+  const applyConfig = async (payload: { confirm?: boolean | string; fromVersion?: number; preview?: boolean; reviewDigest?: string }) => {
     if (!s) return
     setBusy(true)
     setErr(null)
     setMsg(null)
     setPhase('Applying…')
     try {
-      let body = await apply(payload)
-      // A widening change is confirmed by a typed business name. Keep the
-      // server's ceremony intact while showing the challenge in the page.
-      if (body.status !== 'ok' && body.tier === 'typed' && typeof body.version === 'number') {
-        setTypedChallenge({ version: body.version, fromVersion: payload.fromVersion })
-        if (typeof payload.confirm === 'string') setErr(body.reason ?? 'Business name did not match.')
+      const body = await apply(payload)
+      if (body.status === 'review') {
+        setTypedChallenge({ ...body as ConfigReview, fromVersion: payload.fromVersion })
+        setTypedName('')
         return
       }
       if (body.status !== 'ok') throw new Error(body.reason ?? 'Apply refused.')
@@ -158,11 +157,7 @@ export function GolivePanel() {
     // Rollback is a new apply of an old config (append-only friendly).
     // Narrowing-or-equal content usually clears light ceremony; anything
     // widening asks typed.
-    const confirm = window.prompt(
-      `Restore version ${version} as a new apply? Type your business name for typed changes, or "yes" for narrowing ones.`,
-    )
-    if (confirm === null) return
-    await applyConfig({ fromVersion: version, confirm })
+    await applyConfig({ fromVersion: version, preview: true })
   }
 
   const canPublish = s !== null
@@ -211,9 +206,9 @@ export function GolivePanel() {
               type="button"
               className="btn btn-primary"
               disabled={busy || !canPublish}
-              onClick={() => void applyConfig({ confirm: true })}
+              onClick={() => void applyConfig({ preview: true })}
             >
-              {busy ? (phase ?? 'Working…') : 'Approve & apply'}
+              {busy ? (phase ?? 'Working…') : 'Review changes'}
             </button>
             <button type="button" className="btn btn-secondary" disabled={busy} onClick={downloadFile}>
               {busy ? 'Preparing…' : 'Download install package'}
@@ -224,6 +219,8 @@ export function GolivePanel() {
           </div>
           {typedChallenge ? (
             <div className="space-y-3 rounded-xl border border-bone/15 p-4">
+              <ConfigReviewPanel review={typedChallenge} />
+              {typedChallenge.tier === 'typed' && <>
               <p className="text-[13px] leading-relaxed text-bone-dim">
                 This change widens what agents may do. To apply version {typedChallenge.version},
                 type your business name exactly as shown: <strong>{s.businessName}</strong>.
@@ -236,14 +233,15 @@ export function GolivePanel() {
                 value={typedName}
                 onChange={(event) => setTypedName(event.target.value)}
               />
+              </>}
               <div className="flex flex-wrap gap-3">
                 <button
                   type="button"
                   className="btn btn-primary"
-                  disabled={busy || !matchesBusinessName(typedName, s.businessName)}
-                  onClick={() => void applyConfig({ confirm: typedName, fromVersion: typedChallenge.fromVersion })}
+                  disabled={busy || (typedChallenge.tier === 'typed' && !matchesBusinessName(typedName, s.businessName))}
+                  onClick={() => void applyConfig({ confirm: typedChallenge.tier === 'typed' ? typedName : true, fromVersion: typedChallenge.fromVersion, reviewDigest: typedChallenge.reviewDigest })}
                 >
-                  Confirm business name &amp; apply
+                  {typedChallenge.tier === 'typed' ? 'Confirm business name & apply' : 'Apply reviewed changes'}
                 </button>
                 <button
                   type="button"

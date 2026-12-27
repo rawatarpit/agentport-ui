@@ -1,4 +1,5 @@
 import type { DataClass, Policy } from '@/lib/contracts'
+import { isCapabilityPath } from '@/lib/capability-name'
 
 /**
  * Drafts in, signed live config out.
@@ -158,9 +159,7 @@ export function validateCapabilities(p: unknown): { ok: true; value: ValidatedCa
           !/^[A-Za-z][A-Za-z0-9_]{2,63}$/.test(r.name) ||
           typeof r.method !== 'string' ||
           !['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'].includes(r.method) ||
-          typeof r.path !== 'string' ||
-          !r.path.startsWith('/') ||
-          r.path.length > 512
+          !isCapabilityPath(r.path)
         ) {
           errors.push('Each extra needs {name, method, path, kind: read|write} in valid shapes.')
           continue

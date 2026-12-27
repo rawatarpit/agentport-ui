@@ -54,6 +54,7 @@ export function RulesEditor() {
   const [saveError, setSaveError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [loadError, setLoadError] = useState(false)
+  const [loaded, setLoaded] = useState(false)
   // Which cell is being edited (capability name -> 'rule' | 'askAbove' | 'neverAbove' | 'bulkUnits')
   const [editingCell, setEditingCell] = useState<{ capability: string; field: string } | null>(null)
 
@@ -64,9 +65,10 @@ export function RulesEditor() {
       fetch('/api/drafts/capabilities', { cache: 'no-store' }),
       fetch('/api/drafts/rules', { cache: 'no-store' }),
     ])
-      .then(([capsRes, rulesRes]) =>
-        Promise.all([capsRes.json(), rulesRes.json()])
-      )
+      .then(([capsRes, rulesRes]) => {
+        if (!capsRes.ok || !rulesRes.ok) throw new Error('Draft unavailable')
+        return Promise.all([capsRes.json(), rulesRes.json()])
+      })
       .then(([capsBody, rulesBody]) => {
         if (!live) return
         const extra: unknown[] = Array.isArray(capsBody.draft?.extra) ? capsBody.draft.extra : []
@@ -100,6 +102,7 @@ export function RulesEditor() {
           },
         })
         setSavedAt('saved draft loaded')
+        setLoaded(true)
       })
       .catch(() => {
         if (live) setLoadError(true)
@@ -136,7 +139,7 @@ export function RulesEditor() {
   }
 
   const save = async () => {
-    if (errors.length > 0) return
+    if (!loaded || loadError || errors.length > 0) return
     setSaving(true)
     setSaveError(null)
     try {
@@ -175,7 +178,7 @@ export function RulesEditor() {
     }
   }
 
-  const ready = errors.length === 0
+  const ready = loaded && !loadError && errors.length === 0
 
   const alwaysRequireList = drafts.rules.filter((r) => r.rule === 'hold').map((r) => r.capability)
   const forbiddenList = drafts.rules.filter((r) => r.rule === 'refuse').map((r) => r.capability)
@@ -396,6 +399,7 @@ export function RulesEditor() {
           {generated ?? 'Fix the problems above to see the output.'}
         </pre>
         <div className="mt-4 flex flex-wrap items-center gap-3">
+          {loadError && <p role="alert">Drafts could not be read. Reload before saving.</p>}
           <button type="button" className="btn btn-primary" disabled={!ready || saving} onClick={save}>
             {saving ? 'Saving…' : savedAt && savedAt !== 'saved draft loaded' ? 'Saved as draft' : 'Save as draft'}
           </button>

@@ -5,6 +5,7 @@ import type { DataClass } from '@/lib/contracts'
 import { getDraftDb } from '@/lib/durable-store'
 import { contentDigest, tierForChange } from '@/lib/publish'
 import { guardStateChange } from '@/lib/request-guard'
+import { isCapabilityPath } from '@/lib/capability-name'
 import { resolveCallerRole } from '@/lib/tenant'
 import { readSelectedTenantId, tenantRefusalResponse } from '@/lib/tenant-server'
 
@@ -72,7 +73,7 @@ export async function POST(req: Request) {
     return Response.json({ status: 'error', reason: 'Only the owner or an admin can apply a config.' }, { status: 403 })
   }
   const tenantId = t.tenantId
-  let body: { confirm?: unknown; fromVersion?: unknown }
+  let body: { confirm?: unknown; fromVersion?: unknown; preview?: boolean; reviewDigest?: unknown }
   try {
     body = await req.json()
   } catch {
@@ -122,11 +123,13 @@ export async function POST(req: Request) {
     policy = stored.policy as Policy
     caps = stored.capabilities as ConfigCaps
   } else {
-    const [rules, setup, capabilities] = await Promise.all([
-      getDraftDb(tenantId, 'rules'),
-      getDraftDb(tenantId, 'setup'),
-      getDraftDb(tenantId, 'capabilities'),
-    ])
+    const drafts = await Promise.all([
+      getDraftDb(tenantId, 'rules', true),
+      getDraftDb(tenantId, 'setup', true),
+      getDraftDb(tenantId, 'capabilities', true),
+    ]).catch(() => null)
+    if (!drafts) return Response.json({ status: 'error', reason: 'Draft unavailable. Retry before applying.' }, { status: 503 })
+    const [rules, setup, capabilities] = drafts
     const compiled = compileLiveFrom({ rules: rules?.payload, setup: setup?.payload, capabilities: capabilities?.payload })
     if (!compiled.ok) {
       return Response.json({ status: 'error', reason: compiled.reason }, { status: 422 })
@@ -160,6 +163,9 @@ export async function POST(req: Request) {
     }))
   }
 
+  if (!Array.isArray(caps) || caps.some(cap => !isCapabilityPath(cap.path))) {
+    return Response.json({ status: 'error', reason: 'A capability has an invalid path. Review the routes before publishing.' }, { status: 422 })
+  }
   const prev = latest ? { policy: latest.policy, capabilities: latest.capabilities as Caps } : null
   const nextVersion = (latest?.version ?? 0) + 1
   const kinds = new Map(caps.map((c) => [c.name, c.kind]))
@@ -180,6 +186,14 @@ export async function POST(req: Request) {
       { status: 'error', reason: 'Set the business website URL before publishing — the runtime needs an upstream origin.' },
       { status: 422 },
     )
+  }
+
+  const reviewDigest = contentDigest({ tenantId, version: nextVersion, policy, capabilities: caps, websiteUrl })
+  if (body.preview === true) {
+    return Response.json({ status: 'review', tier, version: nextVersion, reviewDigest, policy, capabilities: caps, websiteUrl })
+  }
+  if (body.reviewDigest !== reviewDigest) {
+    return Response.json({ status: 'error', reason: 'Review the current configuration before applying. The draft or active version may have changed.' }, { status: 409 })
   }
 
   // Ceremony: typed needs the business name spelled out (blast radius =
@@ -207,7 +221,8 @@ export async function POST(req: Request) {
   // One transaction: version row, inventory, runtime pointer. The function is
   // security definer with its own owner/admin check; this route's role read is
   // the UX gate, not the authority.
-  const { data: applied, error } = await supabase.rpc('agentport_apply_tenant_config', {
+  const { data: applied, error } = await supabase.rpc('agentport_apply_tenant_config_reviewed', {
+    p_expected_version: nextVersion,
     p_tenant_id: tenantId,
     p_policy: policy,
     p_capabilities: caps,
@@ -223,7 +238,7 @@ export async function POST(req: Request) {
     if (code === '42501') {
       return Response.json({ status: 'error', reason: 'Only the owner or an admin can apply a config.' }, { status: 403 })
     }
-    if (code === '23505') {
+    if (code === '23505' || code === '40001') {
       return Response.json(
         { status: 'error', reason: 'Another apply won the version race — reload versions and apply the next one.' },
         { status: 409 },

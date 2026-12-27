@@ -3,6 +3,7 @@ import { PageHeader } from '@/components/ui/page-header'
 import { activeVersionFromRow } from '@/lib/publish-state'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { resolveRequestTenant } from '@/lib/tenant-server'
+import { canManageWorkspace } from '@/lib/tenant'
 
 export const dynamic = 'force-dynamic'
 
@@ -60,7 +61,7 @@ async function readActiveConfig(tenantId: string): Promise<ActiveConfig | null> 
  * What agents can see. The inventory is the approved table, not the draft:
  * a field hidden in an unsaved draft has not been hidden from anyone yet.
  */
-export default async function CapabilitiesPage() {
+export default async function CapabilitiesPage({ searchParams }: { searchParams?: { add?: string } }) {
   const tenant = await resolveRequestTenant()
   if (tenant.active.status !== 'active') {
     return (
@@ -101,6 +102,8 @@ export default async function CapabilitiesPage() {
         </div>
       ) : (
         <CapabilitiesEditor
+          canManage={canManageWorkspace(tenant.active.membership.role)}
+          initialAdd={searchParams?.add === 'api'}
           inventory={inventory}
           activeNames={activeConfig?.names ?? null}
           appliedVersion={activeConfig?.version ?? null}
