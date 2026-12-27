@@ -224,7 +224,26 @@ export function ConversationReportView({ report, signedIn }: { report: HostedRep
   ].sort((a, b) => b.value - a.value) : []
   const sample = 'Historical chats · all markets · Apr 2023–Apr 2024'
   const market = report.geography?.replaceAll('_', ' ') ?? 'Your market'
-  const sections = [
+  const profileSections = report.legacySections ?? []
+  const isProfileBrief = profileSections.some(item => item.id === 'business_overview')
+    && !profileSections.some(item => item.id === 'industry_demand' || item.id === 'commercial_intent')
+  const groups = [
+    { title: 'Business and industry', ids: ['business_overview', 'industry_ai_adoption'] },
+    { title: 'How customers use AI', ids: ['consumer_ai_behaviour', 'relevant_ai_platforms'] },
+    { title: 'Competitors and discovery', ids: ['public_competitor_landscape', 'website_ai_discoverability'] },
+    { title: 'Agent readiness', ids: ['agentic_commerce_readiness', 'identified_gaps'] },
+    { title: 'Opportunities and next steps', ids: ['commercial_opportunities', 'recommended_actions'] },
+  ]
+  const sections = isProfileBrief ? groups.flatMap(({ title, ids }) => {
+    const findings = profileSections.filter(item => ids.includes(item.id) && lines(item).length)
+    if (!findings.length) return []
+    return [{ title, content: <div className="grid gap-4 sm:grid-cols-2">
+      {findings.map(item => <div key={item.id} className="rounded-xl border border-ap-line p-5">
+        <h3 className="font-semibold text-ap-ink">{String(item.title ?? '')}</h3>
+        {lines(item).map(line => <p key={line} className="mt-3 leading-6">{line}</p>)}
+      </div>)}
+    </div> }]
+  }) : [
     { title: 'AI conversation volume', content: <>
       {estimate && <ScenarioGraphic estimate={estimate} />}
       {activity.length > 0 && <PlatformGrid activity={activity} />}
@@ -276,7 +295,7 @@ export function ConversationReportView({ report, signedIn }: { report: HostedRep
           {signedIn ? 'Continue to setup' : 'Create an account to get started'}
         </Link>
       </div>}
-      <footer className="py-6 text-xs leading-5 text-ap-text-dim">Chat counts describe a historical sample. Model tests reflect one assistant’s answers. Survey results describe their stated audiences.</footer>
+      {!isProfileBrief && <footer className="py-6 text-xs leading-5 text-ap-text-dim">Chat counts describe a historical sample. Model tests reflect one assistant’s answers. Survey results describe their stated audiences.</footer>}
     </div>
   </article>
 }

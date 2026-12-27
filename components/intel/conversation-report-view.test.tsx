@@ -16,6 +16,17 @@ function renderBrief(sections: { id: string; title: string; claims: { text: stri
 }
 
 describe('industry infographic', () => {
+  it('renders the returned business profile findings in five groups without empty shopping charts', () => {
+    const ids = ['business_overview', 'industry_ai_adoption', 'consumer_ai_behaviour', 'relevant_ai_platforms',
+      'public_competitor_landscape', 'website_ai_discoverability', 'agentic_commerce_readiness', 'identified_gaps',
+      'commercial_opportunities', 'recommended_actions']
+    const html = renderBrief(ids.map(id => ({ id, title: id, claims: [{ text: 'Finding for ' + id }] })))
+    expect(html.match(/<h2\b/g)).toHaveLength(5)
+    for (const id of ids) expect(html).toContain('Finding for ' + id)
+    expect(html).not.toContain('Category volume is unavailable')
+    expect(html).not.toContain('No completed brand comparisons')
+  })
+
   it('shows the full chat sample, comparable survey results and the tested shortlist', () => {
     const html = renderBrief([
       { id: 'commercial_intent', title: 'Shopping', claims: [
