@@ -32,7 +32,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       >
         Skip to content
       </a>
-      <div className="console-frame mx-auto flex min-h-screen max-w-[1500px]">
+      <div className="console-frame mx-auto flex min-h-screen max-w-[1500px] flex-col md:flex-row">
         <Sidebar businessName={shell.businessName} published={shell.published} />
       <div className="flex min-w-0 flex-1 flex-col px-5 sm:px-8">
         <Topbar

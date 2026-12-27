@@ -2284,6 +2284,16 @@ body:has([data-public]) {
 
 /* Unified overview: one dashboard surface, with configuration kept contextual. */
 .overview-workspace { display: flex; flex-direction: column; gap: 16px; color: #101827; }
+.overview-workspace .overview-hero { align-items: center; padding: 0 0 16px; }
+.overview-workspace .overview-hero h1 { font-size: 32px; letter-spacing: -.04em; margin: 0; }
+.overview-workspace .overview-hero p:not(.overview-eyebrow) { font-size: 12px; margin-top: 7px; }
+.overview-workspace .overview-panel, .overview-workspace .overview-metric { border-radius: 12px; min-width: 0; }
+.overview-attention { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; border: 1px solid #D7E2F1; background: #EDF3FF; padding: 14px 18px; border-radius: 12px; }
+.overview-attention strong { display: block; font-size: 15px; }
+.overview-attention span { font-size: 12px; color: #475569; }
+.overview-workspace .overview-source-row b { overflow-wrap: anywhere; }
+.overview-workspace .overview-outcomes .overview-bar i::after { content: none; }
+@media (max-width: 650px) { .overview-workspace .overview-hero { align-items: start; } }
 .overview-hero { display: flex; align-items: end; justify-content: space-between; gap: 24px; border-bottom: 1px solid #DCE5F0; padding: 8px 0 24px; }
 .overview-eyebrow, .overview-heading > div > p { color: #3157D5; font: 10px var(--font-ap-mono); letter-spacing: .15em; text-transform: uppercase; }
 .overview-hero h1 { max-width: 680px; margin-top: 10px; font-size: clamp(31px, 4vw, 52px); font-weight: 650; letter-spacing: -.065em; line-height: .98; }

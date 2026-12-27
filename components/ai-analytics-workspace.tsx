@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { EmptyState } from '@/components/ui/empty-state'
+import type { OverviewActivity } from '@/lib/overview-activity'
 
 type AnalyticsData = {
   refusalReasons: { reason: string; count: number }[]
@@ -56,7 +57,53 @@ function DemandChart({ weeks }: { weeks: AnalyticsData['weekly'] }) {
   </div>
 }
 
-export function AIAnalyticsWorkspace({ canManage = false }: { canManage?: boolean }) {
+function when(value: string | null) {
+  if (!value || !Number.isFinite(Date.parse(value))) return 'unknown'
+  return new Date(value).toISOString().slice(0, 16).replace('T', ' ') + ' UTC'
+}
+
+function RecentActivity({ activity }: { activity: OverviewActivity | null }) {
+  const [filter, setFilter] = useState('All')
+  const [query, setQuery] = useState('')
+  if (!activity) return <p role="alert">Recent activity is unavailable. Refresh to try again.</p>
+  const matches = activity.rows.filter(row =>
+    (filter === 'All' || row.outcome === filter) &&
+    [row.capability, row.caller].some(value => value.toLowerCase().includes(query.trim().toLowerCase())))
+  return <section className="overview-panel">
+    <Heading eyebrow="Recent activity" title="Latest decisions" note="Search the latest 200 ledger entries."
+      action={<Link href="/activity" className="overview-link">View activity →</Link>} />
+    <div className="my-4 flex flex-wrap gap-2">
+      <input aria-label="Search capability or caller" className="input min-w-0 flex-1" placeholder="Search capability or caller"
+        value={query} onChange={event => setQuery(event.target.value)} />
+      <select aria-label="Filter by outcome" className="input w-auto" value={filter} onChange={event => setFilter(event.target.value)}>
+        {['All', 'Successful', 'Allowed', 'Held', 'Expired', 'Refused', 'Failed'].map(item =>
+          <option key={item} value={item}>{item === 'All' ? 'All outcomes' : item}</option>)}
+      </select>
+    </div>
+    <div className="overflow-x-auto">
+      <table className="w-full text-left text-sm">
+        <thead className="text-xs text-bone-dim"><tr>
+          <th scope="col">Capability</th><th scope="col">Caller</th><th scope="col">Outcome</th><th scope="col">Recorded</th>
+        </tr></thead>
+        <tbody>{matches.slice(0, 6).map((row, index) => <tr key={index} className="border-t border-ink-line">
+          <td className="break-all py-3 pr-4 font-medium">{row.capability}</td>
+          <td className="break-words pr-4">{row.caller}</td>
+          <td className="pr-4">{row.review ? <Link className="link" href={row.review}>Review hold</Link> : row.outcome}</td>
+          <td className="whitespace-nowrap text-xs text-bone-dim">{when(row.at)}</td>
+        </tr>)}</tbody>
+      </table>
+    </div>
+    <p className="mt-3 text-xs text-bone-dim" aria-live="polite">
+      {!activity.rows.length ? 'No decisions recorded yet.' : !matches.length ? 'No matching decisions.' : 'Showing ' + Math.min(6, matches.length) + ' of ' + matches.length + ' matches'}
+    </p>
+  </section>
+}
+
+export function AIAnalyticsWorkspace({ canManage, activity, lastPush }: {
+  canManage: boolean
+  activity: OverviewActivity | null
+  lastPush: string | null
+}) {
   const [data, setData] = useState<AnalyticsData | null>(null)
   const [loading, setLoading] = useState(true)
   const [failed, setFailed] = useState(false)
@@ -76,25 +123,35 @@ export function AIAnalyticsWorkspace({ canManage = false }: { canManage?: boolea
     ? data.kpis.totalRequests - data.kpis.totalHeld - data.kpis.totalRefused
     : null
 
-  if (loading) return <div className="overview-loading"><span />Loading workspace signal <i /></div>
-  if (failed || !data) return <EmptyState title="Overview unavailable" body="The analytics projection could not be read. No numbers are inferred when the source is unavailable." action={<Link className="btn btn-primary" href="/">Try again</Link>} />
+  const review = activity?.rows.find(row => row.review)
 
   return <div className="overview-workspace">
     <header className="overview-hero">
-      <div><p className="overview-eyebrow">Workspace overview</p><h1>Agent activity</h1><p>Track requests, review decisions and manage what agents can do.</p></div>
-      <div className="overview-hero-actions"><Link href="/activity" className="btn">View activity</Link>
+      <div><h1>Overview</h1><p>Last push · {when(lastPush)}</p></div>
+      <div className="overview-hero-actions">
         {canManage && <>
           <Link href="/storage?add=1" className="btn">+ Add storage</Link>
           <Link href="/capabilities?add=api#add-capability" className="btn btn-primary">+ Add capability</Link>
         </>}</div>
     </header>
 
+    <section className="overview-attention">
+      <div>
+        <strong>{!activity?.rows.length ? 'Approval status unknown' : activity.pending > 0
+          ? activity.pending + (activity.pending === 1 ? ' request to review' : ' requests to review')
+          : 'No open holds in recent activity'}</strong>
+        <span>Based on the latest 200 ledger entries</span>
+      </div>
+      <Link href={review?.review ?? '/approvals'} className="btn btn-sm">{review ? 'Review request' : 'View approvals'}</Link>
+    </section>
+    {loading ? <div className="overview-loading">Loading analytics…</div> : failed || !data
+      ? <p role="alert">Analytics unavailable. Refresh to try again.</p> : <>
     <section className="overview-metrics" aria-label="AI analytics summary">
       <Metric label="Agent requests" value={display(data.kpis.totalRequests)} note="All governed demand" />
       <Metric label="Caller IDs" value={display(data.kpis.totalAgents)} note="Distinct recorded IDs" tone="blue" />
       <Metric label="Executed" value={display(data.kpis.totalExecuted)} note="Successful actions" tone="green" />
       <Metric label="Conversion" value={display(data.kpis.conversionRate, '%')} note="Requests to outcomes" tone="green" />
-      <Metric label="Held" value={display(data.kpis.totalHeld)} note="Waiting for approval" tone="amber" />
+      <Metric label="Held" value={display(data.kpis.totalHeld)} note="Recorded holds" tone="amber" />
       <Metric label="Refused" value={display(data.kpis.totalRefused)} note="Stopped by policy" tone="red" />
     </section>
 
@@ -143,5 +200,7 @@ export function AIAnalyticsWorkspace({ canManage = false }: { canManage?: boolea
       </article>
     </section>
     <footer className="overview-footer"><span>Activity totals cover up to 200 weekly capability records</span><span>Caller and rule counts cover up to 1,000 requests</span></footer>
+    </>}
+    <RecentActivity activity={activity} />
   </div>
 }

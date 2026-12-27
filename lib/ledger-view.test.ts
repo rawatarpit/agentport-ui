@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { LedgerEntry } from '@/lib/contracts'
 import { confirmationView, holdsFromRows } from '@/lib/ledger-view'
+import { overviewActivity } from '@/lib/overview-activity'
 
 const now = Date.parse('2026-10-23T12:00:00.000Z')
 
@@ -21,6 +22,23 @@ function entry(overrides: Partial<LedgerEntry>): LedgerEntry {
     ...overrides,
   }
 }
+
+describe('overview activity', () => {
+  it('links only unsettled, unexpired holds and masks public caller labels', () => {
+    const hold = entry({ decision: 'require_approval', requestId: 'held-1' })
+    const result = overviewActivity([
+      entry({ heldRequestId: 'held-1', result: 'ok', agentId: 'public:read', agentLabel: 'Claude' }),
+      hold,
+      { ...hold, requestId: 'expired', approval: { required: true, expiresAt: '2026-10-23T11:30:00Z' } },
+      { ...hold, requestId: 'open', agentLabelSource: 'declared', agentLabel: 'user@example.org' },
+    ], now)
+    expect(result.pending).toBe(1)
+    expect(result.rows[0]).toMatchObject({ caller: 'Unidentified public caller', outcome: 'Successful' })
+    expect(result.rows[1].review).toBeNull()
+    expect(result.rows[2]).toMatchObject({ outcome: 'Expired', review: null })
+    expect(result.rows[3]).toMatchObject({ caller: '[redacted]', review: '/approvals/confirm/open' })
+  })
+})
 
 describe('holdsFromRows', () => {
   it('keeps a hold no approval row has committed', () => {
