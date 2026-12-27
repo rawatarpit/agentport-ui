@@ -14,6 +14,19 @@
  * other draft; the publish flow downstream is unchanged.
  */
 
+import type { DataClass } from '@/lib/contracts'
+
+export function mergeScannedRoutes<T extends { method: string; path: string }>(
+  existing: T[], selected: (Pick<CapabilityProposal, 'method' | 'path' | 'kind' | 'name'> & { dataClass: DataClass })[],
+) {
+  const known = new Set(existing.map(row => row.method + ' ' + row.path))
+  const additions = selected.filter(row => !known.has(row.method + ' ' + row.path)).map(row => ({
+    method: row.method, path: row.path, name: row.name.trim(), kind: row.kind,
+    dataClass: row.dataClass, autoIssue: false, allowUnattended: false, orderAmountExempt: false,
+  }))
+  return { extra: [...existing, ...additions], added: additions.length }
+}
+
 export type RawEndpoint = {
   method?: unknown
   path?: unknown

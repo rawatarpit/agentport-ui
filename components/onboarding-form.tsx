@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import Link from 'next/link'
 import { track, getVisitorId } from '@/lib/funnel-events'
 
 type Form = {
@@ -10,6 +11,7 @@ type Form = {
   privacyUrl: string
   termsUrl: string
   connectorUrl: string
+  agentGuidesDir?: string
 }
 
 const EMPTY: Form = {
@@ -38,6 +40,8 @@ export function OnboardingForm() {
   const [form, setForm] = useState<Form>(EMPTY)
   const [busy, setBusy] = useState(false)
   const [loading, setLoading] = useState(true)
+  const [ready, setReady] = useState(false)
+  const [revision, setRevision] = useState<string | null>(null)
   const [err, setErr] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
 
@@ -46,8 +50,12 @@ export function OnboardingForm() {
     void (async () => {
       try {
         const res = await fetch('/api/drafts/onboarding')
-        const body = (await res.json()) as { draft?: Record<string, unknown> | null }
-        if (cancelled || body.draft === null || body.draft === undefined) return
+        const body = (await res.json()) as { updatedAt?: string | null; draft?: Record<string, unknown> | null }
+        if (cancelled) return
+        if (!res.ok || body.draft === undefined || body.updatedAt === undefined) throw new Error('Draft unavailable')
+        setRevision(body.updatedAt)
+        setReady(true)
+        if (body.draft === null) return
         setForm({
           businessDescription: asString(body.draft.businessDescription),
           docsUrl: asString(body.draft.docsUrl),
@@ -55,6 +63,7 @@ export function OnboardingForm() {
           privacyUrl: asString(body.draft.privacyUrl),
           termsUrl: asString(body.draft.termsUrl),
           connectorUrl: asString(body.draft.connectorUrl),
+          agentGuidesDir: asString(body.draft.agentGuidesDir),
         })
       } catch {
         if (!cancelled) setErr('Could not load your public facts. Refresh and try again.')
@@ -73,6 +82,7 @@ export function OnboardingForm() {
   }
 
   const submit = async () => {
+    if (!ready || busy) return
     setBusy(true)
     setErr(null)
     setSaved(false)
@@ -80,12 +90,13 @@ export function OnboardingForm() {
       const res = await fetch('/api/drafts/onboarding', {
         method: 'PUT',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ payload: form }),
+        body: JSON.stringify({ payload: form, expectedUpdatedAt: revision }),
       })
-      const body = (await res.json()) as { status?: string; reason?: string; errors?: string[] }
+      const body = (await res.json()) as { status?: string; reason?: string; errors?: string[]; updatedAt?: string }
       if (body.status !== 'ok') {
         throw new Error(body.errors?.[0] ?? body.reason ?? 'Refused.')
       }
+      setRevision(body.updatedAt ?? null)
       setSaved(true)
       const visitorId = getVisitorId()
       track({ event_type: 'merchant_profile_completed' }, visitorId ? `merchant_profile_completed:${visitorId}` : undefined)
@@ -118,26 +129,29 @@ export function OnboardingForm() {
   return (
     <div className="panel space-y-4 p-5 sm:p-6">
       <p className="text-[13px] leading-relaxed text-bone-dim">
-        Agents read these facts from your discovery files. They are public.
-        Never put a token, client secret, merchant API key, or connector
-        credential here — the draft API refuses it by shape.
+        Use public information only. Your website’s discovery files will include these details after you update the installation and deploy your site.
       </p>
 
+      <fieldset disabled={!ready || busy} className="space-y-4">
       <label className="block space-y-1.5">
         <span className="label">What the business does</span>
         <textarea
           className="input min-h-20 w-full text-[13px]"
           value={form.businessDescription}
           maxLength={280}
-          placeholder="One or two sentences an agent can quote."
+          placeholder="We help teams prepare private data for AI workloads."
           onChange={(e) => update('businessDescription', e.target.value)}
         />
         <span className="field-help">{form.businessDescription.length}/280 characters.</span>
       </label>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        {field('docsUrl', 'Docs URL', 'https://docs.example', 'Where an agent reads how to use you.')}
-        {field('supportUrl', 'Support URL', 'https://example.com/support', 'Where a human gets help.')}
+        {field('docsUrl', 'Documentation', 'https://docs.example', 'Product guides, FAQs or service details.')}
+        {field('supportUrl', 'Customer support', 'https://example.com/support', 'Where customers can get help.')}
+      </div>
+      <details className="space-y-4">
+        <summary className="cursor-pointer text-sm font-medium text-bone">Privacy, terms and connector</summary>
+        <div className="grid gap-4 sm:grid-cols-2">
         {field('privacyUrl', 'Privacy URL', 'https://example.com/privacy', 'What data you keep and why.')}
         {field('termsUrl', 'Terms URL', 'https://example.com/terms', 'The terms an integration accepts.')}
       </div>
@@ -148,12 +162,19 @@ export function OnboardingForm() {
         'https://connector.example/mcp',
         'Only a live hosted MCP/OAuth connector. Leave blank until it exists; a guide without one is not generated.',
       )}
+      </details>
+      </fieldset>
+
+      {form.businessDescription.trim() && <div className="panel-muted rounded-xl p-4">
+        <p className="label">Description preview</p>
+        <p className="mt-2 break-words text-sm leading-6 text-bone">{form.businessDescription.trim()}</p>
+      </div>}
 
       <div className="flex flex-wrap items-center gap-3">
-        <button type="button" className="btn btn-primary" disabled={busy || loading} onClick={submit}>
-          {busy ? 'Saving…' : saved ? 'Saved' : 'Save public facts'}
+        <button type="button" className="btn btn-primary" disabled={busy || loading || !ready || saved} onClick={submit}>
+          {busy ? 'Saving…' : saved ? 'Saved' : 'Save information'}
         </button>
-        {saved ? <span className="text-[12px] text-bone-faint">Saved. Re-open the install PR to publish them.</span> : null}
+        {saved && <p role="status" className="text-sm text-bone-dim">Draft saved. <Link className="link" href="/go-live">Update your installation</Link> to publish these details.</p>}
       </div>
       {err ? (
         <p className="text-[13px] text-rust" role="alert">{err}</p>

@@ -20,7 +20,7 @@ export function Sidebar({
 }) {
   const path = usePathname()
   const currentSection = sectionForPath(path).id
-  const primaryHrefs = ['/', '/activity', '/approvals', '/capabilities', '/storage', '/insights', '/go-live']
+  const primaryHrefs = ['/', '/activity', '/approvals', '/business', '/capabilities', '/storage', '/insights', '/go-live']
   const isPrimaryPath = primaryHrefs.some((href) => href === '/' ? path === '/' : path === href)
 
   const item = (href: string, label: string, hint: string) => {
@@ -67,9 +67,13 @@ export function Sidebar({
           <li>{item('/', 'Overview', 'Agent demand and the next decision')}</li>
           <li>{item('/activity', 'Activity', 'Recent governed requests and outcomes')}</li>
           <li>{item('/approvals', 'Approvals', 'Review held requests')}</li>
+          <li>{item('/insights', 'Insights', 'Opportunities derived from agent behavior')}</li>
+        </ul>
+        <p className="px-3 pb-1 pt-4 font-sans text-[10px] font-semibold uppercase tracking-[0.14em] text-bone-faint">Agent access</p>
+        <ul className="space-y-0.5">
+          <li>{item('/business', 'Business information', 'Edit public descriptions and links')}</li>
           <li>{item('/capabilities', 'Capabilities', 'Manage what agents can do')}</li>
           <li>{item('/storage', 'Storage', 'Manage public storage connections')}</li>
-          <li>{item('/insights', 'Insights', 'Opportunities derived from agent behavior')}</li>
           <li>{item('/go-live', 'Launch', 'Connect, publish, and verify the site')}</li>
         </ul>
 

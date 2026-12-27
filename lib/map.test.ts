@@ -1,6 +1,20 @@
 import { describe, expect, it } from 'vitest'
 
-import { parseInventory, propose, reconcile, slugFor, suggestKind } from './map.js'
+import { mergeScannedRoutes, parseInventory, propose, reconcile, slugFor, suggestKind } from './map.js'
+
+it('adds new scan selections without replacing existing routes or their approval settings', () => {
+  const existing = [
+    { method: 'POST', path: '/contact', name: 'submitContact', orderAmountExempt: true },
+    { method: 'GET', path: '/docs', name: 'readDocs', autoIssue: true },
+  ]
+  const result = mergeScannedRoutes(existing, [
+    { method: 'GET', path: '/docs', name: 'differentName', kind: 'read', dataClass: 'internal' },
+    { method: 'GET', path: '/pricing', name: 'readPricing', kind: 'read', dataClass: 'public' },
+  ])
+  expect(result.added).toBe(1)
+  expect(result.extra.slice(0, 2)).toEqual(existing)
+  expect(result.extra[2]).toMatchObject({ name: 'readPricing', autoIssue: false })
+})
 
 /**
  * Frontend/backend mapping. Every test asserts a security-relevant outcome:

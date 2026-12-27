@@ -52,6 +52,7 @@ export const CONSOLE_NAV: ConsoleNavGroup[] = [
       { href: '/', label: 'Overview', hint: 'Live state and the next honest step' },
       { href: '/setup', label: 'Setup', hint: 'Business answers and ceilings' },
       { href: '/map', label: 'Map routes', hint: 'Find candidate operations' },
+      { href: '/business', label: 'Business information', hint: 'Edit your public description and links' },
       { href: '/capabilities', label: 'Capabilities', hint: 'Choose visible fields and routes' },
       { href: '/storage', label: 'Storage', hint: 'Connect public Supabase Storage and S3 buckets' },
       { href: '/rules', label: 'Rules', hint: 'Draft allow, hold and refuse rules' },

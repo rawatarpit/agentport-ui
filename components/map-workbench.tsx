@@ -8,6 +8,7 @@ import { Select } from '@/components/ui/select'
 import type { DataClass } from '@/lib/contracts'
 import {
   parseInventory,
+  mergeScannedRoutes,
   propose,
   reconcile,
   type Buckets,
@@ -48,6 +49,7 @@ export function MapWorkbench() {
   const [dropped, setDropped] = useState(0)
   const [saved, setSaved] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  const [scanning, setScanning] = useState(false)
 
   function analyze(input: string) {
     setError(null)
@@ -96,6 +98,7 @@ export function MapWorkbench() {
         return
       }
       const currentBody = (await current.json()) as {
+        updatedAt?: string | null
         draft?: {
           hidden?: Record<string, string[]>
           extra?: Array<{
@@ -109,39 +112,28 @@ export function MapWorkbench() {
           }>
         } | null
       }
+      if (currentBody.draft === undefined || currentBody.updatedAt === undefined) {
+        setError('Could not load your draft. Refresh before adding pages.')
+        return
+      }
       const hidden = currentBody.draft?.hidden ?? {}
-      // Re-mapping the same route must not silently reset its classification
-      // or auto-issue choice. The route identity is method + path, not the
-      // editable display name.
-      const existing = new Map(
-        (currentBody.draft?.extra ?? []).map((e) => [`${e.method} ${e.path}`, e]),
-      )
-      const extra = rows
-        .filter((r) => r.checked)
-        .map((r) => {
-          const saved = existing.get(`${r.method} ${r.path}`)
-          return {
-            name: r.name.trim(),
-            method: r.method,
-            path: r.path,
-            kind: r.kind,
-            allowUnattended: saved?.allowUnattended === true,
-            dataClass: saved?.dataClass ?? r.dataClass,
-            autoIssue: saved?.autoIssue === true,
-          }
-        })
+      const { extra, added } = mergeScannedRoutes(currentBody.draft?.extra ?? [], rows.filter(row => row.checked))
+      if (!added) {
+        setError('Those pages are already in your draft. Select a new page or review your capabilities.')
+        return
+      }
 
       const res = await fetch('/api/drafts/capabilities', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ payload: { hidden, extra } }),
+        body: JSON.stringify({ payload: { hidden, extra }, expectedUpdatedAt: currentBody.updatedAt }),
       })
       const body = (await res.json()) as { status: string; reason?: string; errors?: string[] }
       if (body.status !== 'ok') {
         setError(`Draft rejected: ${body.reason ?? 'unknown'}${body.errors?.length ? ` — ${body.errors.join('; ')}` : ''}`)
         return
       }
-      setSaved(`Saved ${extra.length} page${extra.length === 1 ? '' : 's'}. Agents can now use these pages once you publish.`)
+      setSaved(`Added ${added} new ${added === 1 ? 'capability' : 'capabilities'} to your draft. Existing routes kept their settings.`)
       setStage('saved')
       router.refresh()
     } catch (e) {
@@ -160,16 +152,17 @@ export function MapWorkbench() {
             Which pages can agents use?
           </h2>
           <p className="mt-3 max-w-[56ch] mx-auto text-[13px] leading-relaxed text-bone-dim">
-            AgentPort can only act on pages you choose. Paste your discovery
-            output below, then pick which endpoints become executable capabilities.
+            Scan your website and choose pages to add to your draft. Existing capabilities keep their settings.
           </p>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="panel space-y-4 p-5">
           <button
             type="button"
             className="btn btn-primary"
+            disabled={scanning}
             onClick={async () => {
+              setScanning(true)
               setError(null)
               try {
                 const res = await fetch('/api/map/crawl', { method: 'POST' })
@@ -193,16 +186,21 @@ export function MapWorkbench() {
                 analyze(crawled)
               } catch (e) {
                 setError(`Scan failed: ${e instanceof Error ? e.message : String(e)}`)
+              } finally {
+                setScanning(false)
               }
             }}
           >
-            Scan my website
+            {scanning ? 'Scanning website…' : 'Scan my website'}
           </button>
+          <Link href="/capabilities?add=api#add-capability" className="btn ml-2">Add a page manually</Link>
+          <details className="space-y-3">
+          <summary className="cursor-pointer text-sm text-bone-dim">Import an endpoint list</summary>
           <button type="button" className="btn" onClick={() => setText(SAMPLE)}>
             Load example
           </button>
           <div className="flex flex-col gap-2">
-            <label className="label text-left">Or paste discovery JSON</label>
+            <label htmlFor="map-input" className="label text-left">Paste discovery JSON</label>
             <textarea
               id="map-input"
               className="w-full rounded-md border border-ink-line bg-ink px-3 py-2 font-mono text-[12px] text-bone"
@@ -216,6 +214,7 @@ export function MapWorkbench() {
               Review pages
             </button>
           </div>
+          </details>
         </div>
 
         {error ? (
@@ -273,7 +272,7 @@ export function MapWorkbench() {
             disabled={checkedCount === 0 || saving}
             onClick={save}
           >
-            {saving ? 'Saving…' : 'Save selected pages'}
+            {saving ? 'Saving…' : 'Add selected to draft'}
           </button>
         </div>
       </div>

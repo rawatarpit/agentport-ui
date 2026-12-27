@@ -122,7 +122,14 @@ export async function PUT(req: Request, { params }: { params: { section: string 
     )
   }
   const payload = ((body as { payload?: unknown })?.payload ?? body) as unknown
-  const draft = await putDraftDb(t.tenantId, section, payload)
+  const expected = (body as { expectedUpdatedAt?: unknown })?.expectedUpdatedAt
+  if (expected !== undefined && expected !== null && (typeof expected !== 'string' || !Number.isFinite(Date.parse(expected)))) {
+    return Response.json({ status: 'error', reason: 'Invalid draft revision. Reload and try again.' }, { status: 400 })
+  }
+  const draft = await putDraftDb(t.tenantId, section, payload, expected)
+  if (draft === 'conflict') {
+    return Response.json({ status: 'error', reason: 'Another edit changed this draft. Reload and review it before saving again.' }, { status: 409 })
+  }
   if (!draft) {
     return Response.json({ status: 'error', reason: 'Draft could not be saved — try again.' }, { status: 503 })
   }

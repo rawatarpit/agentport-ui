@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { publicObjectUrl, verifyObject } from './storage-source'
-import { suggestCapabilityName } from './capability-name'
+import { capabilityPathFromInput, suggestCapabilityName } from './capability-name'
 
 const source = { provider: 's3' as const, location: 'ap-south-1', bucket: 'sample-docs', object_path: 'files/stock.json' }
 afterEach(() => vi.unstubAllGlobals())
@@ -31,5 +31,19 @@ describe('storage connections', () => {
   it('derives distinct names for reads and writes on the same endpoint', () => {
     expect(suggestCapabilityName('GET', '/api/order-status')).toBe('getOrderStatus')
     expect(suggestCapabilityName('POST', '/api/order-status')).toBe('createOrderStatus')
+  })
+
+  it('accepts only the connected website’s clean URLs and relative paths', () => {
+    const site = 'https://shop.example'
+    expect(capabilityPathFromInput(site + '/docs', site)).toBe('/docs')
+    expect(capabilityPathFromInput('/docs', null)).toBe('/docs')
+    const base = site + '/api'
+    expect(base + capabilityPathFromInput(base + '/orders', base)).toBe(base + '/orders')
+    expect(capabilityPathFromInput(site + '/api-other/orders', base)).toBeNull()
+    expect(capabilityPathFromInput(site + '/orders', base)).toBeNull()
+    for (const url of ['https://other.example/docs', site + '/a/../docs', site + '/docs?token=key',
+      site + '/docs#fragment', 'https://user@shop.example/docs', '//shop.example/docs']) {
+      expect(capabilityPathFromInput(url, site)).toBeNull()
+    }
   })
 })

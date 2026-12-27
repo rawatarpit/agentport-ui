@@ -7,7 +7,7 @@ import { Badge } from '@/components/stat'
 import { Select } from '@/components/ui/select'
 import type { DataClass } from '@/lib/contracts'
 import { ConfigReviewPanel, type ConfigReview } from '@/components/config-review'
-import { isCapabilityPath, suggestCapabilityName } from '@/lib/capability-name'
+import { capabilityPathFromInput, suggestCapabilityName } from '@/lib/capability-name'
 
 /**
  * What agents may see.
@@ -98,6 +98,7 @@ const CAPS: Cap[] = [
 ]
 
 export function CapabilitiesEditor({
+  websiteUrl = null,
   canManage = true,
   initialAdd,
   inventory = [],
@@ -105,6 +106,7 @@ export function CapabilitiesEditor({
   appliedVersion: initialAppliedVersion = null,
 }: {
   canManage?: boolean
+  websiteUrl?: string | null
   initialAdd?: boolean
   inventory?: InventoryCap[]
   /** Names the active config serves. Null/absent means unknown, not empty. */
@@ -132,6 +134,7 @@ export function CapabilitiesEditor({
   const [saving, setSaving] = useState(false)
   const [loadError, setLoadError] = useState(false)
   const [loaded, setLoaded] = useState(false)
+  const [revision, setRevision] = useState<string | null>(null)
 
   // The form edits a copy; the API holds truth. Unknown capabilities in a
   // saved draft are ignored rather than rendered — the known list is the UI.
@@ -142,8 +145,11 @@ export function CapabilitiesEditor({
         if (!r.ok) throw new Error('Draft unavailable')
         return r.json()
       })
-      .then((body: { draft?: { hidden?: Record<string, string[]>; extra?: ExtraCap[] } | null }) => {
-        if (!live || !body.draft) return
+      .then((body: { updatedAt?: string | null; draft?: { hidden?: Record<string, string[]>; extra?: ExtraCap[] } | null }) => {
+        if (!live) return
+        if (body.updatedAt === undefined || body.draft === undefined) throw new Error('Draft unavailable')
+        setRevision(body.updatedAt)
+        if (!body.draft) return
         if (body.draft.hidden) {
           const savedHidden = body.draft.hidden
           setHidden((h) => {
@@ -192,11 +198,12 @@ export function CapabilitiesEditor({
       const res = await fetch('/api/drafts/capabilities', {
         method: 'PUT',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ payload: { hidden, extra } }),
+        body: JSON.stringify({ payload: { hidden, extra }, expectedUpdatedAt: revision }),
       })
       const body = (await res.json()) as { status: string; reason?: string; errors?: string[]; updatedAt?: string }
       if (body.status !== 'ok') throw new Error(body.errors?.[0] ?? body.reason ?? 'Save refused.')
       setSavedAt(body.updatedAt ?? 'saved')
+      setRevision(body.updatedAt ?? null)
     } catch (e) {
       setSaveError(e instanceof Error ? e.message : 'Save refused.')
     } finally {
@@ -236,6 +243,7 @@ export function CapabilitiesEditor({
   const [newName, setNewName] = useState('')
   const [newMethod, setNewMethod] = useState('GET')
   const [newPath, setNewPath] = useState('')
+  const [search, setSearch] = useState('')
   const [newDataClass, setNewDataClass] = useState<DataClass>('internal')
   const [addError, setAddError] = useState<string | null>(null)
   const [applying, setApplying] = useState(false)
@@ -275,13 +283,15 @@ export function CapabilitiesEditor({
       const put = await fetch('/api/drafts/capabilities', {
         method: 'PUT',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ payload: { hidden, extra: nextExtra } }),
+        body: JSON.stringify({ payload: { hidden, extra: nextExtra }, expectedUpdatedAt: revision }),
       })
-      const putBody = (await put.json()) as { status: string; reason?: string; errors?: string[] }
+      const putBody = (await put.json()) as { status: string; reason?: string; errors?: string[]; updatedAt?: string }
       if (putBody.status !== 'ok') {
         throw new Error(putBody.errors?.[0] ?? putBody.reason ?? 'Draft rejected.')
       }
       setExtra(nextExtra)
+      setRevision(putBody.updatedAt ?? null)
+      setSearch('')
       setSavedAt('draft')
       setNewName('')
       setNewPath('')
@@ -325,17 +335,19 @@ export function CapabilitiesEditor({
     }
   }
 
-  const suggestedName = suggestCapabilityName(newMethod, newPath)
+  const path = capabilityPathFromInput(newPath, websiteUrl)
+  const suggestedName = suggestCapabilityName(newMethod, path ?? '')
+  const visibleRoutes = extra.filter(route =>
+    [route.name, route.path, route.method].some(value => value.toLowerCase().includes(search.trim().toLowerCase())))
   const addCapability = async (draftOnly = false) => {
     setAddError(null)
     const name = customName ? newName.trim() : suggestedName
-    const path = newPath.trim()
-    if (!/^[A-Za-z][A-Za-z0-9_]{2,63}$/.test(name)) {
-      setAddError('Name must start with a letter and be 3–64 characters (letters, digits, underscore).')
+    if (!path) {
+      setAddError('Use a path or a URL on your connected website. Remove query strings and fragments.')
       return
     }
-    if (!isCapabilityPath(path)) {
-      setAddError('Enter a path on your website, without a domain, query string or credentials.')
+    if (!/^[A-Za-z][A-Za-z0-9_]{2,63}$/.test(name)) {
+      setAddError('Name must start with a letter and be 3–64 characters (letters, digits, underscore).')
       return
     }
     if (extra.some((e) => e.name === name) || CAPS.some(cap => cap.name === name)) {
@@ -471,13 +483,24 @@ export function CapabilitiesEditor({
 
         {addOpen ? (
           <div id="add-capability" className="mt-4 scroll-mt-6 rounded-lg border border-ink-line bg-ink/30 p-4">
-            <p className="mb-4 text-sm text-bone-dim">Start with a read or a write. The name fills in from the path.</p>
+            <p className="mb-4 text-sm text-bone-dim">Choose what agents can do, then paste the page or endpoint. We’ll suggest a name.</p>
             <div className="mb-4 flex flex-wrap gap-2">
               {['GET', 'POST'].map(method => <button key={method} type="button" aria-pressed={newMethod === method}
                 className={newMethod === method ? 'btn btn-primary btn-sm' : 'btn btn-sm'}
                 onClick={() => setNewMethod(method)}>{method === 'GET' ? 'Read information' : 'Submit an action'}</button>)}
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
+              <label className="flex flex-col gap-1 text-[11px] text-bone-faint sm:col-span-2">
+                <span className="label">{websiteUrl ? 'Page URL or path' : 'Path'}</span>
+                <input
+                  className="input font-mono text-[12px]"
+                  value={newPath}
+                  onChange={(e) => { setNewPath(e.target.value); setAddError(null) }}
+                  placeholder={newMethod === 'GET' ? '/products' : '/contact/api'}
+                />
+                {websiteUrl && <span className="break-all">{websiteUrl}</span>}
+                {newPath && path && path !== newPath.trim() && <span>Using {path}</span>}
+              </label>
               <label className="flex flex-col gap-1 text-[11px] text-bone-faint">
                 <span className="label">Capability name</span>
                 <input
@@ -497,15 +520,6 @@ export function CapabilitiesEditor({
                     value: m,
                     label: m,
                   }))}
-                />
-              </label>
-              <label className="flex flex-col gap-1 text-[11px] text-bone-faint sm:col-span-2">
-                <span className="label">Path</span>
-                <input
-                  className="input font-mono text-[12px]"
-                  value={newPath}
-                  onChange={(e) => setNewPath(e.target.value)}
-                  placeholder={newMethod === 'GET' ? '/api/products' : '/contact/api'}
                 />
               </label>
               <label className="flex flex-col gap-1 text-[11px] text-bone-faint sm:col-span-2">
@@ -541,14 +555,20 @@ export function CapabilitiesEditor({
             ) : null}
           </div>
         ) : null}
+        {extra.length > 0 && <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+          <label className="text-sm font-medium text-bone" htmlFor="capability-search">Draft capabilities · {extra.length}</label>
+          <input id="capability-search" className="input max-w-sm" type="search" placeholder="Search by name, path or method"
+            value={search} onChange={event => setSearch(event.target.value)} />
+        </div>}
         {extra.length === 0 ? (
           <div className="mt-4 rounded-lg border border-dashed border-ink-line bg-ink/30 p-4 text-[13px] text-bone-dim">
-            No capabilities yet. Use <span className="text-bone">+ Add API</span> above, or{' '}
+            No capabilities in this draft. Use <span className="text-bone">+ Add capability</span> above, or{' '}
             <Link href="/map" className="text-bone underline">scan your site</Link> to pick routes.
           </div>
         ) : (
           <ul className="mt-4 divide-y divide-ink-line/60">
-            {extra.map((e) => {
+            {visibleRoutes.length === 0 && <li className="py-4 text-sm text-bone-dim">No matching capabilities.</li>}
+            {visibleRoutes.map((e) => {
               const key = `${e.method} ${e.path}`
               const canAutoIssue = e.kind === 'read' && e.dataClass === 'public'
               return (

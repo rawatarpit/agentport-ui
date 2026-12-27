@@ -138,10 +138,24 @@ export async function putDraftDb(
   tenantId: string,
   section: DbDraft['section'],
   payload: unknown,
-): Promise<{ updatedAt: string } | null> {
+  expectedUpdatedAt?: string | null,
+): Promise<{ updatedAt: string } | 'conflict' | null> {
   try {
-    const updatedAt = new Date().toISOString()
+    const previous = expectedUpdatedAt ? Date.parse(expectedUpdatedAt) : 0
+    const updatedAt = new Date(Math.max(Date.now(), previous + 1)).toISOString()
     const db = createClient()
+    if (expectedUpdatedAt !== undefined) {
+      const row = { tenant_id: tenantId, section, payload, updated_at: updatedAt }
+      const table = db.from('dashboard_drafts')
+      const result = expectedUpdatedAt === null
+        ? await table.insert(row).select('updated_at').maybeSingle()
+        : await table.update({ payload, updated_at: updatedAt })
+          .eq('tenant_id', tenantId).eq('section', section).eq('updated_at', expectedUpdatedAt)
+          .select('updated_at').maybeSingle()
+      if (result.error) return result.error.code === '23505' ? 'conflict' : null
+      if (!result.data) return 'conflict'
+      return { updatedAt: result.data.updated_at }
+    }
     const { error } = await db.from('dashboard_drafts').upsert(
       { tenant_id: tenantId, section, payload, updated_at: updatedAt },
       { onConflict: 'tenant_id,section' },

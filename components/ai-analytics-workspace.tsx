@@ -130,6 +130,7 @@ export function AIAnalyticsWorkspace({ canManage, activity, lastPush }: {
       <div><h1>Overview</h1><p>Last push · {when(lastPush)}</p></div>
       <div className="overview-hero-actions">
         {canManage && <>
+          <Link href="/business" className="btn">+ Add information</Link>
           <Link href="/storage?add=1" className="btn">+ Add storage</Link>
           <Link href="/capabilities?add=api#add-capability" className="btn btn-primary">+ Add capability</Link>
         </>}</div>

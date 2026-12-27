@@ -4,6 +4,7 @@ import { activeVersionFromRow } from '@/lib/publish-state'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { resolveRequestTenant } from '@/lib/tenant-server'
 import { canManageWorkspace } from '@/lib/tenant'
+import { getTenantProfileDb } from '@/lib/durable-store'
 
 export const dynamic = 'force-dynamic'
 
@@ -71,7 +72,7 @@ export default async function CapabilitiesPage({ searchParams }: { searchParams?
     )
   }
 
-  const [{ data, error }, activeConfig] = await Promise.all([
+  const [{ data, error }, activeConfig, profile] = await Promise.all([
     tenant.supabase
       .from('agent_capabilities')
       // The column is snake_case (data_class); PostgREST columns are
@@ -81,6 +82,7 @@ export default async function CapabilitiesPage({ searchParams }: { searchParams?
       .eq('tenant_id', tenant.active.tenantId)
       .order('name', { ascending: true }),
     readActiveConfig(tenant.active.tenantId),
+    getTenantProfileDb(tenant.active.tenantId),
   ])
 
   const inventory: InventoryCap[] | null = error ? null : ((data ?? []) as InventoryCap[])
@@ -89,8 +91,8 @@ export default async function CapabilitiesPage({ searchParams }: { searchParams?
     <div className="space-y-6">
       <PageHeader
         eyebrow="Discover"
-        title="What agents can see"
-        description="Your capabilities in one list."
+        title="Capabilities"
+        description="Add a page agents can read or an action they can request. Review your draft before publishing."
       />
 
       {inventory === null ? (
@@ -102,6 +104,7 @@ export default async function CapabilitiesPage({ searchParams }: { searchParams?
         </div>
       ) : (
         <CapabilitiesEditor
+          websiteUrl={profile?.websiteUrl ?? null}
           canManage={canManageWorkspace(tenant.active.membership.role)}
           initialAdd={searchParams?.add === 'api'}
           inventory={inventory}
