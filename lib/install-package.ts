@@ -381,7 +381,8 @@ function readme(business: string, manifestUrl: string, target: PublishTarget): s
           '  hosted manifest, so a capability change needs no rebuild.',
         ]
       : ['- `.well-known/agent.json` — exact copy of the hosted manifest.']),
-    '- `.well-known/agent-access.html` — agent-facing HTML with live manifest and public GET pointers.',
+    '- `.well-known/agent-access.html` — agent-facing HTML linking the live manifest',
+    '  and public GET pointers captured at the last site build.',
     '- `llms.txt` — onboarding directory. Merchant prose outside the',
     '  `agentport:begin` / `agentport:end` markers is preserved.',
     '- `llms-full.txt` — public fact sheet.',
