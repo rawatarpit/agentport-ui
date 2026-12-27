@@ -763,18 +763,19 @@ if (!localOnly) {
   }
 }
 
-const layoutSource = readSource('app/layout.tsx')
+const layoutSource = readSource('app/layout.tsx') ?? readSource('src/app/layout.tsx')
 if (layoutSource !== null) {
-  check(layoutSource.includes('agent.json'), 'app/layout.tsx does not declare the agent.json alternate link')
-  check(layoutSource.includes('application/json'), 'app/layout.tsx alternate link is not application/json')
-} else {
-  warn('app/layout.tsx was not found; add the agent.json alternate link for this framework')
+  if (layoutSource.includes('data-agentport-discovery')) {
+    check(layoutSource.includes('/.well-known/agent-access.html'), 'root layout footer does not link the agent access HTML')
+  }
 }
 if (!localOnly) {
   const homepage = await getText(siteUrl + '/')
   check(homepage !== null, 'homepage is missing')
-  if (homepage !== null && (!homepage.includes('alternate') || !homepage.includes('agent.json'))) {
-    warn('live homepage does not expose the agent.json alternate link yet; deploy the staged app/layout.tsx change')
+  if (homepage !== null) {
+    check(homepage.includes('href="/.well-known/agent-access.html"') ||
+      homepage.includes('href="' + siteUrl + '/.well-known/agent-access.html"'),
+    'homepage server HTML does not link the AgentPort access page')
   }
 }
 

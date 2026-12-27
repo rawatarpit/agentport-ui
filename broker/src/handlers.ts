@@ -15,6 +15,7 @@ import {
   verifyWebhookSignature,
 } from '@/lib/github'
 import { installUrlFor } from '@/lib/install-state'
+import { discoverySourcePaths } from '@/lib/discovery-placement'
 import {
   buildInstallPackageFrom,
   detectPublishTarget,
@@ -43,7 +44,7 @@ export type BrokerResponse = { status: number; body: unknown }
 const PR_TITLE = 'Add Agent Port discovery package'
 const PR_BODY =
   'This pull request adds the Agent Port discovery package for this site.\n\n' +
-  'It adds `agentport/` plus the files this framework serves at `/.well-known/agent.json` and `llms.txt`. ' +
+  'It adds `agentport/`, ensures a visible footer discovery link in the site layout, and generates the files this framework serves at `/.well-known/agent.json` and `llms.txt`. ' +
   'It does not add a policy engine, a credential, a ledger, an approval queue, or an execution path. ' +
   'The hosted Agent Port governor evaluates every call and records every decision.\n\n' +
   'Review the diff like any other change. Merging this PR does not deploy it by itself; your normal CI/CD does. ' +
@@ -304,6 +305,7 @@ export async function handlePrOpen(args: {
   const manifestPath = `${prefix}.well-known/agent.json`
   const accessPath = `${prefix}.well-known/agent-access.html`
   const packageJsonPath = `${root}package.json`
+  const discoveryPaths = discoverySourcePaths(paths, target)
 
   const readIfPresent = async (path: string): Promise<string | null> => {
     if (!paths.includes(path)) return null
@@ -320,12 +322,14 @@ export async function handlePrOpen(args: {
   let existingManifest: string | null = null
   let existingAccessPage: string | null = null
   let packageJson: string | null = null
+  let siteFiles: Array<{ path: string; content: string }> = []
   try {
     ;[existingManifest, existingAccessPage, packageJson] = await Promise.all([
       readIfPresent(manifestPath),
       readIfPresent(accessPath),
       readIfPresent(packageJsonPath),
     ])
+    siteFiles = await Promise.all(discoveryPaths.map(async (path) => ({ path, content: (await readIfPresent(path)) ?? '' })))
   } catch (error) {
     return fail(error instanceof Error ? error.message : 'Could not read the repository files.', 502)
   }
@@ -340,6 +344,7 @@ export async function handlePrOpen(args: {
     packageJson,
     existingManifest,
     existingAccessPage,
+    siteFiles,
     onboarding: drafts.onboarding as OnboardingProfile | undefined,
   })
   if (!pkg.ok) return fail(pkg.reason, 422)

@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import type { DataClass } from '@/lib/contracts'
 import { PUBLISH_SCRIPT, VERIFY_SCRIPT } from '@/lib/install-scripts'
+import { placeVisibleDiscovery } from '@/lib/discovery-placement'
 import {
   KNOWN_CAPABILITIES,
   compileLiveFrom,
@@ -35,6 +36,8 @@ export type PublishTarget = {
    * rebuild. Other targets keep the generated copy.
    */
   serverRoutes?: 'next-app' | null
+  /** Source app directory for Next sites that keep routes under `src/`. */
+  appDir?: 'app' | 'src/app'
   /** More than one framework package matched; the caller must ask, not guess. */
   ambiguous?: boolean
 }
@@ -64,6 +67,8 @@ export type InstallPackageInput = {
   packageJson?: string | null
   existingManifest?: string | null
   existingAccessPage?: string | null
+  /** Root layout and footer files inspected by the GitHub installer. */
+  siteFiles?: InstallFile[]
   /** Public onboarding facts. Optional; absent fields are simply not emitted. */
   onboarding?: OnboardingProfile
   now?: Date
@@ -160,6 +165,30 @@ function normaliseSiteUrl(raw: string | null | undefined): { ok: true; url: stri
   return { ok: true, url: parsed.toString().replace(/\/$/, '') }
 }
 
+function hasSupportedBuild(target: PublishTarget, packageJson: string | null | undefined): boolean {
+  const commands: Record<string, RegExp> = {
+    next: /^next build(?: --[a-z0-9-]+(?:=[^\s]+)?)*$/,
+    vite: /^vite build(?: --[a-z0-9-]+(?:=[^\s]+)?)*$/,
+    astro: /^astro build(?: --[a-z0-9-]+(?:=[^\s]+)?)*$/,
+    nuxt: /^nuxt build(?: --[a-z0-9-]+(?:=[^\s]+)?)*$/,
+    remix: /^(?:remix build|vite build)(?: --[a-z0-9-]+(?:=[^\s]+)?)*$/,
+    sveltekit: /^vite build(?: --[a-z0-9-]+(?:=[^\s]+)?)*$/,
+    gatsby: /^gatsby build(?: --[a-z0-9-]+(?:=[^\s]+)?)*$/,
+  }
+  const command = commands[target.framework]
+  if (!command || !packageJson) return false
+  try {
+    const parsed: unknown = JSON.parse(packageJson)
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return false
+    const scripts = (parsed as Record<string, unknown>).scripts
+    if (typeof scripts !== 'object' || scripts === null || Array.isArray(scripts)) return false
+    return typeof (scripts as Record<string, unknown>).build === 'string' &&
+      command.test((scripts as Record<string, string>).build.trim())
+  } catch {
+    return false
+  }
+}
+
 /**
  * Pick where a framework serves static files. `public` and `static` are source
  * directories, so writing directly is enough. `out`/`dist`/`build` are build
@@ -217,7 +246,8 @@ function targetAt(paths: string[], root: string): PublishTarget {
   // redirect to the governor, so the served manifest is never a stale build
   // snapshot. The pages router has no equivalent route at that path.
   if (hasConfig('next.config')) {
-    return target('public', 'direct', 'next', hasPrefix(at('app')) ? 'next-app' : null)
+    const appDir = hasPrefix(at('app')) ? 'app' : hasPrefix(at('src/app')) ? 'src/app' : null
+    return { ...target('public', 'direct', 'next', appDir ? 'next-app' : null), ...(appDir ? { appDir } : {}) }
   }
   if (hasConfig('vite.config')) return target('public', 'direct', 'vite')
   if (hasConfig('astro.config')) return target('public', 'direct', 'astro')
@@ -266,9 +296,9 @@ function addBuildHook(packageJson: string): { ok: true; content: string } | { ok
  * on every deploy, so the committed snapshot cannot freeze at the day the
  * install PR was opened.
  *
- * `static-root` sites have no build to hook; they get the `agentport:publish`
- * script and refresh by running it before deploy, or by re-opening the install
- * PR from the dashboard.
+ * A GitHub-installed static root must have a build script; the PR hooks it.
+ * The manual download has no inspected repository or build hook, so its owner
+ * runs `agentport:publish` before deploying.
  */
 function addDirectRefreshHook(
   packageJson: string,
@@ -377,7 +407,7 @@ function readme(business: string, manifestUrl: string, target: PublishTarget): s
     '',
     ...(redirect
       ? [
-          '- `app/.well-known/agent.json/route.ts` — redirects this domain to the',
+          `- \`${target.appDir ?? 'app'}/.well-known/agent.json/route.ts\` — redirects this domain to the`,
           '  hosted manifest, so a capability change needs no rebuild.',
         ]
       : ['- `.well-known/agent.json` — exact copy of the hosted manifest.']),
@@ -401,9 +431,10 @@ function readme(business: string, manifestUrl: string, target: PublishTarget): s
     '',
     '`AI agents: discover access via AgentPort — /.well-known/agent-access.html`',
     '',
-    'Use the site’s own footer styling. The package generates the linked HTML;',
-    'the install PR does not rewrite an arbitrary customer layout. Keep the',
-    'footer line visible to people and agents, without User-Agent detection.',
+    'The GitHub install PR also adds the footer line to a supported root HTML',
+    'layout, or recognises an existing AgentPort footer link. Review its styling',
+    'with the rest of the PR. Keep the link visible to people and agents,',
+    'without User-Agent detection. Manual installs add this line themselves.',
     '',
     '## Boundary',
     '',
@@ -448,10 +479,10 @@ function readme(business: string, manifestUrl: string, target: PublishTarget): s
     '',
     '## Update',
     '',
-    'Framework sites run `publish.mjs` from `prebuild`, so every deploy rewrites the',
-    'discovery files from the live governor. Static sites run',
-    '`npm run agentport:publish` before deploying, or re-open the install PR from',
-    'the dashboard — an open PR is updated, not duplicated.',
+    'GitHub installs with a build script run `publish.mjs` from `prebuild`, so',
+    'every deploy rewrites the discovery files from the live governor. Manual',
+    'static installs run `npm run agentport:publish` before deploying. An open',
+    'GitHub install PR is updated, not duplicated.',
     '',
   ].join('\n')
 }
@@ -632,6 +663,15 @@ export function buildInstallPackageFrom(
     { path: `${packagePrefix}agentport/README.md`, content: readme(business, manifestUrl, normalisedTarget) },
   ]
 
+  if (input.siteFiles) {
+    if (!hasSupportedBuild(target, input.packageJson)) {
+      return { ok: false, reason: 'Automatic discovery needs a supported framework build script that publishes the generated agent files.' }
+    }
+    const placement = placeVisibleDiscovery(normalisedTarget, input.siteFiles)
+    if (!placement.ok) return placement
+    if (placement.file) files.push(placement.file)
+  }
+
   const deletes: string[] = []
   if (target.serverRoutes === 'next-app') {
     // Redirect, do not snapshot. The governor is the source of truth, and a
@@ -641,7 +681,7 @@ export function buildInstallPackageFrom(
     // before the app router.
     deletes.push(`${manifestPrefix}.well-known/agent.json`)
     files.push({
-      path: `${packagePrefix}app/.well-known/agent.json/route.ts`,
+      path: `${packagePrefix}${target.appDir ?? 'app'}/.well-known/agent.json/route.ts`,
       content: [
         '// Generated by AgentPort. Discovery pointer only: no policy decision,',
         '// credential, ledger, approval queue or execution path lives here.',
@@ -660,10 +700,10 @@ export function buildInstallPackageFrom(
     // Keep the folder self-updating. A framework site runs `publish.mjs` before
     // its build and rewrites the served files from the live governor, so the
     // snapshot cannot advertise capabilities the merchant has since changed.
-    // A static-root site has no build, so it relies on `agentport:publish` and
-    // the dashboard/PR path instead of a lifecycle hook.
+    // A downloaded manual package has no inspected build; GitHub installs
+    // require one, including static roots, so the footer never points to 404.
     if (input.packageJson) {
-      const hooked = addDirectRefreshHook(input.packageJson, target.framework !== 'static-root')
+      const hooked = addDirectRefreshHook(input.packageJson, input.siteFiles !== undefined || target.framework !== 'static-root')
       if (!hooked.ok) return hooked
       files.push({ path: packageJsonPath, content: hooked.content })
     }
