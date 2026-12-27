@@ -90,6 +90,26 @@ const capDescription = (cap) =>
   typeof cap.description === 'string' && cap.description.trim() !== ''
     ? cap.description.trim()
     : [cap.method, cap.path].filter(Boolean).join(' ') || 'No description.'
+const publicGetUrl = (cap) => {
+  const interaction = cap?.interaction
+  if (interaction?.kind !== 'direct_get' || interaction?.method !== 'GET') return null
+  const endpoint = interaction.endpoint
+  if (typeof endpoint !== 'string') return null
+  try {
+    const url = new URL(endpoint)
+    if (url.protocol !== 'https:' && url.hostname !== 'localhost') return null
+    const bases = [config.workerUrl, live.discoveryBaseUrl].filter(Boolean)
+    return bases.some((base) => endpoint.startsWith(trimSlash(base) + '/.well-known/agent/public/'))
+      ? endpoint : null
+  } catch {
+    return null
+  }
+}
+for (const cap of publicCaps) {
+  if (cap?.interaction?.kind === 'direct_get' && publicGetUrl(cap) === null) {
+    fail('public GET endpoint is missing or outside the selected governor/discovery origin: ' + cap.name)
+  }
+}
 
 const siteUrl = trimSlash(config.siteUrl)
 const guideDir = String(config.agentGuidesDir || 'agent').replace(/^\\/+|\\/+$/g, '')
@@ -125,8 +145,11 @@ if (config.manifestSha256 !== digest || config.business !== business) {
 
 const publicCapItems = publicCaps.length === 0
   ? ['  <li>None are auto-issued. Ask the business for a scoped grant.</li>']
-  : publicCaps.map((cap) =>
-    \`  <li><code>\${esc(cap.name)}</code> — \${esc(capDescription(cap))}</li>\`)
+  : publicCaps.map((cap) => {
+    const endpoint = publicGetUrl(cap)
+    return '  <li><code>' + esc(cap.name) + '</code> — ' + esc(capDescription(cap)) +
+      (endpoint ? ' · <a href="' + esc(endpoint) + '">GET public response</a>' : '') + '</li>'
+  })
 
 const guideItems = [
   \`  <li><a href="\${esc(guideUrl('custom.md'))}">Custom agent guide</a></li>\`,
@@ -167,7 +190,7 @@ const html = [
   '  <p>Agents discover the capability set, then call the hosted Agent Port governor. The governor authorises every call, executes it, and records the decision. This page is static and makes no policy decision.</p>',
   '',
   '  <h2>Connect an assistant</h2>',
-  '  <p>Send your assistant this page or the guide below. It can read the manifest and request a short-lived, capability-scoped credential. The assistant cannot grant itself permissions.</p>',
+  '  <p>Read the live manifest for current capabilities. A tool that only fetches URLs can open the public GET links below. Other calls need the access and approval described by the hosted governor; a self-declared agent name does not verify a platform.</p>',
   '  <ul>',
   ...guideItems,
   '  </ul>',
@@ -240,7 +263,8 @@ const authLines = tokenUrl === ''
 
 const publicLines = publicCaps.length === 0
   ? ['- None are auto-issued. Ask the business for a scoped grant.']
-  : publicCaps.map((cap) => '- ' + cap.name + ': ' + capDescription(cap))
+  : publicCaps.map((cap) => '- ' + cap.name + ': ' + capDescription(cap) +
+    (publicGetUrl(cap) ? ' — GET ' + publicGetUrl(cap) : ''))
 
 const contactLines = [
   ...(docsUrl ? ['- Documentation: ' + docsUrl] : []),
@@ -257,7 +281,7 @@ const llmsBlock = [
   '',
   '## Canonical discovery',
   '- Manifest: ' + manifestUrl,
-  '- Human and agent access page: ' + accessUrl,
+  '- Agent-facing access HTML: ' + accessUrl,
   '- Full context: ' + llmsFullUrl,
   '',
   '## Connect an agent',
@@ -360,6 +384,10 @@ const customGuide = [
   '- Manifest: ' + manifestUrl,
   '- Access page: ' + accessUrl,
   '- Full context: ' + llmsFullUrl,
+  '',
+  '## Public reads for URL-only tools',
+  ...publicLines,
+  'A public GET link can be fetched without a grant. It does not prove which assistant made the request.',
   '',
   '## 1. Get a scoped credential',
   tokenUrl === ''
@@ -627,6 +655,9 @@ if (llmsText !== null) {
   check(llmsText.includes(guideDir + '/custom.md'), 'llms.txt does not link the custom agent guide')
   for (const cap of publicCaps) {
     check(boundary(cap.name).test(llmsText), 'llms.txt does not name public capability ' + cap.name)
+    if (cap.interaction?.kind === 'direct_get' && cap.interaction?.method === 'GET' && typeof cap.interaction.endpoint === 'string') {
+      check(llmsText.includes(cap.interaction.endpoint), 'llms.txt does not link public GET ' + cap.name)
+    }
   }
   for (const name of nonPublicNames) {
     check(!boundary(name).test(llmsText), 'llms.txt leaks non-public capability ' + name)
@@ -656,6 +687,11 @@ check(accessText !== null, 'agent-access.html is missing')
 if (accessText !== null) {
   check(accessText.includes(config.manifestUrl), 'agent-access.html does not name the canonical manifest')
   check(accessText.includes(guideDir + '/custom.md'), 'agent-access.html does not link the custom agent guide')
+  for (const cap of publicCaps) {
+    if (cap.interaction?.kind === 'direct_get' && cap.interaction?.method === 'GET' && typeof cap.interaction.endpoint === 'string') {
+      check(accessText.includes(cap.interaction.endpoint), 'agent-access.html does not link public GET ' + cap.name)
+    }
+  }
   for (const name of nonPublicNames) {
     check(!boundary(name).test(accessText), 'agent-access.html leaks non-public capability ' + name)
   }
