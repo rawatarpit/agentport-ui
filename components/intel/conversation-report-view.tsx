@@ -83,7 +83,7 @@ function readReport(report: HostedReport) {
   const electronics = gap.join(' ').match(/India estimate puts AI adoption in electronics shopping at (\d+)%/)
   const links = text('ai_ecosystem')[0]?.match(/([\d,]+) of ([\d,]+) first replies .* included a web address/)
   return {
-    category: report.industry ?? 'Your category', estimate: dailyScenario(demand),
+    category: report.industry ?? 'Your category', benchmark: demand?.title, estimate: dailyScenario(demand),
     activity: platformActivity(demand), purchase, cues, topics, tests: lines(tests), scope,
     growth, festival, health, nutrition, electronics, links, evaluation, advice: gap[0], story, adoption,
     gap, ecosystem: text('ai_ecosystem'),
@@ -245,6 +245,7 @@ export function ConversationReportView({ report, signedIn }: { report: HostedRep
     </div> }]
   }) : [
     { title: 'AI conversation volume', content: <>
+      {typeof data.benchmark === 'string' && <p className="font-medium text-ap-ink">{data.benchmark}</p>}
       {estimate && <ScenarioGraphic estimate={estimate} />}
       {activity.length > 0 && <PlatformGrid activity={activity} />}
       {!estimate && <p>Category volume is unavailable for this market.</p>}
@@ -277,7 +278,7 @@ export function ConversationReportView({ report, signedIn }: { report: HostedRep
       <h1 className="mt-3 font-ap-display text-[clamp(2rem,5vw,3.5rem)] font-semibold leading-tight tracking-tight">{category}</h1>
       {(purchase || scope || intentRows.length > 0) && <div className="mt-5 grid gap-4 border-t border-white/20 pt-5 sm:grid-cols-3">
         {purchase && <div><strong className="text-2xl tabular-nums">{purchase[2]}</strong>
-          <p className="text-sm">Historical category chats · all markets</p></div>}
+          <p className="text-sm">{typeof data.benchmark === 'string' ? data.benchmark : 'Historical category chats'} · all markets</p></div>}
         {intentRows.length > 0 && <div><strong className="text-2xl">{intentRows[0].label}</strong>
           <p className="text-sm">Most common shopping signal in the sample</p></div>}
         {scope && <div><strong className="text-2xl capitalize">{scope[1]}</strong>
