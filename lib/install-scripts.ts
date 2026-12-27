@@ -99,8 +99,10 @@ const publicGetUrl = (cap) => {
     const url = new URL(endpoint)
     if (url.protocol !== 'https:' && url.hostname !== 'localhost') return null
     const bases = [config.workerUrl, live.discoveryBaseUrl].filter(Boolean)
-    return bases.some((base) => endpoint.startsWith(trimSlash(base) + '/.well-known/agent/public/'))
-      ? endpoint : null
+    return bases.some((base) => {
+      const expected = new URL(trimSlash(base) + '/.well-known/agent/public/' + encodeURIComponent(cap.name))
+      return url.href === endpoint && url.href === expected.href
+    }) ? endpoint : null
   } catch {
     return null
   }

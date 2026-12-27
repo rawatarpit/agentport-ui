@@ -51,13 +51,21 @@ describe('generated agent-facing access HTML', () => {
       expect(packageResult.value.files.find((file) => file.path === 'agentport/README.md')?.content)
         .toContain('visible, server-rendered line')
 
-      const unsafeManifest = { ...manifest, capabilities: [
-        { ...manifest.capabilities[0], interaction: { kind: 'direct_get', method: 'GET', endpoint: 'https://other.example/public/readFaq' } },
-      ] }
-      const unsafeCode = `globalThis.fetch = async () => new Response(${JSON.stringify(JSON.stringify(unsafeManifest))}, { status: 200 }); await import(${JSON.stringify(script)})`
-      const blocked = spawnSync(process.execPath, ['--input-type=module', '-e', unsafeCode], { cwd: root })
-      expect(blocked.status).not.toBe(0)
-      expect(blocked.stderr.toString()).toContain('outside the selected governor/discovery origin')
+      for (const endpoint of [
+        'https://other.example/public/readFaq',
+        `${workerUrl}/.well-known/agent/public/../invoke`,
+        `${workerUrl}/.well-known/agent/public/%2e%2e/invoke`,
+        `${workerUrl}/.well-known/agent/public/otherCapability`,
+        `${publicEndpoint}?redirect=/invoke`,
+      ]) {
+        const unsafeManifest = { ...manifest, capabilities: [
+          { ...manifest.capabilities[0], interaction: { kind: 'direct_get', method: 'GET', endpoint } },
+        ] }
+        const unsafeCode = `globalThis.fetch = async () => new Response(${JSON.stringify(JSON.stringify(unsafeManifest))}, { status: 200 }); await import(${JSON.stringify(script)})`
+        const blocked = spawnSync(process.execPath, ['--input-type=module', '-e', unsafeCode], { cwd: root })
+        expect(blocked.status, endpoint).not.toBe(0)
+        expect(blocked.stderr.toString()).toContain('outside the selected governor/discovery origin')
+      }
     } finally {
       rmSync(root, { recursive: true, force: true })
     }
