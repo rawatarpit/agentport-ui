@@ -1,10 +1,12 @@
+import { bodyFields, type BodySchema } from '@/lib/capability-body'
+
 export type ConfigReview = {
   status: 'review'
   tier: string
   version: number
   reviewDigest: string
   policy: Record<string, unknown>
-  capabilities: { name: string; method: string; path: string; dataClass: string; autoIssue: boolean; requiresApproval: boolean }[]
+  capabilities: { name: string; method: string; path: string; dataClass: string; autoIssue: boolean; requiresApproval: boolean; input?: BodySchema }[]
   websiteUrl: string
 }
 
@@ -15,6 +17,8 @@ export function ConfigReviewPanel({ review }: { review: ConfigReview }) {
     {review.capabilities.map(cap => <div className="break-words border-t border-ink-line pt-2" key={cap.name}>
       <b>{cap.name}</b> · {cap.method} {cap.path}
       <p className="text-bone-dim">{cap.dataClass} · {cap.autoIssue ? 'Public access' : 'Scoped access'} · {cap.requiresApproval ? 'Approval required' : 'No per-route approval'}</p>
+      {cap.input && <p className="mt-1 text-bone-dim">Request fields · {bodyFields(cap.input).map(field =>
+        `${field.name} (${field.type}, ${field.required ? 'required' : 'optional'})`).join(' · ')}</p>}
     </div>)}
     <details open>
       <summary className="cursor-pointer font-medium">Policy settings</summary>

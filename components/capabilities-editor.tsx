@@ -8,6 +8,8 @@ import { Select } from '@/components/ui/select'
 import type { DataClass } from '@/lib/contracts'
 import { ConfigReviewPanel, type ConfigReview } from '@/components/config-review'
 import { capabilityPathFromInput, suggestCapabilityName } from '@/lib/capability-name'
+import { supportsBody, type BodySchema } from '@/lib/capability-body'
+import { CapabilityRequest } from '@/components/capability-request'
 
 /**
  * What agents may see.
@@ -38,6 +40,7 @@ type Cap = {
  * displays that decision, it does not re-derive it.
  */
 type ExtraCap = {
+  input?: BodySchema
   name: string
   method: string
   path: string
@@ -242,6 +245,9 @@ export function CapabilitiesEditor({
   const [customName, setCustomName] = useState(false)
   const [newName, setNewName] = useState('')
   const [newMethod, setNewMethod] = useState('GET')
+  const [newInput, setNewInput] = useState<BodySchema>()
+  const [nonOrder, setNonOrder] = useState(false)
+  const [autoIssue, setAutoIssue] = useState(false)
   const [newPath, setNewPath] = useState('')
   const [search, setSearch] = useState('')
   const [newDataClass, setNewDataClass] = useState<DataClass>('internal')
@@ -295,6 +301,9 @@ export function CapabilitiesEditor({
       setSavedAt('draft')
       setNewName('')
       setNewPath('')
+      setNewInput(undefined)
+      setNonOrder(false)
+      setAutoIssue(false)
       setCustomName(false)
       setAddOpen(false)
       if (draftOnly) {
@@ -336,6 +345,14 @@ export function CapabilitiesEditor({
   }
 
   const path = capabilityPathFromInput(newPath, websiteUrl)
+  const isRead = newMethod === 'GET' || newMethod === 'HEAD'
+  const publicRead = isRead && newDataClass === 'public' && autoIssue
+  const changeMethod = (method: string) => {
+    setNewMethod(method)
+    setAutoIssue(false)
+    setNonOrder(false)
+    if (!supportsBody(method, path ?? '')) setNewInput(undefined)
+  }
   const suggestedName = suggestCapabilityName(newMethod, path ?? '')
   const visibleRoutes = extra.filter(route =>
     [route.name, route.path, route.method].some(value => value.toLowerCase().includes(search.trim().toLowerCase())))
@@ -361,7 +378,8 @@ export function CapabilitiesEditor({
     const kind: 'read' | 'write' = newMethod === 'GET' || newMethod === 'HEAD' ? 'read' : 'write'
     const next: ExtraCap[] = [
       ...extra,
-      { name, method: newMethod, path, kind, dataClass: newDataClass, autoIssue: false, orderAmountExempt: false },
+      { name, method: newMethod, path, kind, dataClass: newDataClass, autoIssue: publicRead,
+        orderAmountExempt: !isRead && nonOrder, input: supportsBody(newMethod, path) ? newInput : undefined },
     ]
     await commit(next, draftOnly)
   }
@@ -487,7 +505,7 @@ export function CapabilitiesEditor({
             <div className="mb-4 flex flex-wrap gap-2">
               {['GET', 'POST'].map(method => <button key={method} type="button" aria-pressed={newMethod === method}
                 className={newMethod === method ? 'btn btn-primary btn-sm' : 'btn btn-sm'}
-                onClick={() => setNewMethod(method)}>{method === 'GET' ? 'Read information' : 'Submit an action'}</button>)}
+                onClick={() => changeMethod(method)}>{method === 'GET' ? 'Read information' : 'Submit an action'}</button>)}
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="flex flex-col gap-1 text-[11px] text-bone-faint sm:col-span-2">
@@ -495,7 +513,11 @@ export function CapabilitiesEditor({
                 <input
                   className="input font-mono text-[12px]"
                   value={newPath}
-                  onChange={(e) => { setNewPath(e.target.value); setAddError(null) }}
+                  onChange={(e) => {
+                    setNewPath(e.target.value)
+                    if (!supportsBody(newMethod, e.target.value)) setNewInput(undefined)
+                    setAddError(null)
+                  }}
                   placeholder={newMethod === 'GET' ? '/products' : '/contact/api'}
                 />
                 {websiteUrl && <span className="break-all">{websiteUrl}</span>}
@@ -514,7 +536,7 @@ export function CapabilitiesEditor({
                 <span className="label">Method</span>
                 <Select
                   value={newMethod}
-                  onChange={setNewMethod}
+                  onChange={changeMethod}
                   ariaLabel="Method"
                   options={['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'].map((m) => ({
                     value: m,
@@ -526,7 +548,7 @@ export function CapabilitiesEditor({
                 <span className="label">Data class</span>
                 <Select
                   value={newDataClass}
-                  onChange={(value) => setNewDataClass(value as DataClass)}
+                  onChange={(value) => { setNewDataClass(value as DataClass); setAutoIssue(false) }}
                   ariaLabel="Data class"
                   options={DATA_CLASSES.map((value) => ({ value, label: value }))}
                 />
@@ -535,6 +557,16 @@ export function CapabilitiesEditor({
                 </span>
               </label>
             </div>
+            {isRead && newDataClass === 'public' && <label className="mt-3 flex items-center gap-2 text-sm">
+              <input type="checkbox" checked={autoIssue} onChange={event => setAutoIssue(event.target.checked)} />
+              Allow agents to request a token for this public read
+            </label>}
+            {!isRead && <label className="mt-3 flex items-start gap-2 text-sm">
+              <input type="checkbox" className="mt-1" checked={nonOrder} onChange={event => setNonOrder(event.target.checked)} />
+              <span>Non-order action <span className="block text-xs text-bone-dim">For contact forms and similar requests without an order amount. Approval is still required.</span></span>
+            </label>}
+            <CapabilityRequest method={newMethod} path={path ?? ''} input={newInput} onChange={setNewInput}
+              disabled={applying || saving} autoIssue={publicRead} requiresApproval={!isRead} />
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <button type="button" className="btn btn-primary btn-sm" disabled={applying || !loaded || loadError}
                 onClick={() => void addCapability(true)}>Save draft</button>
@@ -595,6 +627,12 @@ export function CapabilitiesEditor({
                       </button>
                     </div>
                   </div>
+                  <details className="mt-3">
+                    <summary className="cursor-pointer text-sm font-medium">Request body and authorization{e.input ? ` · ${Object.keys(e.input.properties).length} fields` : ''}</summary>
+                    <CapabilityRequest method={e.method} path={e.path} input={e.input}
+                      onChange={input => updateExtra(key, { input })} disabled={!canManage || applying || saving}
+                      autoIssue={e.autoIssue} requiresApproval={e.kind === 'write' && !e.allowUnattended} />
+                  </details>
                   <div className="mt-3 flex flex-wrap items-end gap-4">
                     <label className="flex flex-col gap-1 text-[11px] text-bone-faint">
                       <span className="label">Data class</span>

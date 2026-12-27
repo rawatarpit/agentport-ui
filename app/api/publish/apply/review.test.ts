@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { POST } from './route'
 
-const state = vi.hoisted(() => ({ path: '/api/orders', fail: false, rpc: vi.fn() }))
+const state = vi.hoisted(() => ({ path: '/api/orders', fail: false, rpc: vi.fn(), previous: [] as unknown[], publicRead: false }))
 vi.mock('@/lib/request-guard', () => ({ guardStateChange: () => null }))
 vi.mock('@/lib/tenant', () => ({ resolveCallerRole: () => ({ tenantId: 'shop', role: 'owner' }) }))
 vi.mock('@/lib/tenant-server', () => ({ readSelectedTenantId: () => 'shop' }))
@@ -13,12 +13,16 @@ vi.mock('@/lib/supabase/server', () => ({ createClient: () => ({
   }) }) }) }),
 }) }))
 vi.mock('@/lib/supabase/admin', () => ({ createAdminClient: () => ({
-  from: () => ({ select: () => ({ eq: () => ({ order: () => ({ limit: async () => ({ data: [] }) }) }) }) }),
+  from: () => ({ select: () => ({ eq: () => ({ order: () => ({ limit: async () => ({ data: state.previous }) }) }) }) }),
 }) }))
 vi.mock('@/lib/durable-store', () => ({ getDraftDb: async (_tenant: string, section: string) => {
   if (state.fail) throw new Error('unavailable')
   if (section === 'setup') return { payload: { ceilingMinor: 25000, hardCeilingMinor: 100000, alwaysAsk: true, forbidRefunds: true } }
-  if (section === 'capabilities') return { payload: { hidden: {}, extra: [{ name: 'ordersRead', method: 'GET', kind: 'read', path: state.path }] } }
+  if (section === 'capabilities') {
+    const extra = [{ name: 'ordersRead', method: 'GET', kind: 'read', path: state.path }]
+    const publicRead = { name: 'getDocs', method: 'GET', kind: 'read', path: '/docs', dataClass: 'public', autoIssue: true }
+    return { payload: { hidden: {}, extra: state.publicRead ? [...extra, publicRead] : extra } }
+  }
   return null
 } }))
 
@@ -27,6 +31,22 @@ const submit = (body: object) => POST(new Request('https://console.example/api/p
 }))
 
 describe('reviewed configuration', () => {
+  it('requires the business name for a new auto-issued public read on an active workspace', async () => {
+    state.rpc.mockClear()
+    const current = await (await submit({ preview: true })).json()
+    state.previous = [current]
+    state.publicRead = true
+    try {
+      const preview = await (await submit({ preview: true })).json()
+      expect(preview.tier).toBe('typed')
+      expect((await submit({ confirm: true, reviewDigest: preview.reviewDigest })).status).toBe(403)
+      expect(state.rpc).not.toHaveBeenCalled()
+    } finally {
+      state.previous = []
+      state.publicRead = false
+    }
+  })
+
   it('previews without writing and refuses a changed draft, missing approval or unavailable rules', async () => {
     const preview = await (await submit({ preview: true })).json()
     expect(preview.capabilities[0].path).toBe('/api/orders')

@@ -7,6 +7,7 @@ import {
   compileLiveFrom,
   validateCapabilities,
   type Compiled,
+  type ValidatedCapability,
 } from '@/lib/golive'
 import { isSafeRepoPath } from '@/lib/repo-path'
 import { normaliseOptionalUrl, type OnboardingProfile } from '@/lib/onboarding'
@@ -333,15 +334,7 @@ function addDirectRefreshHook(
 
 function capabilityDetails(compiled: Compiled, drafts: InstallPackageInput['drafts']) {
   const policy = compiled.policy
-  let extra: Array<{
-    name: string
-    method: string
-    path: string
-    kind: 'read' | 'write'
-    dataClass: DataClass
-    autoIssue: boolean
-    allowUnattended?: boolean
-  }> = []
+  let extra: ValidatedCapability[] = []
   if (drafts.capabilities) {
     const validated = validateCapabilities(drafts.capabilities)
     if (validated.ok) extra = validated.value.extra ?? []
@@ -368,11 +361,8 @@ function capabilityDetails(compiled: Compiled, drafts: InstallPackageInput['draf
         dataClass,
         requiresApproval: (policy.alwaysRequireApproval ?? []).includes(cap.name),
         autoIssue: mapped?.autoIssue === true,
-        // The static package has no per-capability input schema. `hiddenFields`
-        // is a redaction list, not an input shape, and renaming it to `input`
-        // would tell agents the wrong thing. The hosted manifest carries the
-        // authoritative shape; `null` here means unknown, not "no input".
-        input: null,
+        // The hosted manifest is authoritative. Null means the shape is unknown.
+        input: mapped?.input ?? null,
       }
     })
 }

@@ -6,6 +6,7 @@ import { getDraftDb } from '@/lib/durable-store'
 import { contentDigest, tierForChange } from '@/lib/publish'
 import { guardStateChange } from '@/lib/request-guard'
 import { isCapabilityPath } from '@/lib/capability-name'
+import type { BodySchema } from '@/lib/capability-body'
 import { resolveCallerRole } from '@/lib/tenant'
 import { readSelectedTenantId, tenantRefusalResponse } from '@/lib/tenant-server'
 
@@ -13,6 +14,7 @@ export const dynamic = 'force-dynamic'
 
 type Caps = Array<{ name: string }>
 type ConfigCap = {
+  input?: BodySchema
   name: string
   method: string
   path: string
@@ -160,6 +162,7 @@ export async function POST(req: Request) {
       // route to run unattended. Reads never need approval.
       requiresApproval: e.kind === 'write' && e.allowUnattended !== true,
       autoIssue: e.autoIssue,
+      ...(e.input ? { input: e.input } : {}),
     }))
   }
 

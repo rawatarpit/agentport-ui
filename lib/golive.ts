@@ -1,5 +1,6 @@
 import type { DataClass, Policy } from '@/lib/contracts'
 import { isCapabilityPath } from '@/lib/capability-name'
+import { supportsBody, validBodySchema, type BodySchema } from '@/lib/capability-body'
 
 /**
  * Drafts in, signed live config out.
@@ -79,10 +80,12 @@ export type CapabilitiesDraft = {
      * validation refuses every other combination rather than trusting the UI.
      */
     autoIssue?: boolean
+    input?: BodySchema
   }>
 }
 
 export type ValidatedCapability = {
+  input?: BodySchema
   name: string
   method: string
   path: string
@@ -190,6 +193,10 @@ export function validateCapabilities(p: unknown): { ok: true; value: ValidatedCa
         // GET and HEAD are the only methods that can be read-only.
         const kind = r.method === 'GET' || r.method === 'HEAD' ? 'read' : 'write'
         const autoIssue = r.autoIssue === true
+        if (r.input !== undefined && (!supportsBody(r.method, r.path) || !validBodySchema(r.input))) {
+          errors.push(`"${r.name}" needs a valid request body schema on a static POST, PUT or PATCH route.`)
+          continue
+        }
         if (r.orderAmountExempt === true && kind !== 'write') {
           errors.push(`"${r.name}" cannot mark a read as a non-order write.`)
           continue
@@ -221,6 +228,7 @@ export function validateCapabilities(p: unknown): { ok: true; value: ValidatedCa
           orderAmountExempt: kind === 'write' && r.orderAmountExempt === true,
           dataClass: dataClass as DataClass,
           autoIssue,
+          ...(r.input ? { input: r.input } : {}),
         })
       }
     }

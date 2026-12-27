@@ -35,6 +35,7 @@ type CapBlueprint = {
   dataClass?: string
   requiresApproval?: boolean
   autoIssue?: boolean
+  input?: unknown
 }
 type Caps = CapBlueprint[]
 type Policy = Record<string, unknown>
@@ -48,6 +49,7 @@ function blueprint(c: CapBlueprint): string {
     c.dataClass ?? '',
     c.requiresApproval === true,
     c.autoIssue === true,
+    c.input ?? null,
   ])
 }
 
@@ -79,9 +81,9 @@ export function tierForChange(
   if (!prev) return 'typed'
   const prevNames = new Set(prev.capabilities.map((c) => c.name))
   const nextNames = new Set(next.capabilities.map((c) => c.name))
-  // Added capabilities: any write (or unknown) addition widens.
+  // A newly exposed public read can issue credentials without a human grant.
   for (const c of next.capabilities) {
-    if (!prevNames.has(c.name) && kindOf(c.name) !== 'read') return 'typed'
+    if (!prevNames.has(c.name) && (c.autoIssue || kindOf(c.name) !== 'read')) return 'typed'
   }
   // A capability that keeps its name can still widen. Promoting a public read
   // to auto-issue, turning a GET into a POST, repointing a path, dropping
