@@ -497,6 +497,7 @@ import { fileURLToPath } from 'node:url'
 const here = dirname(fileURLToPath(import.meta.url))
 const packageRoot = dirname(here)
 const config = JSON.parse(readFileSync(join(here, 'config.json'), 'utf8'))
+const appDir = config.appDir === 'src/app' ? 'src/app' : 'app'
 const target = config.publishDir === '.' ? packageRoot : join(packageRoot, config.publishDir)
 const at = (rel) => join(target, rel)
 const localOnly = process.argv.includes('--local')
@@ -595,8 +596,9 @@ if (live !== null) {
 
 let servedText = null
 if (localOnly && config.manifestMode === 'redirect') {
-  const route = readSource('app/.well-known/agent.json/route.ts')
-  check(route !== null, 'no redirect route found at app/.well-known/agent.json/route.ts')
+  const routePath = join(appDir, '.well-known/agent.json/route.ts')
+  const route = readSource(routePath)
+  check(route !== null, 'no redirect route found at ' + routePath)
   if (route !== null) {
     check(route.includes(config.manifestUrl), 'redirect route does not point at the canonical manifest')
   }
@@ -744,12 +746,12 @@ if (localOnly) {
   check(aiPlugin.status === 404, 'ai-plugin.json must return 404; it is deprecated and not an Agent Port artifact')
 }
 
-const robotsSource = readSource('app/robots.ts')
+const robotsSource = readSource(join(appDir, 'robots.ts'))
 if (robotsSource !== null) {
-  check(robotsSource.includes('GPTBot'), 'app/robots.ts does not name GPTBot')
-  check(robotsSource.includes('ClaudeBot'), 'app/robots.ts does not name ClaudeBot')
+  check(robotsSource.includes('GPTBot'), appDir + '/robots.ts does not name GPTBot')
+  check(robotsSource.includes('ClaudeBot'), appDir + '/robots.ts does not name ClaudeBot')
 } else {
-  warn('app/robots.ts was not found; add AI crawler rules for this framework')
+  warn(appDir + '/robots.ts was not found; add AI crawler rules for this framework')
 }
 if (!localOnly) {
   const robotsText = await getText(new URL('/robots.txt', siteUrl).toString())
@@ -758,12 +760,12 @@ if (!localOnly) {
     check(robotsText.includes('Disallow: /internal'), 'robots.txt does not disallow /internal')
     check(robotsText.includes('Sitemap:'), 'robots.txt does not name the sitemap')
     if (!robotsText.includes('GPTBot')) {
-      warn('live robots.txt does not name AI crawlers yet; deploy app/robots.ts')
+      warn('live robots.txt does not name AI crawlers yet; deploy ' + appDir + '/robots.ts')
     }
   }
 }
 
-const layoutSource = readSource('app/layout.tsx') ?? readSource('src/app/layout.tsx')
+const layoutSource = readSource(join(appDir, 'layout.tsx')) ?? readSource(join(appDir, 'layout.jsx'))
 if (layoutSource !== null) {
   if (layoutSource.includes('data-agentport-discovery')) {
     check(layoutSource.includes('/.well-known/agent-access.html'), 'root layout footer does not link the agent access HTML')

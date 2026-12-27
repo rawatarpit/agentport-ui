@@ -642,6 +642,7 @@ export function buildInstallPackageFrom(
     // reads this flag and removes any build-time snapshot instead of writing
     // one, so the served copy cannot drift from the governor.
     ...(target.serverRoutes === 'next-app' ? { manifestMode: 'redirect' } : {}),
+    ...(target.appDir ? { appDir: target.appDir } : {}),
     packageRoot: root === '' ? '.' : root,
     publishDir: dir,
     issuedAt: now.toISOString(),

@@ -1,3 +1,8 @@
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { buildInstallPackageFrom, detectPublishTarget } from '@/lib/install-package'
 
@@ -55,6 +60,40 @@ describe('visible discovery in install pull requests', () => {
     expect(result.value.files.find((file) => file.path === 'src/app/layout.tsx')?.content)
       .toContain('data-agentport-discovery')
     expect(result.value.files.some((file) => file.path === 'src/app/.well-known/agent.json/route.ts')).toBe(true)
+    expect(result.value.config.appDir).toBe('src/app')
+    expect(result.value.files.find((file) => file.path === 'agentport/verify.mjs')?.content)
+      .toContain("const routePath = join(appDir, '.well-known/agent.json/route.ts')")
+  })
+
+  it('publishes and locally verifies a src/app install against its generated redirect', () => {
+    const target = detectPublishTarget(['next.config.mjs', 'src/app/layout.tsx'])
+    const result = buildInstallPackageFrom({
+      ...base, publishTarget: target,
+      siteFiles: [{ path: 'src/app/layout.tsx', content: '<html>\n  <body>\n    {children}\n  </body>\n</html>' }],
+    })
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    const root = mkdtempSync(join(tmpdir(), 'agentport-src-app-'))
+    try {
+      for (const file of result.value.files) {
+        const path = join(root, file.path)
+        mkdirSync(dirname(path), { recursive: true })
+        writeFileSync(path, file.content)
+      }
+      const workerUrl = 'https://governor.example/t/shop-1'
+      const manifest = {
+        version: '1.0', business: 'Shop One', baseUrl: workerUrl,
+        endpoints: { manifest: `${workerUrl}/.well-known/agent.json`, execute: `${workerUrl}/.well-known/agent/invoke` },
+        authentication: { scheme: 'bearer', autoIssue: [] }, capabilities: [],
+      }
+      const publisher = pathToFileURL(join(root, 'agentport/publish.mjs')).href
+      const verifier = pathToFileURL(join(root, 'agentport/verify.mjs')).href
+      const code = `globalThis.fetch = async () => new Response(${JSON.stringify(JSON.stringify(manifest))}, {status:200}); await import(${JSON.stringify(publisher)}); process.argv.push('--local'); await import(${JSON.stringify(verifier)});`
+      expect(execFileSync(process.execPath, ['--input-type=module', '-e', code], { cwd: root }).toString())
+        .toContain('discovery verified locally')
+    } finally {
+      rmSync(root, { recursive: true, force: true })
+    }
   })
 
   it('places the link in HTML served without JavaScript', () => {
