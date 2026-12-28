@@ -179,39 +179,32 @@ export function SetupWizard() {
     }
   }, [])
 
-  // Seed industry/sector from a signup deep link, but never overwrite a value
-  // the merchant already has or has chosen in this session.
-  useEffect(() => {
-    const rawIndustry = searchParams.get('setupIndustry') ?? searchParams.get('industry')
-    const rawSector = searchParams.get('setupSector') ?? searchParams.get('subIndustry')
-    // Old preview links carry free text. Map it into the same fixed vocabulary
-    // the metadata route accepts; an option outside the Select is not a value.
-    const industry = rawIndustry ? setupIndustryValue(rawIndustry, rawSector) : ''
-    const sector = rawSector ? setupSectorValue(rawIndustry, rawSector) : ''
-    if (industry && !m.industry) setM({ industry, sector: m.sector })
-    if (sector && !m.sector) setM({ industry: m.industry, sector })
-  }, [searchParams, m.industry, m.sector])
-
-  // Load existing tenant metadata (industry/sector) if already set. A stored
-  // value wins over a deep-link seed; an empty stored value leaves the seed in
-  // place so signup context survives registration.
+  const [editingProfile, setEditingProfile] = useState(false)
+  const [storedProfile, setStoredProfile] = useState<TenantMeta>(DEFAULT_META)
+  const [profileError, setProfileError] = useState<string | null>(null)
   useEffect(() => {
     let live = true
+    const rawIndustry = searchParams.get('setupIndustry') ?? searchParams.get('industry')
+    const rawSector = searchParams.get('setupSector') ?? searchParams.get('subIndustry')
+    const industry = rawIndustry ? setupIndustryValue(rawIndustry, rawSector) : ''
+    const sector = rawSector || rawIndustry ? setupSectorValue(rawIndustry, rawSector) : ''
     fetch('/api/tenant-metadata')
-      .then((r) => r.json())
+      .then(r => r.json())
       .then((body: { status?: string; industry?: string | null; sector?: string | null }) => {
-        if (!live || body.status !== 'ok') return
-        if (body.industry) setM((prev) => ({ ...prev, industry: body.industry as string }))
-        if (body.sector) setM((prev) => ({ ...prev, sector: body.sector as string }))
+        if (!live) return
+        if (body.status !== 'ok') throw new Error()
+        const stored = { industry: body.industry ?? '', sector: body.sector ?? '' }
+        const profile = { industry: stored.industry || industry, sector: stored.sector || sector }
+        setStoredProfile(stored)
+        setM(profile)
+        if (profile.industry && profile.sector) setStep(1)
         setMetaLoaded(true)
       })
       .catch(() => {
-        if (live) setMetaLoaded(true) // treat load failure as "no existing meta"
+        if (live) setProfileError('Could not load your business profile. Reload to try again.')
       })
-    return () => {
-      live = false
-    }
-  }, [])
+    return () => { live = false }
+  }, [searchParams])
 
   // The public preview cannot write. Once a tenant exists, carry its answers
   // into the one durable place already approved for a whole profile: the
@@ -258,6 +251,7 @@ export function SetupWizard() {
 
   const saveMeta = async () => {
     if (!m.industry.trim() || !m.sector.trim()) return
+    setProfileError(null)
     setMetaSaving(true)
     try {
       const res = await fetch('/api/tenant-metadata', {
@@ -267,8 +261,11 @@ export function SetupWizard() {
       })
       const body = (await res.json()) as { status: string; reason?: string }
       if (body.status !== 'ok') throw new Error(body.reason ?? 'Save refused.')
+      setStoredProfile(m)
+      setEditingProfile(false)
+      setStep(step === 1 && !editingProfile ? 2 : 1)
     } catch (e) {
-      setSaveError(e instanceof Error ? e.message : 'Save refused.')
+      setProfileError(e instanceof Error ? e.message : 'Save refused.')
     } finally {
       setMetaSaving(false)
     }
@@ -297,6 +294,8 @@ export function SetupWizard() {
     }
   }
 
+  if (!metaLoaded) return <p role="status">{profileError ?? 'Loading business profile…'}</p>
+  const profileChanged = m.industry !== storedProfile.industry || m.sector !== storedProfile.sector
   const metaReady = m.industry.trim().length > 0 && m.sector.trim().length > 0
 
   return (
@@ -304,11 +303,11 @@ export function SetupWizard() {
       <ol className="flex flex-wrap gap-2" aria-label="Progress">
         {(
           [
-            'industry',
-            'sector',
+            'profile',
             ...STEPS.map((s) => s.key),
             'approval',
             'forbidden',
+            'review',
           ] as string[]
         ).map((k, i) => (
           <li key={k}>
@@ -325,7 +324,17 @@ export function SetupWizard() {
         ))}
       </ol>
 
-      {step === 0 && (
+      {profileError && <p role="alert" className="text-rust">{profileError}</p>}
+      {step === 1 && !editingProfile && (
+        <div className="panel flex flex-wrap items-center justify-between gap-3 p-5">
+          <div>
+            <p className="label">{profileChanged ? 'From your industry report' : 'Business profile'}</p>
+            <p>{INDUSTRY_OPTIONS.find(option => option.value === m.industry)?.label} · {SECTOR_OPTIONS.find(option => option.value === m.sector)?.label}</p>
+          </div>
+          <button type="button" className="btn" disabled={metaSaving} onClick={() => setEditingProfile(true)}>Edit profile</button>
+        </div>
+      )}
+      {(step === 0 || editingProfile) && (
         <div className="panel p-6">
           <h3 className="font-display text-2xl text-bone">What industry are you in?</h3>
           <p className="mt-2 text-[13px] leading-relaxed text-bone-dim">
@@ -394,7 +403,7 @@ export function SetupWizard() {
         </div>
       )}
 
-      {step >= 1 && step < STEPS.length + 1 && (
+      {!editingProfile && step >= 1 && step < STEPS.length + 1 && (
         <div className="panel p-6">
           <h3 className="font-display text-2xl text-bone">{STEPS[step - 1]!.question}</h3>
           <p className="mt-2 text-[13px] leading-relaxed text-bone-dim">{STEPS[step - 1]!.help}</p>
@@ -412,7 +421,7 @@ export function SetupWizard() {
         </div>
       )}
 
-      {step === 1 && hardTooLow && (
+      {step === 2 && hardTooLow && (
         <div className="panel border-rust/40 p-5" role="alert">
           <p className="font-mono text-[11px] uppercase tracking-widest text-rust">That can never be reached</p>
           <p className="mt-2 text-[13px] leading-relaxed text-bone-dim">
@@ -423,7 +432,7 @@ export function SetupWizard() {
         </div>
       )}
 
-      {step === 2 && (
+      {step === 3 && (
         <div className="panel p-6">
           <h3 className="font-display text-2xl text-bone">Should any action always wait for you?</h3>
           <p className="mt-2 text-[13px] leading-relaxed text-bone-dim">
@@ -447,7 +456,7 @@ export function SetupWizard() {
         </div>
       )}
 
-      {step === 3 && (
+      {step === 4 && (
         <div className="panel p-6">
           <h3 className="font-display text-2xl text-bone">Is there anything no agent may ever do?</h3>
           <p className="mt-2 text-[13px] leading-relaxed text-bone-dim">
@@ -533,21 +542,28 @@ export function SetupWizard() {
         </div>
       )}
 
-      <div className="flex gap-2">
+      {step > 0 && !editingProfile && <div className="flex gap-2">
         <button
           type="button"
           className="btn"
-          onClick={() => setStep(Math.max(0, step - 1))}
-          disabled={step === 0}
+          onClick={() => setStep(Math.max(1, step - 1))}
+          disabled={step === 1 || metaSaving}
         >
           Back
         </button>
         {step < STEPS.length + 3 && (
-          <button type="button" className="btn btn-primary" onClick={() => setStep(step + 1)}>
-            {step === STEPS.length + 2 ? 'Finish' : 'Next'}
+          <button type="button" className="btn btn-primary" disabled={metaSaving || (step === 2 && !ready)}
+            onClick={async () => {
+              if (step === 1 && profileChanged) {
+                await saveMeta()
+                return
+              }
+              setStep(step + 1)
+            }}>
+            {step === 1 && profileChanged ? 'Save profile and continue' : step === STEPS.length + 2 ? 'Review' : 'Next'}
           </button>
         )}
-      </div>
+      </div>}
     </div>
   )
 }

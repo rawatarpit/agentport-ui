@@ -11,6 +11,7 @@ import { capabilityPathFromInput, suggestCapabilityName } from '@/lib/capability
 import { supportsBody, type BodySchema } from '@/lib/capability-body'
 import { CapabilityRequest } from '@/components/capability-request'
 import { BackendToken, WorkspaceTokens } from '@/components/backend-token'
+import { AgentAccess } from '@/components/agent-access'
 import type { TokenBinding } from '@/lib/backend-token'
 
 /**
@@ -434,6 +435,7 @@ export function CapabilitiesEditor({
           </button>
         </div>
       </div>
+      {canManage && <AgentAccess key={appliedVersion} />}
       {canManage && <WorkspaceTokens bindings={bindings} setBindings={setBindings} disabled={saving || applying}
         busy={revoking} setBusy={setRevoking}
         onRevoke={() => {

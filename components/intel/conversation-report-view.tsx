@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { setupIndustryValue, setupSectorValue } from '@/lib/intelligence/sectors'
 import type { HostedReport, HostedReportSection } from '@/lib/intelligence/types'
 
 type DailyScenario = { value: number; lower: number; upper: number; unit: 'prompts_per_day'; platform: string; geography: string; asOf: string; confidence: 'low' | 'medium' | 'high' }
@@ -216,6 +217,9 @@ function DecisionGuide({ data }: { data: ReturnType<typeof readReport> }) {
 export function ConversationReportView({ report, signedIn }: { report: HostedReport; signedIn?: boolean }) {
   const data = readReport(report)
   const { category, purchase, cues, topics, tests, scope, estimate, activity } = data
+  const setup = report.industry
+    ? '/setup?' + new URLSearchParams({ setupIndustry: setupIndustryValue(report.industry), setupSector: setupSectorValue(report.industry) })
+    : '/setup'
   const intentRows = cues ? [
     { label: 'Recommendations', value: count(cues[4]) },
     { label: 'Comparisons', value: count(cues[3]) },
@@ -292,7 +296,7 @@ export function ConversationReportView({ report, signedIn }: { report: HostedRep
         {content}
       </section>)}
       {signedIn !== undefined && <div className="flex justify-center pt-6 print:hidden">
-        <Link href={signedIn ? '/setup' : '/signup?next=%2Fsetup'} className="ap-btn ap-btn-primary">
+        <Link href={signedIn ? setup : '/signup?next=' + encodeURIComponent(setup)} className="ap-btn ap-btn-primary">
           {signedIn ? 'Continue to setup' : 'Create an account to get started'}
         </Link>
       </div>}

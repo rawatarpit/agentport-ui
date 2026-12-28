@@ -53,6 +53,7 @@ export const RATE_LIMITS = {
   'tenant-metadata:write': { limit: 30, windowMs: 60_000 },
   'storage:write': { limit: 10, windowMs: 60_000 },
   'backend-token:write': { limit: 10, windowMs: 60_000 },
+  'agent-access:write': { limit: 10, windowMs: 60_000 },
   'research:saved-reports:write': { limit: 30, windowMs: 60_000 },
   'intelligence:run': { limit: 10, windowMs: 60_000 },
   'intelligence:public-research': { limit: 10, windowMs: 60_000 },

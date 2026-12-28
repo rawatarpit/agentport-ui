@@ -205,7 +205,7 @@ export function HostedReportRunner({
     setRevokeMessage(null)
     setRevokeUnconfirmed(false)
     try {
-      const res = await fetch('/api/intelligence/public/session', { method: 'DELETE' })
+      const res = await fetch('/api/intelligence/public/sessions', { method: 'DELETE' })
       const body = (await res.json().catch(() => ({}))) as SessionResponse
       if (!res.ok || body.status !== 'ok') {
         setRevokeMessage(

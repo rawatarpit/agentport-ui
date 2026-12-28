@@ -5,11 +5,11 @@ import { normalizeHostedCompletedReport } from '@/lib/hosted-intelligence/adapte
 
 vi.mock('server-only', () => ({}))
 
-function renderBrief(sections: { id: string; title: string; claims: { text: string }[] }[], signedIn?: boolean) {
+function renderBrief(sections: { id: string; title: string; claims: { text: string }[] }[], signedIn?: boolean, industry = 'Supplements') {
   const normalized = normalizeHostedCompletedReport({
     requestId: '11111111-1111-4111-8111-111111111111',
     status: 'completed',
-    report: { industry: 'Supplements', geography: 'India', sections },
+    report: { industry, geography: 'India', sections },
   })
   if (!normalized) throw new Error('Invalid public report')
   return renderToStaticMarkup(<ConversationReportView report={normalized.report} signedIn={signedIn} />)
@@ -55,8 +55,9 @@ describe('industry infographic', () => {
 
   it('links the public brief to signup and an active workspace to setup', () => {
     const sections = [{ id: 'information_gap', title: 'Next step', claims: [{ text: 'Compare fares.' }] }]
-    expect(renderBrief(sections, false)).toContain('href="/signup?next=%2Fsetup"')
-    expect(renderBrief(sections, true)).toContain('href="/setup"')
+    const setup = '/setup?setupIndustry=technology&setupSector=saas'
+    expect(renderBrief(sections, false, 'SaaS/technology')).toContain('href="/signup?next=' + encodeURIComponent(setup) + '"')
+    expect(renderBrief(sections, true, 'SaaS/technology')).toContain('href="' + setup.replace('&', '&amp;') + '"')
     expect(renderBrief(sections)).not.toContain('href="/signup')
   })
 
