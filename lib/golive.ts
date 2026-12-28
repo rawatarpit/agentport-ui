@@ -1,5 +1,6 @@
 import type { DataClass, Policy } from '@/lib/contracts'
 import { isCapabilityPath } from '@/lib/capability-name'
+import { tokenId, supportsToken } from '@/lib/backend-token'
 import { supportsBody, validBodySchema, type BodySchema } from '@/lib/capability-body'
 
 /**
@@ -81,10 +82,12 @@ export type CapabilitiesDraft = {
      */
     autoIssue?: boolean
     input?: BodySchema
+    backendTokenId?: string
   }>
 }
 
 export type ValidatedCapability = {
+  backendTokenId?: string
   input?: BodySchema
   name: string
   method: string
@@ -193,6 +196,11 @@ export function validateCapabilities(p: unknown): { ok: true; value: ValidatedCa
         // GET and HEAD are the only methods that can be read-only.
         const kind = r.method === 'GET' || r.method === 'HEAD' ? 'read' : 'write'
         const autoIssue = r.autoIssue === true
+        if (r.backendTokenId !== undefined && (typeof r.backendTokenId !== 'string'
+          || !tokenId.test(r.backendTokenId) || autoIssue || !supportsToken(r.path))) {
+          errors.push(`"${r.name}" needs a scoped, fixed endpoint to use a backend token.`)
+          continue
+        }
         if (r.input !== undefined && (!supportsBody(r.method, r.path) || !validBodySchema(r.input))) {
           errors.push(`"${r.name}" needs a valid request body schema on a static POST, PUT or PATCH route.`)
           continue
@@ -229,6 +237,7 @@ export function validateCapabilities(p: unknown): { ok: true; value: ValidatedCa
           dataClass: dataClass as DataClass,
           autoIssue,
           ...(r.input ? { input: r.input } : {}),
+          ...(r.backendTokenId ? { backendTokenId: r.backendTokenId } : {}),
         })
       }
     }

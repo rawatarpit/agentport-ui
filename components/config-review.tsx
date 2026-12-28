@@ -6,7 +6,7 @@ export type ConfigReview = {
   version: number
   reviewDigest: string
   policy: Record<string, unknown>
-  capabilities: { name: string; method: string; path: string; dataClass: string; autoIssue: boolean; requiresApproval: boolean; input?: BodySchema }[]
+  capabilities: { name: string; method: string; path: string; dataClass: string; autoIssue: boolean; requiresApproval: boolean; input?: BodySchema; backendTokenId?: string }[]
   websiteUrl: string
 }
 
@@ -17,6 +17,7 @@ export function ConfigReviewPanel({ review }: { review: ConfigReview }) {
     {review.capabilities.map(cap => <div className="break-words border-t border-ink-line pt-2" key={cap.name}>
       <b>{cap.name}</b> · {cap.method} {cap.path}
       <p className="text-bone-dim">{cap.dataClass} · {cap.autoIssue ? 'Public access' : 'Scoped access'} · {cap.requiresApproval ? 'Approval required' : 'No per-route approval'}</p>
+      <p className="mt-1">Merchant API · {cap.backendTokenId ? `Bearer token · Ref ${cap.backendTokenId.slice(-8)}` : 'No backend token'}</p>
       {cap.input && <p className="mt-1 text-bone-dim">Request fields · {bodyFields(cap.input).map(field =>
         `${field.name} (${field.type}, ${field.required ? 'required' : 'optional'})`).join(' · ')}</p>}
     </div>)}

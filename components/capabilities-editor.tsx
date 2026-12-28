@@ -10,6 +10,8 @@ import { ConfigReviewPanel, type ConfigReview } from '@/components/config-review
 import { capabilityPathFromInput, suggestCapabilityName } from '@/lib/capability-name'
 import { supportsBody, type BodySchema } from '@/lib/capability-body'
 import { CapabilityRequest } from '@/components/capability-request'
+import { BackendToken, WorkspaceTokens } from '@/components/backend-token'
+import type { TokenBinding } from '@/lib/backend-token'
 
 /**
  * What agents may see.
@@ -40,6 +42,7 @@ type Cap = {
  * displays that decision, it does not re-derive it.
  */
 type ExtraCap = {
+  backendTokenId?: string
   input?: BodySchema
   name: string
   method: string
@@ -132,6 +135,7 @@ export function CapabilitiesEditor({
   // Kept in state so saving field visibility cannot silently drop the
   // merchant's mapped routes. The PUT replaces the whole draft section.
   const [extra, setExtra] = useState<ExtraCap[]>([])
+  const [bindings, setBindings] = useState<TokenBinding[] | null>(null)
   const [savedAt, setSavedAt] = useState<string | null>(null)
   const [saveError, setSaveError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
@@ -252,7 +256,9 @@ export function CapabilitiesEditor({
   const [search, setSearch] = useState('')
   const [newDataClass, setNewDataClass] = useState<DataClass>('internal')
   const [addError, setAddError] = useState<string | null>(null)
-  const [applying, setApplying] = useState(false)
+  const [publishing, setApplying] = useState(false)
+  const [revoking, setRevoking] = useState(false)
+  const applying = publishing || revoking
   const [applyMsg, setApplyMsg] = useState<string | null>(null)
   const [applyError, setApplyError] = useState<string | null>(null)
   const [typedChallenge, setTypedChallenge] = useState<ConfigReview | null>(null)
@@ -276,6 +282,7 @@ export function CapabilitiesEditor({
   }
 
   const commit = async (nextExtra: ExtraCap[], draftOnly = false) => {
+    if (applying) return
     setTypedChallenge(null)
     setTypedName('')
     if (!loaded || loadError) {
@@ -322,6 +329,7 @@ export function CapabilitiesEditor({
   }
 
   const confirmTypedApply = async () => {
+    if (applying) return
     if (!typedChallenge || (typedChallenge.tier === 'typed' && !typedName.trim())) return
     setApplying(true)
     setApplyError(null)
@@ -426,6 +434,14 @@ export function CapabilitiesEditor({
           </button>
         </div>
       </div>
+      {canManage && <WorkspaceTokens bindings={bindings} setBindings={setBindings} disabled={saving || applying}
+        busy={revoking} setBusy={setRevoking}
+        onRevoke={() => {
+          setTypedChallenge(null)
+          setTypedName('')
+          setApplyError(null)
+          setApplyMsg('Token revoked. Replace any references before reviewing the draft again.')
+        }} />}
       {saveError ? (
         <p className="text-[13px] text-rust" role="alert">{saveError}</p>
       ) : null}
@@ -602,7 +618,7 @@ export function CapabilitiesEditor({
             {visibleRoutes.length === 0 && <li className="py-4 text-sm text-bone-dim">No matching capabilities.</li>}
             {visibleRoutes.map((e) => {
               const key = `${e.method} ${e.path}`
-              const canAutoIssue = e.kind === 'read' && e.dataClass === 'public'
+              const canAutoIssue = e.kind === 'read' && e.dataClass === 'public' && !e.backendTokenId
               return (
                 <li key={key} className="py-3">
                   <div className="flex flex-wrap items-center justify-between gap-3">
@@ -629,9 +645,12 @@ export function CapabilitiesEditor({
                   </div>
                   <details className="mt-3">
                     <summary className="cursor-pointer text-sm font-medium">Request body and authorization{e.input ? ` · ${Object.keys(e.input.properties).length} fields` : ''}</summary>
-                    <CapabilityRequest method={e.method} path={e.path} input={e.input}
+                    <CapabilityRequest method={e.method} path={e.path} input={e.input} backendTokenId={e.backendTokenId}
                       onChange={input => updateExtra(key, { input })} disabled={!canManage || applying || saving}
                       autoIssue={e.autoIssue} requiresApproval={e.kind === 'write' && !e.allowUnattended} />
+                    {canManage && <BackendToken route={e} base={websiteUrl} disabled={applying || saving || !loaded || loadError}
+                      bindings={bindings} onConnect={binding => setBindings(current => [binding, ...(current ?? [])])}
+                      onSelect={backendTokenId => updateExtra(key, { backendTokenId })} />}
                   </details>
                   <div className="mt-3 flex flex-wrap items-end gap-4">
                     <label className="flex flex-col gap-1 text-[11px] text-bone-faint">

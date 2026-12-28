@@ -7,13 +7,14 @@ type RequestProps = {
   method: string
   path: string
   input?: BodySchema
+  backendTokenId?: string
   onChange: (input?: BodySchema) => void
   disabled: boolean
   autoIssue: boolean
   requiresApproval: boolean
 }
 
-export function CapabilityRequest({ method, path, input, onChange, disabled, autoIssue, requiresApproval }: RequestProps) {
+export function CapabilityRequest({ method, path, input, backendTokenId, onChange, disabled, autoIssue, requiresApproval }: RequestProps) {
   const sample = useRef<HTMLTextAreaElement>(null)
   const [error, setError] = useState('')
   const fields = bodyFields(input)
@@ -66,11 +67,11 @@ export function CapabilityRequest({ method, path, input, onChange, disabled, aut
       <dl className="space-y-2 text-xs leading-5">
         <div><dt className="label">Agent access</dt><dd>{autoIssue ? 'Public read · AgentPort can issue a scoped token automatically.' : 'A business-issued credential scoped to this capability is required.'}</dd></div>
         <div><dt className="label">Approval</dt><dd>{requiresApproval ? 'A person must approve each request before execution.' : 'No per-route approval. Workspace rules still apply.'}</dd></div>
-        <div><dt className="label">Merchant API</dt><dd>Use an endpoint that accepts requests without a separate API key or authorization header.</dd></div>
+        <div><dt className="label">Merchant API</dt><dd>{backendTokenId ? 'Bearer token selected in this draft.' : 'To connect a bearer token, save the capability and open Request body and authorization in its draft.'}</dd></div>
       </dl>
       {fields.length > 0 && <div className="border-t border-ink-line pt-3">
         <h5 className="text-xs font-medium">Example request · Preview only</h5>
-        <pre className="mt-2 whitespace-pre-wrap break-words rounded-lg bg-surface-muted p-3 text-xs leading-5">{method} {path || '/…'}{'\n'}Content-Type: application/json{'\n\n'}{previewBody(fields)}</pre>
+        <pre className="mt-2 whitespace-pre-wrap break-words rounded-lg bg-surface-muted p-3 text-xs leading-5">{method} {path || '/…'}{'\n'}{backendTokenId && 'Authorization: Bearer ••••••••\n'}Content-Type: application/json{'\n\n'}{previewBody(fields)}</pre>
       </div>}
     </section>
   </div>

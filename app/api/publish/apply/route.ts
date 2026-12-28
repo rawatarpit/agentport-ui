@@ -7,6 +7,7 @@ import { contentDigest, tierForChange } from '@/lib/publish'
 import { guardStateChange } from '@/lib/request-guard'
 import { isCapabilityPath } from '@/lib/capability-name'
 import type { BodySchema } from '@/lib/capability-body'
+import { matchesBinding, type TokenBinding } from '@/lib/backend-token'
 import { resolveCallerRole } from '@/lib/tenant'
 import { readSelectedTenantId, tenantRefusalResponse } from '@/lib/tenant-server'
 
@@ -14,6 +15,7 @@ export const dynamic = 'force-dynamic'
 
 type Caps = Array<{ name: string }>
 type ConfigCap = {
+  backendTokenId?: string
   input?: BodySchema
   name: string
   method: string
@@ -163,6 +165,7 @@ export async function POST(req: Request) {
       requiresApproval: e.kind === 'write' && e.allowUnattended !== true,
       autoIssue: e.autoIssue,
       ...(e.input ? { input: e.input } : {}),
+      ...(e.backendTokenId ? { backendTokenId: e.backendTokenId } : {}),
     }))
   }
 
@@ -191,6 +194,18 @@ export async function POST(req: Request) {
     )
   }
 
+  const protectedRoutes = caps.filter(cap => cap.backendTokenId !== undefined)
+  if (protectedRoutes.length) {
+    const { data, error } = await admin.from('merchant_backend_tokens')
+      .select('id,capability,base_url,method,path,created_at').eq('tenant_id', tenantId)
+      .in('id', protectedRoutes.map(cap => cap.backendTokenId))
+    if (error || !data) return Response.json({ status: 'error', reason: 'Unable to verify backend tokens.' }, { status: 503 })
+    const bindings = data as TokenBinding[]
+    if (protectedRoutes.some(cap => cap.autoIssue || !bindings.some(binding =>
+      binding.id === cap.backendTokenId && matchesBinding(binding, cap, websiteUrl)))) {
+      return Response.json({ status: 'error', reason: 'A backend token was revoked or belongs to another endpoint. Reconnect it before applying.' }, { status: 409 })
+    }
+  }
   const reviewDigest = contentDigest({ tenantId, version: nextVersion, policy, capabilities: caps, websiteUrl })
   if (body.preview === true) {
     return Response.json({ status: 'review', tier, version: nextVersion, reviewDigest, policy, capabilities: caps, websiteUrl })
