@@ -8,7 +8,7 @@ import { sanitizeNextPath } from '@/lib/redirect'
 import { resolveRequestTenant } from '@/lib/tenant-server'
 
 /**
- * The product shell: sidebar + content + footer. Only for signed-in
+ * The product shell: sidebar + content. Only for signed-in
  * surfaces — auth pages live in `(auth)` precisely so they never see this.
  *
  * Tenant selection is checked before any page renders. A login with several
@@ -33,27 +33,20 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         Skip to content
       </a>
       <div className="console-frame mx-auto flex min-h-screen max-w-[1500px] flex-col md:flex-row">
-        <Sidebar businessName={shell.businessName} published={shell.published} />
-      <div className="flex min-w-0 flex-1 flex-col px-5 sm:px-8">
-        <Topbar
-          email={tenant.email}
-          businessName={shell.businessName}
-          published={shell.published}
-          role={tenant.active.membership.role}
-          siteUrl={shell.siteUrl}
-        />
-        <main id="main" tabIndex={-1} className="console-main flex-1 py-8 focus:outline-none sm:py-10 lg:px-4 xl:px-8">
-          <Breadcrumbs />
-          {children}
-        </main>
-        <footer className="console-footer flex flex-wrap items-center justify-between gap-2 border-t border-ink-line py-6">
-          <p className="font-mono text-[11px] text-bone-faint">
-            Agent Port console — every agent call is authorised before it runs and
-            recorded after it settles.
-          </p>
-          <p className="font-mono text-[11px] text-bone-faint/60">draft is never live · held is never executed</p>
-        </footer>
-      </div>
+        <Sidebar />
+        <div className="flex min-w-0 flex-1 flex-col px-5 sm:px-8">
+          <Topbar
+            email={tenant.email}
+            businessName={shell.businessName}
+            published={shell.published}
+            role={tenant.active.membership.role}
+            siteUrl={shell.siteUrl}
+          />
+          <main id="main" tabIndex={-1} className="console-main flex-1 py-6 focus:outline-none sm:py-7 lg:px-2 xl:px-4">
+            <Breadcrumbs />
+            {children}
+          </main>
+        </div>
       </div>
     </div>
   )

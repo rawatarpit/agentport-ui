@@ -5,7 +5,7 @@ import { join } from 'node:path'
 const read = (path: string): string => readFileSync(join(process.cwd(), path), 'utf8')
 
 describe('information architecture is clear without weakening truth', () => {
-  const overview = read('app/(app)/page.tsx')
+  const overview = read('components/ai-analytics-workspace.tsx')
   const proof = read('app/(app)/proof/page.tsx')
   const reportView = read('components/intel/report-view.tsx')
   const reportPage = read('app/(site)/intelligence/report/page.tsx')
@@ -13,17 +13,15 @@ describe('information architecture is clear without weakening truth', () => {
   const layout = read('app/(app)/layout.tsx')
   const form = read('components/intel/intel-form.tsx')
   const phase = read('components/intel/form-phase-rail.tsx')
-  const analytics = read('app/(app)/analytics/page.tsx')
   const served = read('components/proof/proof-served-manifest.tsx')
   const sidebar = read('components/sidebar.tsx')
   const breadcrumbs = read('components/ui/breadcrumbs.tsx')
 
-  it('makes Overview a single state story with one next action', () => {
-    expect(overview.indexOf('<StateStrip')).toBeLessThan(overview.indexOf('<Stat\n'))
-    expect(overview).toContain('<SectionIndex')
-    expect(overview).not.toMatch(/text-slate-/)
-    expect([...overview.matchAll(/label="Published version"/g)]).toHaveLength(0)
-    expect([...overview.matchAll(/term: 'Published version'/g)]).toHaveLength(1)
+  it('puts the next action before analytics and points to the shared review queue', () => {
+    expect(overview.indexOf('Review held requests')).toBeLessThan(overview.indexOf('<WeeklyActivity counts='))
+    expect(overview).toContain('/activity?view=review')
+    expect(overview).toContain('Continue setup')
+    expect(overview).toContain('canManage')
   })
 
   it('keeps the canonical journey on go-live, not duplicated on Overview', () => {
@@ -35,9 +33,11 @@ describe('information architecture is clear without weakening truth', () => {
     expect(header).not.toContain('actions=')
   })
 
-  it('keeps the explicit draft and unknown rule on Overview', () => {
-    expect(overview).toContain('A draft stays a draft until it is Applied')
-    expect(overview).toContain('<span className="text-bone">unknown</span> — never a healthy zero')
+  it('distinguishes an applied configuration from a served version', () => {
+    expect(overview).toContain('Applied version')
+    expect(overview).toContain('Served version')
+    expect(overview).toContain('compareAppliedAndServed(applied, served)')
+    expect(overview).toContain("status: 'unchecked'")
   })
 
   it('keeps Proof facts separate while giving them anchors', () => {
@@ -103,17 +103,10 @@ describe('information architecture is clear without weakening truth', () => {
   })
 
   it('keeps empty or failed overview reads neutral and honest', () => {
-    expect(overview).toContain("const holdTone = holdsRead.failed || holdsRead.rows.length === 0 ? 'unknown' : 'blocked'")
-    expect(overview).toContain("const pushTone = 'unknown'")
-    expect(overview).toContain('const pushValue = when(home?.last_push_at)')
-    expect(overview).toContain('No push heard yet — unknown, not healthy.')
-    expect(overview).toContain('The approval queue could not be read. Unknown, not zero.')
-    expect(overview).toContain('Applied config is not proof the governor serves it.')
-    expect(overview).toContain('An empty window is unknown, not zero.')
-    expect([...overview.matchAll(/Next honest step/g)]).toHaveLength(1)
-    expect(analytics.replace(/\s+/g, ' ')).toContain(
-      'An empty window is not proof that nothing ran, and a failed read stays unknown.',
-    )
+    expect(overview).toContain('Weekly activity is unknown')
+    expect(overview).toContain('Recent decisions and approval status are unknown.')
+    expect(overview).toContain('Approval status is unknown until the first decisions arrive.')
+    expect(overview).toContain('sumNullableCounts')
   })
 
   it('labels form phases as form work, not research progress', () => {
@@ -126,8 +119,8 @@ describe('information architecture is clear without weakening truth', () => {
     expect(form).not.toMatch(/progress\s*(?:bar|%)|\d+%/)
   })
 
-  it('removes the stale local-runtime ledger story from Evidence', () => {
-    expect(analytics).not.toMatch(/lives in your database|Keep it if you stop paying us/)
-    expect(analytics).toContain('hosted governor&apos;s ledger projection')
+  it('keeps the hosted ledger projection as the evidence source', () => {
+    expect(proof).toContain('listDecisions(tenantId, 200)')
+    expect(proof).not.toMatch(/lives in your database|Keep it if you stop paying us/)
   })
 })

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { LedgerEntry } from '@/lib/contracts'
 import { confirmationView, holdsFromRows } from '@/lib/ledger-view'
-import { overviewActivity } from '@/lib/overview-activity'
+import { filterActivity, overviewActivity } from '@/lib/overview-activity'
 
 const now = Date.parse('2026-10-23T12:00:00.000Z')
 
@@ -24,6 +24,19 @@ function entry(overrides: Partial<LedgerEntry>): LedgerEntry {
 }
 
 describe('overview activity', () => {
+  it('filters the review queue separately from historical holds', () => {
+    const activity = overviewActivity([
+      entry({ requestId: 'commit', heldRequestId: 'past', result: 'ok' }),
+      entry({ requestId: 'past', decision: 'require_approval' }),
+      entry({ requestId: 'open', decision: 'require_approval', rule: 'Refunds' }),
+    ], now)
+    const filters = { query: '', outcome: 'Held', date: '2026-10-23', review: false }
+    expect(filterActivity(activity, filters)).toHaveLength(2)
+    expect(filterActivity(activity, { ...filters, review: true })).toHaveLength(1)
+    expect(filterActivity(activity, { ...filters, query: 'refund' })).toHaveLength(1)
+    expect(filterActivity(activity, { ...filters, date: '2026-10-22' })).toHaveLength(0)
+  })
+
   it('links only unsettled, unexpired holds and masks public caller labels', () => {
     const hold = entry({ decision: 'require_approval', requestId: 'held-1' })
     const result = overviewActivity([

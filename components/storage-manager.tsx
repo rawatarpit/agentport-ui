@@ -62,7 +62,7 @@ export function StorageManager({ startOpen }: { startOpen: boolean }) {
     <div className="flex flex-wrap items-center justify-between gap-3">
       <p className="text-sm text-bone-dim">Public files only. Connecting a bucket gives agents no access.</p>
       <button className="btn btn-primary" type="button" disabled={busy} onClick={() => setOpen(!open)}>
-        {open ? 'Close' : '+ Add storage'}
+        {open ? 'Close' : '+ Add public file'}
       </button>
     </div>
     {open && <form className="panel space-y-4 p-5" onSubmit={submit}>
@@ -88,10 +88,10 @@ export function StorageManager({ startOpen }: { startOpen: boolean }) {
         </label>
       </div>
       <p className="text-xs text-bone-dim">Use a file that anyone can read. Enter its path inside the bucket, without a URL or key.</p>
-      <button type="submit" disabled={busy || !sources} className="btn btn-primary">{busy ? 'Checking…' : 'Verify & connect'}</button>
+      <button type="submit" disabled={busy || !sources} className="btn btn-primary">{busy ? 'Checking…' : 'Verify & save'}</button>
     </form>}
     {error && <p className="text-rust" role="alert">{error}</p>}
-    {sources?.length === 0 && <p className="panel p-5">No buckets connected yet.</p>}
+    {sources?.length === 0 && <p className="panel p-5">No public files verified yet.</p>}
     {sources?.map(item => {
       const object = publicObjectUrl(item)
       return <article className="panel space-y-3 p-5" key={item.id}>

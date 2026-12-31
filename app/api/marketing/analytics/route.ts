@@ -1,18 +1,8 @@
 import { NextResponse } from 'next/server'
-import { sumNullableCounts } from '@/lib/analytics-counts'
+import { readActivityCounts, summarizeWeeks, sumNullableCounts, type ActivityRow } from '@/lib/analytics-counts'
 import { agentKey } from '@/lib/analytics-shape'
 import { safeAgentLabel } from '@/lib/safe-display'
 import { resolveRequestTenant, type RequestTenant } from '@/lib/tenant-server'
-
-type ActivityRow = {
-  capability: string
-  window_start: string
-  asked: number | null
-  denied: number | null
-  held: number | null
-  approved: number | null
-  executed: number | null
-}
 
 type ConversionRow = {
   capability: string
@@ -148,12 +138,7 @@ export async function fetchMarketingAnalytics(
 ): Promise<MarketingAnalytics> {
   const [activityRes, conversionRes, demandRes, capsRes, homeRes, pushRes, eventsRes] =
     await Promise.all([
-      supabase
-        .from('v_ledger_capability_activity')
-        .select('capability,window_start,asked,denied,held,approved,executed')
-        .eq('tenant_id', tenantId)
-        .order('window_start', { ascending: false })
-        .limit(200),
+      readActivityCounts(supabase, tenantId),
       supabase
         .from('v_ledger_conversion')
         .select('capability,window_start,succeeded,failed,succeeded_count,failed_count')
@@ -311,38 +296,10 @@ export async function fetchMarketingAnalytics(
     }))
     .sort((a, b) => b.requests - a.requests)
 
-  // --- Weekly trend ---
-  // A null in any row makes that week's total unknown. Adding a known number
-  // to an unknown one and printing the sum is the null-to-zero bug.
-  const byWeek = new Map<string, {
-    requests: number | null
-    executed: number | null
-    held: number | null
-  }>()
-
-  for (const r of activity) {
-    let cur = byWeek.get(r.window_start)
-    if (!cur) {
-      cur = { requests: 0, executed: 0, held: 0 }
-      byWeek.set(r.window_start, cur)
-    }
-    cur.requests = addNullable(cur.requests, r.asked)
-    cur.executed = addNullable(cur.executed, r.executed)
-    cur.held = addNullable(cur.held, r.held)
-  }
-
-  // The activity view has no per-week agent identity. The old version divided
-  // the all-time agent count by the number of weeks, which is not a stored
-  // count. `null` is the honest answer until a row can prove it.
-  const weekly = [...byWeek.entries()]
-    .map(([week, c]) => ({
-      week,
-      requests: c.requests,
-      agents: null,
-      executed: c.executed,
-      held: c.held,
-    }))
-    .sort((a, b) => a.week.localeCompare(b.week))
+  // The activity view has no per-week agent identity.
+  const weekly = summarizeWeeks(activity).map(({ week, requests, executed, held }) => ({
+    week, requests, executed, held, agents: null,
+  }))
 
   // --- Funnel ---
   const asked = sumNullableCounts(activity.map((r) => r.asked))

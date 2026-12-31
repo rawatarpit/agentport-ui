@@ -147,20 +147,18 @@ describe('console shell stays simple without losing truth', () => {
   const sidebar = read('components/sidebar.tsx')
   const topbar = read('components/topbar.tsx')
 
-  it('keeps every group reachable but shows one description at a time', () => {
+  it('uses a single navigation list for desktop and the mobile dialog', () => {
     expect(sidebar).toContain('CONSOLE_NAV.map((group) =>')
-    expect(sidebar).toContain('open={group.id === currentSection}')
-    expect(sidebar).toContain('{group.description}')
-    // The old always-on summary count is gone; a count is not a truth signal.
-    expect(sidebar).not.toContain('{group.items.length}')
+    expect(sidebar).toContain('aria-current=')
+    expect(sidebar).toContain('showModal()')
+    expect(sidebar).toContain('menu.current?.close()')
   })
 
-  it('keeps the publish tri-state and one forward action in the topbar', () => {
-    for (const label of ['Unknown', 'Applied', 'Not applied']) {
+  it('keeps the publish tri-state and workspace actions in the topbar', () => {
+    for (const label of ['Unknown', 'Applied', 'Not applied', 'Switch workspace', 'Sign out']) {
       expect(topbar).toContain(label)
     }
-    expect(topbar).toContain('Check status')
-    expect(topbar).toContain('Sign out')
+    expect(topbar).toContain('/proof#applied-config')
   })
 
   it('does not fetch GitHub connection state into the topbar', () => {

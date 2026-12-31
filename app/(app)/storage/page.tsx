@@ -9,7 +9,7 @@ export default async function StoragePage({ searchParams }: { searchParams: { ad
     return <p>Ask a workspace owner or admin to manage storage.</p>
   }
   return <div className="space-y-6">
-    <PageHeader eyebrow="Workspace" title="Storage" description="Connect an existing public bucket and verify a file." />
+    <PageHeader eyebrow="Agent access" title="Public files" description="Connect an existing public bucket and verify a file." />
     <StorageManager startOpen={searchParams.add === '1'} />
   </div>
 }

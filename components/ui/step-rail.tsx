@@ -33,7 +33,7 @@ const LABEL: Record<StepState, string> = {
  */
 export function StepRail({ steps }: { steps: RailStep[] }) {
   return (
-    <nav aria-label="Go-live steps" className="lg:sticky lg:top-6">
+    <nav aria-label="Go-live steps" className="lg:sticky lg:top-24 lg:self-start">
       <ol className="flex gap-2 overflow-x-auto pb-2 lg:block lg:space-y-1 lg:overflow-visible lg:pb-0">
         {steps.map((s) => (
           <li key={s.id} className="min-w-[220px] shrink-0 lg:min-w-0">

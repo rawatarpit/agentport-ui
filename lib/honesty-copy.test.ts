@@ -117,7 +117,7 @@ describe('approval copy keeps the empty window honest', () => {
 })
 
 describe('overview names the last push', () => {
-  const page = visibleCopy(read('app/(app)/page.tsx'))
+  const page = visibleCopy(read('components/ai-analytics-workspace.tsx'))
 
   it('labels the push by what was heard', () => {
     expect(page).toContain('Last push')
@@ -146,7 +146,7 @@ describe('the overview push tile keeps provenance', () => {
   const page = read('app/(app)/page.tsx')
 
   it('reads the push timestamp from the tenant home row', () => {
-    expect(page).toContain('when(home?.last_push_at)')
+    expect(page).toContain('lastPush={home?.error ? null : home?.data?.last_push_at ?? null}')
     expect(page).not.toContain('when(decisionsRead.rows[0].at)')
   })
 })

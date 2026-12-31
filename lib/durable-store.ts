@@ -73,7 +73,7 @@ export type DbPullRequest = {
 }
 
 /** Installs linked to one tenant, oldest first. Empty = honest empty. */
-export async function getInstallationsDb(tenantId: string): Promise<DbInstallation[]> {
+export async function getInstallationsDb(tenantId: string, strict = false): Promise<DbInstallation[]> {
   try {
     const db = createClient()
     const { data, error } = await db
@@ -81,7 +81,7 @@ export async function getInstallationsDb(tenantId: string): Promise<DbInstallati
       .select('installation_id, account_login, installer_login, created_at')
       .eq('tenant_id', tenantId)
       .order('created_at', { ascending: true })
-    if (error || !data) return []
+    if (error || !data) throw new Error('Installation read failed')
     return (data as Array<{ installation_id: number; account_login: string; installer_login: string | null; created_at: string }>)
       .filter((r) => Number.isInteger(r.installation_id))
       .map((r) => ({
@@ -91,6 +91,7 @@ export async function getInstallationsDb(tenantId: string): Promise<DbInstallati
         receivedAt: r.created_at,
       }))
   } catch {
+    if (strict) throw new Error('Installation read failed')
     return []
   }
 }
@@ -167,7 +168,8 @@ export async function putDraftDb(
   }
 }
 
-/** Install PR hints for one tenant. Authority stays GitHub (read live). */export async function getPullRequestsDb(tenantId: string): Promise<DbPullRequest[]> {
+/** Install PR hints for one tenant. Authority stays GitHub (read live). */
+export async function getPullRequestsDb(tenantId: string, strict = false): Promise<DbPullRequest[]> {
   try {
     const db = createClient()
     const { data, error } = await db
@@ -175,7 +177,7 @@ export async function putDraftDb(
       .select('repo, pr_number, pr_url, branch, installation_id, recorded_at')
       .eq('tenant_id', tenantId)
       .order('recorded_at', { ascending: false })
-    if (error || !data) return []
+    if (error || !data) throw new Error('Pull request read failed')
     return (
       data as Array<{
         repo: string
@@ -194,6 +196,7 @@ export async function putDraftDb(
       recordedAt: r.recorded_at,
     }))
   } catch {
+    if (strict) throw new Error('Pull request read failed')
     return []
   }
 }

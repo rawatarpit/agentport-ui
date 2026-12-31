@@ -8,6 +8,7 @@ type Query = {
   eq: (column: string, value: string) => Query
   order: (column: string, options: { ascending: boolean }) => Query
   limit: (count: number) => Query
+  returns: () => Query
   maybeSingle: () => Promise<QueryResult>
   then: (resolve: (result: QueryResult) => unknown) => void
 }
@@ -30,6 +31,7 @@ function fakeSupabase(tables: Record<string, unknown[]>, log: ReadLog = []): Req
       },
       order: () => query,
       limit: () => query,
+      returns: () => query,
       maybeSingle: async () => ({ data: data[0] ?? null, error: null }),
       then: (resolve) => {
         resolve({ data, error: null })

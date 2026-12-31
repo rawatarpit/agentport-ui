@@ -33,15 +33,15 @@ export type {
  */
 export async function getGoLiveState(
   tenantId: string,
-  options: { checkGithub?: boolean; role?: string } = {},
-): Promise<GoLiveState> {
+  options: { checkGithub?: boolean; role?: string; strict?: boolean } = {},
+): Promise<GoLiveState & { profileKnown: boolean }> {
   const [profile, setup, rules, capabilities, installations, pullRequests, liveRead] = await Promise.all([
     getTenantProfileDb(tenantId),
-    getDraftDb(tenantId, 'setup'),
-    getDraftDb(tenantId, 'rules'),
-    getDraftDb(tenantId, 'capabilities'),
-    getInstallationsDb(tenantId),
-    getPullRequestsDb(tenantId),
+    getDraftDb(tenantId, 'setup', options.strict),
+    getDraftDb(tenantId, 'rules', options.strict),
+    getDraftDb(tenantId, 'capabilities', options.strict),
+    getInstallationsDb(tenantId, options.strict),
+    getPullRequestsDb(tenantId, options.strict),
     readAppliedConfig(tenantId).then(appliedConfigToLiveRead),
   ])
 
@@ -88,7 +88,7 @@ export async function getGoLiveState(
     }
   }
 
-  return deriveGoLiveState({
+  const state = deriveGoLiveState({
     tenantId,
     businessName: profile?.businessName || 'Your business',
     role: options.role ?? 'member',
@@ -103,6 +103,7 @@ export async function getGoLiveState(
     liveArtifact: liveRead.row,
     liveArtifactUnknown: liveRead.unknown,
   })
+  return { ...state, profileKnown: profile !== null }
 }
 
 export type ShellState = {

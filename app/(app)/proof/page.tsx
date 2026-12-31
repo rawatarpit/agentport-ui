@@ -69,8 +69,8 @@ export default async function ProofPage() {
   return (
     <div className="space-y-9">
       <PageHeader
-        eyebrow="Prove"
-        title="Proof"
+        eyebrow="Workspace"
+        title="Evidence"
         description="Applied config, served manifest, runtime push and recorded decisions are separate facts. This page reads them; it does not decide, approve, publish or execute anything."
       />
 

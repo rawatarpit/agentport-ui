@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { readdirSync } from 'node:fs'
 import { join, relative } from 'node:path'
-import { CONSOLE_NAV, itemsForSection, sectionForPath } from '@/lib/console-nav'
+import { allConsoleGroups, CONSOLE_NAV, itemForPath, sectionForPath } from '@/lib/console-nav'
 
 const root = process.cwd()
 const appRoot = join(root, 'app')
@@ -24,7 +24,7 @@ function routeForPage(file: string): string {
 }
 
 describe('console navigation', () => {
-  const hrefs = CONSOLE_NAV.flatMap((group) => group.items.map((item) => item.href))
+  const hrefs = allConsoleGroups.flatMap((group) => group.items.map((item) => item.href))
   const routes = new Set(walk(appRoot).map(routeForPage))
 
   it('resolves every item to a real page route', () => {
@@ -53,43 +53,25 @@ describe('console navigation', () => {
     for (const route of staticPages) expect(hrefs, route).toContain(route)
   })
 
-  it('maps dynamic child paths to their parent section', () => {
-    expect(sectionForPath('/insights/saved/abc').id).toBe('research')
-    expect(sectionForPath('/approvals/confirm/request-1').id).toBe('operate')
-    expect(itemsForSection('operate').some((item) => item.href === '/proof')).toBe(true)
+  it('maps dynamic paths to their most specific parent', () => {
+    const saved = '/insights/saved/abc'
+    expect(sectionForPath(saved).id).toBe('research')
+    expect(itemForPath(sectionForPath(saved), saved)?.label).toBe('Saved reports')
+    expect(sectionForPath('/approvals/confirm/request-1').id).toBe('activity')
+    expect(sectionForPath('/proof').id).toBe('evidence')
   })
 
-  it('uses decision-language section labels', () => {
-    expect(CONSOLE_NAV.map((group) => group.label)).toEqual([
-      'Start',
-      'Launch',
-      'Operate',
-      'Research',
-      'Workspace',
+  it('keeps five primary destinations and links secondary tools from their sections', () => {
+    expect(CONSOLE_NAV.map(group => group.label)).toEqual([
+      'Overview', 'Activity', 'Agent access', 'Changes', 'Evidence',
     ])
-  })
-
-  it('keeps the state and draft boundary in the first group', () => {
-    const first = CONSOLE_NAV[0]
-    expect(first).toBeDefined()
-    if (!first) return
-    expect(first.id).toBe('start')
-    expect(first.items.map((item) => item.href)).toEqual([
-      '/',
-      '/setup',
-      '/map',
-      '/business',
-      '/capabilities',
-      '/storage',
-      '/rules',
-      '/policies',
-      '/permissions',
+    expect(CONSOLE_NAV.map(group => group.items[0].href)).toEqual([
+      '/', '/activity', '/capabilities', '/go-live', '/proof',
     ])
-    expect(first.description).toMatch(/current state/i)
-    expect(first.description).toMatch(/drafts do not enforce/i)
-  })
-
-  it('keeps the link count fixed', () => {
-    expect(hrefs).toHaveLength(27)
+    for (const group of CONSOLE_NAV) {
+      for (const href of group.shortcuts ?? []) expect(sectionForPath(href)).toBe(group)
+    }
+    expect(sectionForPath('/policies').shortcuts).toContain('/policies')
+    expect(sectionForPath('/team').id).toBe('workspace')
   })
 })

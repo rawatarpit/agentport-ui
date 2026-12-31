@@ -448,17 +448,13 @@ describe('sector benchmarks never expose a reversible cohort', () => {
 })
 
 describe('unknown never renders as a green metric', () => {
-  const marketing = readFileSync(join(process.cwd(), 'app/(app)/marketing-analytics/page.tsx'), 'utf8')
-  const home = readFileSync(join(process.cwd(), 'app/(app)/page.tsx'), 'utf8')
+  const overview = readFileSync(join(process.cwd(), 'components/ai-analytics-workspace.tsx'), 'utf8')
 
-  it('uses a neutral tone when executed or sector counts are unknown', () => {
-    expect(marketing).toContain("tone={data.kpis.totalExecuted === null ? 'default' : 'good'}")
-    expect(marketing).toContain("{c.executed ?? 'unknown'}")
-    expect(marketing).toContain("{w.executed ?? 'unknown'}")
-    expect(home).toContain("readSectorBenchmark(tenantId).catch(() => null)")
-    expect(home).not.toContain("fetch('/api/analytics/sector')")
-    expect(home).toContain("tone=\"default\"")
-    expect(home).toContain('freshness is unknown until a dated producer exists')
+  it('uses a neutral tone when execution totals are unknown', () => {
+    expect(overview).toContain("value === null ? 'Unknown'")
+    expect(overview).toContain('Success rate unknown')
+    expect(overview).toContain('week[metric] !== null')
+    expect(overview).not.toContain('tone-green')
   })
 })
 
