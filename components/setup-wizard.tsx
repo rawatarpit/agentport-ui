@@ -235,7 +235,7 @@ export function SetupWizard() {
       const saveBody = (await saveRes.json().catch(() => ({}))) as { status?: string; reason?: string }
       if (!saveRes.ok || saveBody.status !== 'ok') throw new Error(saveBody.reason ?? 'report snapshot refused')
       if (live) setCarriedState('saved')
-      // The carried website stays in the saved report profile. A signup link
+      // The carried website stays in the saved report profile. A setup link
       // is untrusted input, so it never silently writes tenants.website_url —
       // that is the public discovery origin and must be set explicitly in
       // Go live / assessment.
@@ -352,7 +352,7 @@ export function SetupWizard() {
                     ? 'Your existing report snapshot was kept; the answers were not overwritten.'
                     : carriedState === 'error'
                       ? 'The carried answers could not be saved. You can still continue; nothing was claimed as live.'
-                      : 'Research answers found in your signup link.'}
+                      : 'Research answers found in your setup link.'}
             </p>
           ) : null}
           <div className="mt-6 grid gap-4 sm:grid-cols-2">

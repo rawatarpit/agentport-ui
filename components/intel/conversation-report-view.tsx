@@ -297,7 +297,7 @@ export function ConversationReportView({ report, signedIn }: { report: HostedRep
       </section>)}
       {signedIn !== undefined && <div className="flex justify-center pt-6 print:hidden">
         <Link href={signedIn ? setup : '/signup?next=' + encodeURIComponent(setup)} className="ap-btn ap-btn-primary">
-          {signedIn ? 'Continue to setup' : 'Create an account to get started'}
+          {signedIn ? 'Continue to setup' : 'Request access'}
         </Link>
       </div>}
       {!isProfileBrief && <footer className="py-6 text-xs leading-5 text-ap-text-dim">Chat counts describe a historical sample. Model tests reflect one assistant’s answers. Survey results describe their stated audiences.</footer>}

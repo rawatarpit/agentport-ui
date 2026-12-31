@@ -277,7 +277,7 @@ export function HostedReportRunner({
                 </Link>
                 {' · '}
                 <Link href={signupHref} className="link">
-                  Create an account
+                  Request access
                 </Link>
               </span>
             ) : signedIn && canClaim && claimCanRetry ? (
@@ -310,7 +310,7 @@ export function HostedReportRunner({
           ) : (
             <div className="panel p-4">
               <p className="text-[13px] leading-relaxed text-bone-dim">
-                Sign in or create an account to save this completed report to a workspace. The server verifies the
+                Sign in to save this completed report to a workspace. The server verifies the
                 browser session and your workspace role; the link alone does not grant access.
               </p>
               <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 font-mono text-[11px]">
@@ -318,7 +318,7 @@ export function HostedReportRunner({
                   Sign in to save
                 </Link>
                 <Link href={signupHref} className="link">
-                  Create an account and save
+                  Request access
                 </Link>
               </div>
             </div>

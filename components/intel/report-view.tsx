@@ -358,15 +358,15 @@ export function ReportView({
       <section className="rounded-xl border border-verdant/30 bg-verdant/[0.05] p-5 sm:p-7">
         <p className="label">Next step</p>
         <h2 className="mt-2 font-display text-[24px] leading-tight text-bone">
-          {isSample ? 'Create an account for your own assessment' : 'Continue to account + setup'}
+          {isSample ? 'Request access for your own assessment' : 'Request access for setup'}
         </h2>
         <p className="mt-2 max-w-[75ch] text-[13px] leading-relaxed text-bone-dim">
           {isSample
-            ? 'These sample values are not your data. This preview does not save anything, and the link opens plain signup. After signup, enter your own website in the assessment.'
-            : 'This public preview does not write to your account. Your answers carry forward on the signup link. After signup, setup saves the full answers as your first tenant-scoped report snapshot and prefills reviewed industry and sector choices. Those choices reach tenant metadata only if you save them there. Your website is not set from the link. Enter it yourself in assessment or Go live. Nothing is claimed live by saving a report.'}
+            ? 'These sample values are not your data. Once you have access, sign in and enter your own website in the assessment.'
+            : 'This public preview does not write to your account. Keep this link and sign in from the access page once your account is ready. Your answers carry forward to setup. When you continue, setup saves the full answers as your first tenant-scoped report snapshot and prefills reviewed industry and sector choices. Those choices reach tenant metadata only if you save them there. Your website is not set from the link. Enter it yourself in assessment or Go live. Nothing is claimed live by saving a report.'}
         </p>
         <Link href={signupHref} className="btn btn-primary mt-5">
-          {isSample ? 'Create an account' : 'Continue to account + setup'}
+          {isSample ? 'Request access' : 'Request access for setup'}
         </Link>
       </section>
     </div>

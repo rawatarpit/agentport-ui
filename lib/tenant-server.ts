@@ -100,7 +100,7 @@ export function tenantRefusalResponse(refusal: object): Response {
       : code === 'invalid_selection'
         ? 'That workspace is not one your login belongs to. Choose a workspace again.'
         : code === 'no_membership'
-          ? 'Signed in, but no business is linked to this login yet. Finish signup first.'
+          ? 'Signed in, but no business is linked to this login yet. Ask the AgentPort team for access.'
           : 'Sign in first.')
   return Response.json({ status: 'error', reason }, { status })
 }

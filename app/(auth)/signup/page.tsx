@@ -1,43 +1,20 @@
 'use client'
 
-import { useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
-import { track, getVisitorId } from '@/lib/funnel-events'
-import { AuthShell, FieldError } from '@/components/auth-shell'
+import { AuthShell } from '@/components/auth-shell'
 import { sanitizeNextPath } from '@/lib/redirect'
 
-/**
- * Signup — email + password + business name. The name rides in
- * `options.data` where the provisioning trigger reads it; the trigger mints
- * the tenant and the first owner atomically, so there is no window where a
- * user exists with no tenant. If confirmation email is on, there is no
- * session yet and the screen says "check your email" instead of navigating
- * anywhere — a new user landing on an empty dashboard reads as broken.
- *
- * A report preview's industry, sub-industry, country and website survive signup
- * as setup query parameters: the setup wizard uses industry/sector for tenant
- * metadata, and the assessment step still asks for the website.
- */
-export default function SignupPage() {
+const contactEmail = 'arpit@relayforge.in'
+const subject = encodeURIComponent('AgentPort access request')
+const body = encodeURIComponent('Business name: \nWebsite: \nHow we plan to use AgentPort: ')
+
+export default function RequestAccessPage() {
   const searchParams = useSearchParams() as URLSearchParams
   const requestedNext = searchParams.get('next')
-  const safeRequestedNext = sanitizeNextPath(requestedNext, '/')
-  const loginHref = requestedNext ? `/login?next=${encodeURIComponent(safeRequestedNext)}` : '/login'
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [business, setBusiness] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [err, setErr] = useState<string | null>(null)
-  const [sent, setSent] = useState(false)
 
-  // Track that signup was started.
-  useEffect(() => {
-    const visitorId = getVisitorId()
-    track({ event_type: 'signup_started' }, visitorId ? `signup_started:${visitorId}` : undefined)
-  }, [])
-
-  function signupParams(): URLSearchParams {
+  // Keep report details on the sign-in link and out of the email draft.
+  function setupParams(): URLSearchParams {
     const to = new URLSearchParams()
     for (const key of [
       'industry', 'subIndustry', 'country', 'geography', 'companyName',
@@ -50,69 +27,27 @@ export default function SignupPage() {
     return to
   }
 
-  const submit = async () => {
-    setBusy(true)
-    setErr(null)
-    try {
-      // Track that signup was submitted.
-      const visitorId = getVisitorId()
-      track({ event_type: 'signup_submitted' }, visitorId ? `signup_submitted:${visitorId}` : undefined)
-
-      const next = sanitizeNextPath(requestedNext, `/setup?${signupParams().toString()}`)
-      const res = await fetch('/api/auth/signup', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ email: email.trim(), password, businessName: business.trim(), next }),
-      })
-      const body = (await res.json()) as { status: string; session?: boolean; reason?: string }
-      if (body.status !== 'ok') throw new Error(body.reason ?? 'Signup failed.')
-      if (!body.session) {
-        setSent(true)
-        track({ event_type: 'verification_email_sent' }, visitorId ? `verification_email_sent:${visitorId}` : undefined)
-        return
-      }
-      track({ event_type: 'signup_completed' }, visitorId ? `signup_completed:${visitorId}` : undefined)
-      window.location.href = next
-    } catch (e) {
-      setErr(e instanceof Error ? e.message : 'Signup failed.')
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  if (sent) {
-    return (
-      <AuthShell eyebrow="Agent Port · verify" title="Check your email" lede={`We sent a confirmation link to ${email}. Nothing is set up until you click it. An unconfirmed account owns nothing.`} footer={<Link className="text-bone underline underline-offset-4" href={loginHref}>Back to sign in</Link>} >
-        <div />
-      </AuthShell>
-    )
-  }
+  const setup = setupParams()
+  const fallback = setup.size ? `/setup?${setup.toString()}` : '/'
+  const safeRequestedNext = sanitizeNextPath(requestedNext, fallback)
+  const loginHref = safeRequestedNext === '/' ? '/login' : `/login?next=${encodeURIComponent(safeRequestedNext)}`
 
   return (
     <AuthShell
-      eyebrow="Agent Port · create account"
-      title="Your shop, governed"
-      lede="One account, one business. Four questions later, agents answer to your policy."
+      eyebrow="AgentPort"
+      title="Request access"
+      lede="Our team reviews each request and will email you about setting up your account."
       footer={
-        <>Have an account? <Link className="text-bone underline underline-offset-4" href={loginHref}>Sign in</Link></>
+        <>Already have access? <Link className="text-bone underline underline-offset-4" href={loginHref}>Sign in</Link></>
       }
     >
-      <div>
-        <label className="field-label" htmlFor="su-email">Email</label>
-        <input id="su-email" className="input" value={email} inputMode="email" autoComplete="email" placeholder="you@yourshop.in" onChange={(e) => setEmail(e.target.value)} />
-      </div>
-      <div>
-        <label className="field-label" htmlFor="su-password">Password</label>
-        <input id="su-password" type="password" className="input" value={password} autoComplete="new-password" placeholder="At least 12 characters" onChange={(e) => setPassword(e.target.value)} />
-      </div>
-      <div>
-        <label className="field-label" htmlFor="su-business">Business name</label>
-          <input id="su-business" className="input" value={business} autoComplete="organization" placeholder="What customers call you" onChange={(e) => setBusiness(e.target.value)} />
-      </div>
-      <button type="button" className="btn btn-primary w-full py-2.5" disabled={busy || !email || !password || !business} onClick={submit}>
-        {busy ? 'Creating…' : 'Create account'}
-      </button>
-      {err ? <FieldError>{err}</FieldError> : null}
+      <p className="prose-bone text-[14px]">
+        Email <span className="font-medium text-bone">{contactEmail}</span> with your business name,
+        website and how you plan to use AgentPort.
+      </p>
+      <a className="btn btn-primary w-full py-2.5" href={`mailto:${contactEmail}?subject=${subject}&body=${body}`}>
+        Email our team
+      </a>
     </AuthShell>
   )
 }

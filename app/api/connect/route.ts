@@ -82,12 +82,12 @@ export async function GET(req: Request) {
     ? { done: true as const, body: `Signed in as ${sessionEmail}.` }
     : home
       ? { done: true as const, body: `Signed in as ${home.display_name}.` }
-      : { done: false as const, body: 'An account with us — email and password. GitHub comes later, for your repo, not your identity.' }
+      : { done: false as const, body: 'Contact the AgentPort team to set up your account.' }
 
   const steps: Step[] = [
     {
       n: '1',
-      title: 'Create your account',
+      title: account.done ? 'Account' : 'Request access',
       body: account.body,
       state: account.done ? 'done' : 'missing',
     },

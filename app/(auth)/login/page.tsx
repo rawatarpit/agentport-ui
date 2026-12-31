@@ -45,7 +45,7 @@ export default function LoginPage() {
       lede="Your policies, ledger, and approvals are behind this door."
       footer={
         <>
-          No account? <Link className="text-bone underline underline-offset-4" href={signupHref}>Create one</Link>
+          No account? <Link className="text-bone underline underline-offset-4" href={signupHref}>Request access</Link>
           {' · '}
           <Link className="text-bone underline underline-offset-4" href="/reset-password">Reset password</Link>
         </>

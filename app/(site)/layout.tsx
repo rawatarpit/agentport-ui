@@ -64,6 +64,9 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
               <Link href="/intelligence" className="text-[14px] text-[#E2E8F0] transition-colors hover:text-white">
                 Industry Intelligence
               </Link>
+              <Link href="/signup" className="text-[14px] text-[#E2E8F0] transition-colors hover:text-white">
+                Request access
+              </Link>
               <Link href="/login" className="text-[14px] text-[#E2E8F0] transition-colors hover:text-white">
                 Sign in
               </Link>

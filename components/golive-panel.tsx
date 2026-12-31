@@ -189,7 +189,7 @@ export function GolivePanel() {
         )
       ) : !s.businessName ? (
         <p className="prose-bone">
-          No account yet — create one on the <a className="link" href="/setup">setup screen</a>, then come back. Publishing always happens as your business.
+          Your business details are missing. Ask the AgentPort team to finish setting up your workspace.
         </p>
       ) : s.draft ? (
         <>

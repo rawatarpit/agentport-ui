@@ -38,7 +38,7 @@ export function savedReportAccess(active: ActiveTenant | null): SavedReportAcces
       state: 'missing_workspace',
       canWrite: false,
       explanation:
-        'No workspace is linked to this login yet. Finish signup or ask the business owner to invite you.',
+        'No workspace is linked to this login yet. Contact the AgentPort team or ask the business owner to invite you.',
     }
   }
 

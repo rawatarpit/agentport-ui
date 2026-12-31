@@ -16,7 +16,7 @@ export function AnswerJourney() {
       className="rounded-xl border border-ink-line bg-ink-soft/40 px-4 py-3 text-[12px] leading-relaxed"
     >
       <p className="text-bone-dim">
-        The GET form puts your answers in the report URL. The edit, revisit and signup links carry them too;
+        The GET form puts your answers in the report URL. The edit, revisit and access request links carry them too;
         treat any of those links as containing your answers.{' '}
         <span className="font-medium text-bone">Do not put secrets in the fields.</span>
       </p>
@@ -26,7 +26,7 @@ export function AnswerJourney() {
         products/services when industry is blank, is the GitHub public repository search term. Website,
         objective, business model and customer segment are not sent to those three providers. This preview saves
         no profile or report rows; it records an allowlisted event name, the page pathname with no query string,
-        and ids. After signup, carried
+        and ids. After sign-in, carried
         answers are saved once as a tenant-scoped report snapshot; industry and sector reach tenant metadata only
         if you save them there, and the carried website is not set as your discovery origin. Never persisted in
         either tier: CVV, passwords, API keys, raw credentials.{' '}

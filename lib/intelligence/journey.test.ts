@@ -49,7 +49,7 @@ describe('intelligence answer journey is stated at the point of disclosure', () 
 
   it('states the actual destinations without claiming no data leaves the browser', () => {
     expect(contains(journey, 'GET form puts your answers in the report URL')).toBe(true)
-    expect(contains(journey, 'edit, revisit and signup links carry them too')).toBe(true)
+    expect(contains(journey, 'edit, revisit and access request links carry them too')).toBe(true)
     expect(contains(journey, 'World Bank dataset on our server')).toBe(true)
     expect(contains(journey, 'SEC ticker list')).toBe(true)
     expect(contains(journey, 'GitHub public repository search term')).toBe(true)

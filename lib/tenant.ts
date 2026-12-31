@@ -118,7 +118,7 @@ function refusal(active: Exclude<ActiveTenant, { status: 'active' }>): TenantRef
   return {
     tenantId: null,
     code: 'no_membership',
-    reason: 'Signed in, but no business is linked to this login yet. Finish signup first.',
+    reason: 'Signed in, but no business is linked to this login yet. Ask the AgentPort team for access.',
     memberships: active.memberships,
   }
 }

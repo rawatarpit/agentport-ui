@@ -51,15 +51,13 @@ async function openCompletedHostedReport(page: import('@playwright/test').Page):
   await expect(page.getByText('Hosted industry research')).toBeVisible({ timeout: 120_000 })
 }
 
-test('01 prospect signup', async ({ page }) => {
-  test.info().annotations.push({ type: 'scope', description: 'Signup form presence only; durable account creation needs a reset contract.' })
-  skipMissing(
-    needsReset(),
-    BLOCKER_CODES.noFixtureReset,
-    'Prospect signup creates a durable tenant; no server-agent fixture reset/teardown contract was delivered.',
-  )
-  await page.goto('/signup')
-  await expect(page.getByRole('heading', { name: 'Your shop, governed' })).toBeVisible()
+test('01 prospect requests access', async ({ page }) => {
+  await page.goto('/login?next=%2Fsetup')
+  await page.getByRole('link', { name: 'Request access' }).click()
+  await expect(page.getByRole('heading', { name: 'Request access' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Email our team' })).toHaveAttribute('href', /^mailto:arpit@relayforge\.in\?/)
+  await expect(page.locator('input[type="password"]')).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login?next=%2Fsetup')
 })
 
 test('02 business profile submission', async ({ page }) => {
@@ -312,6 +310,6 @@ test('chatgpt-mcp-end-user-call', async () => {
 
 test(step(6, 'sample-is-not-persisted'), async ({ page }) => {
   await page.goto('/intelligence/report?sample=1')
-  await expect(page.getByText('Create an account for your own assessment')).toBeVisible()
+  await expect(page.getByText('Request access for your own assessment')).toBeVisible()
   await expect(page.getByText(/does not save anything/i)).toBeVisible()
 })

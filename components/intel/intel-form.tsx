@@ -482,7 +482,7 @@ export function IntelForm({ initialProfile }: { initialProfile?: ResearchProfile
                 defaultValue={initialProfile?.website ?? ''}
                 onChange={(event) => setWebsite(event.target.value)}
               />
-              <p className="field-help">Used only to interpret the preview and, after signup, in your own saved profile.</p>
+              <p className="field-help">Used only to interpret the preview and, after sign-in, in your own saved profile.</p>
             </div>
 
             <div data-step={2} hidden={step !== 2} className={`max-w-2xl ${step === 2 ? stepAnim : ''}`}>

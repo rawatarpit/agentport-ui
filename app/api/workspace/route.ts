@@ -50,7 +50,7 @@ export async function GET() {
     return Response.json(
       {
         status: 'error',
-        reason: 'Signed in, but no business is linked to this login yet. Finish signup first.',
+        reason: 'Signed in, but no business is linked to this login yet. Ask the AgentPort team for access.',
       },
       { status: 403 },
     )
