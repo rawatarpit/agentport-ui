@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { publicObjectUrl, verifyObject } from './storage-source'
+import { documentRoute, matchesDocument, parseDocumentLink, publicObjectUrl, verifyObject } from './storage-source'
 import { capabilityPathFromInput, suggestCapabilityName } from './capability-name'
 
 const source = { provider: 's3' as const, location: 'ap-south-1', bucket: 'sample-docs', object_path: 'files/stock.json' }
@@ -45,5 +45,30 @@ describe('storage connections', () => {
       site + '/docs#fragment', 'https://user@shop.example/docs', '//shop.example/docs']) {
       expect(capabilityPathFromInput(url, site)).toBeNull()
     }
+  })
+})
+
+describe('public documents', () => {
+  const link = 'https://abcdefghijklmnopqrst.supabase.co/storage/v1/object/public/docs/help/returns.md'
+  it('turns only canonical public document links into storage references', () => {
+    expect(parseDocumentLink(link)).toEqual({
+      provider: 'supabase', location: 'abcdefghijklmnopqrst', bucket: 'docs', object_path: 'help/returns.md',
+    })
+    expect(parseDocumentLink('https://sample-docs.s3.ap-south-1.amazonaws.com/files/stock.json')).toEqual(source)
+    for (const bad of [link + '?token=secret', link.replace('public/', 'sign/'), link.replace('help/', '../'),
+      link.replace('.md', '.pdf'), link.replace('supabase.co', 'supabase.co.example.com')]) {
+      expect(parseDocumentLink(bad)).toBeNull()
+    }
+  })
+
+  it('binds a document to one fixed, public, zero-input read', () => {
+    const doc = { ...source, id: '00000000-0000-4000-8000-000000000001' }
+    const cap = documentRoute(doc)
+    expect(matchesDocument(cap, doc)).toBe(true)
+    expect(matchesDocument({ ...cap, method: 'POST' }, doc)).toBe(false)
+    expect(matchesDocument({ ...cap, backendTokenId: 'credential' }, doc)).toBe(false)
+    expect(matchesDocument({ ...cap, dataClass: 'internal' }, doc)).toBe(false)
+    expect(matchesDocument({ ...cap, input: {} }, doc)).toBe(false)
+    expect(matchesDocument(cap, { ...doc, id: '00000000-0000-4000-8000-000000000002' })).toBe(false)
   })
 })

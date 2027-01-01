@@ -37,6 +37,7 @@ type CapBlueprint = {
   autoIssue?: boolean
   input?: unknown
   backendTokenId?: string
+  publicDocument?: unknown
 }
 type Caps = CapBlueprint[]
 type Policy = Record<string, unknown>
@@ -52,6 +53,7 @@ function blueprint(c: CapBlueprint): string {
     c.autoIssue === true,
     c.input ?? null,
     c.backendTokenId ?? null,
+    c.publicDocument ?? null,
   ])
 }
 

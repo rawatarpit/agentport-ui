@@ -1,3 +1,4 @@
+import { documentId, documentPrefix, matchesDocument, type PublicDocument } from '@/lib/storage-source'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { compileLiveFrom, KNOWN_CAPABILITIES, validateCapabilities } from '@/lib/golive'
@@ -15,6 +16,7 @@ export const dynamic = 'force-dynamic'
 
 type Caps = Array<{ name: string }>
 type ConfigCap = {
+  publicDocument?: PublicDocument
   backendTokenId?: string
   input?: BodySchema
   name: string
@@ -171,6 +173,22 @@ export async function POST(req: Request) {
 
   if (!Array.isArray(caps) || caps.some(cap => !isCapabilityPath(cap.path))) {
     return Response.json({ status: 'error', reason: 'A capability has an invalid path. Review the routes before publishing.' }, { status: 422 })
+  }
+  const documents = caps.filter(cap => cap.path.startsWith(documentPrefix) || cap.publicDocument !== undefined)
+  if (documents.length) {
+    const ids = documents.map(cap => documentId(cap.path))
+    if (ids.some(id => !id)) return Response.json({ status: 'error', reason: 'Invalid document reference.' }, { status: 422 })
+    const { data, error } = await supabase.from('tenant_storage_sources')
+      .select('id,provider,bucket,location,object_path').eq('tenant_id', tenantId).in('id', ids)
+    if (error || !data) return Response.json({ status: 'error', reason: 'Could not verify the public documents.' }, { status: 503 })
+    for (const cap of documents) {
+      const source = (data as PublicDocument[]).find(row => row.id === documentId(cap.path))
+      if (!source || !matchesDocument(cap, source) ||
+        (body.fromVersion !== undefined && (!cap.publicDocument || contentDigest(cap.publicDocument) !== contentDigest(source)))) {
+        return Response.json({ status: 'error', reason: 'A document changed or was disconnected. Review the document list before applying.' }, { status: 409 })
+      }
+      cap.publicDocument = source
+    }
   }
   const prev = latest ? { policy: latest.policy, capabilities: latest.capabilities as Caps } : null
   const nextVersion = (latest?.version ?? 0) + 1
