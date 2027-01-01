@@ -11,7 +11,7 @@ export type RailStep = {
 }
 
 const DOT: Record<StepState, string> = {
-  done: 'border-verdant bg-verdant text-ink',
+  done: 'border-ring/30 bg-ring/10 text-ring',
   current: 'border-ring bg-ring/[0.08] text-ring',
   blocked: 'border-rust bg-rust/10 text-rust',
   todo: 'border-ink-line bg-ink text-bone-faint',
@@ -21,7 +21,7 @@ const LABEL: Record<StepState, string> = {
   done: 'done',
   current: 'now',
   blocked: 'blocked',
-  todo: 'next',
+  todo: 'later',
 }
 
 /**
@@ -33,7 +33,7 @@ const LABEL: Record<StepState, string> = {
  */
 export function StepRail({ steps }: { steps: RailStep[] }) {
   return (
-    <nav aria-label="Go-live steps" className="lg:sticky lg:top-24 lg:self-start">
+    <nav aria-label="Go-live steps" className="lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:self-start lg:overflow-y-auto">
       <ol className="flex gap-2 overflow-x-auto pb-2 lg:block lg:space-y-1 lg:overflow-visible lg:pb-0">
         {steps.map((s) => (
           <li key={s.id} className="min-w-[220px] shrink-0 lg:min-w-0">

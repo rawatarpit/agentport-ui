@@ -64,23 +64,24 @@ export function WorkspacePicker({
             <li key={w.tenantId}>
               <button
                 type="button"
-                className={`flex w-full items-center justify-between gap-3 rounded-md border px-4 py-3 text-left transition-colors ${
-                  selected ? 'border-verdant/60 bg-verdant/10' : 'border-ink-line hover:border-verdant/50'
+                className={`flex w-full items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left transition-colors ${
+                  selected ? 'border-ring/50 bg-ring/[0.05]' : 'border-ink-line hover:border-ring/50'
                 }`}
+                aria-current={selected ? 'true' : undefined}
                 disabled={busy !== null}
                 onClick={() => void choose(w.tenantId)}
                 aria-pressed={selected}
               >
                 <span className="min-w-0">
-                  <span className="block truncate text-[14px] text-bone">
+                  <span className="block truncate text-sm font-medium text-bone">
                     {w.displayName || `Unnamed workspace ${index + 1}`}
                   </span>
-                  <span className="mt-0.5 block font-mono text-[11px] text-bone-faint">
+                  <span className="mt-0.5 block text-xs text-bone-dim">
                     {w.role}
                   </span>
                 </span>
-                <span className="shrink-0 font-mono text-[11px] text-bone-faint">
-                  {busy === w.tenantId ? 'Selecting…' : selected ? 'Current' : 'Use this'}
+                <span className="shrink-0 text-xs text-bone-dim">
+                  {busy === w.tenantId ? 'Selecting…' : selected ? 'Current' : 'Open →'}
                 </span>
               </button>
             </li>

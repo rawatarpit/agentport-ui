@@ -1,7 +1,7 @@
 import Link from 'next/link'
-import { StatusPill } from '@/components/ui/status-pill'
+import { DecisionList } from '@/components/decision-list'
 import { listDecisions } from '@/lib/console-reads'
-import { decisionTime, filterActivity, LEDGER_WINDOW, outcomes, overviewActivity } from '@/lib/overview-activity'
+import { filterActivity, LEDGER_WINDOW, outcomes, overviewActivity } from '@/lib/overview-activity'
 import { resolveRequestTenant } from '@/lib/tenant-server'
 
 export const dynamic = 'force-dynamic'
@@ -42,14 +42,14 @@ function ActivityFilters({ filters, pending }: { filters: ReturnType<typeof read
           <input className="input" type="search" name="q" maxLength={120} defaultValue={query}
             placeholder="Capability, caller, rule or reason" />
         </label>
-        {!review && <label className="space-y-1 text-xs font-medium text-bone-dim">
+        {!review && <label className="w-full space-y-1 text-xs font-medium text-bone-dim sm:w-auto">
           <span>Outcome</span>
           <select className="input" name="outcome" defaultValue={outcome}>
             <option value="">All outcomes</option>
             {outcomes.map(value => <option key={value}>{value}</option>)}
           </select>
         </label>}
-        <label className="space-y-1 text-xs font-medium text-bone-dim">
+        <label className="w-full space-y-1 text-xs font-medium text-bone-dim sm:w-auto">
           <span>Date (UTC)</span>
           <input type="date" className="input" name="date" defaultValue={date} />
         </label>
@@ -72,14 +72,14 @@ export default async function ActivityPage({ searchParams }: { searchParams: Par
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-[30px] font-semibold tracking-[-0.04em]">Activity</h1>
-          <p className="text-sm text-bone-dim">Latest {LEDGER_WINDOW} ledger entries in this workspace</p>
+          <p className="text-sm text-bone-dim">Search the latest {LEDGER_WINDOW} decisions in this workspace.</p>
         </div>
         <Link href="/ledger" className="btn btn-sm">Open ledger</Link>
       </header>
       {!activity ? (
         <div className="panel p-5" role="alert">
           <p>Activity and approval status are unknown. The ledger could not be read.</p>
-          <a href="/activity" className="btn mt-3">Retry</a>
+          <a href={filters.review ? "/activity?view=review" : "/activity"} className="btn mt-3">Retry</a>
         </div>
       ) : !activity.rows.length ? (
         <div className="panel p-5">
@@ -93,38 +93,13 @@ export default async function ActivityPage({ searchParams }: { searchParams: Par
             <p role="status">{matches.length} of {activity.rows.length} recorded decisions</p>
             <Link href="/approvals" className="overview-link">Approval references →</Link>
           </div>
-          <ul className="panel divide-y divide-ink-line px-4 sm:px-5">
-            {matches.map((row, index) => (
-              <li key={index} className="py-4">
-                <details>
-                  <summary className="grid cursor-pointer list-none grid-cols-2 items-center gap-3 text-sm [&::-webkit-details-marker]:hidden lg:grid-cols-[1.3fr_1fr_auto_155px_auto]">
-                    <strong className="break-words font-semibold">{row.capability}</strong>
-                    <span className="break-words text-bone-dim">{row.caller}</span>
-                    <StatusPill className="justify-self-start" tone={row.outcome === 'Successful' ? 'live'
-                      : row.outcome === 'Held' ? 'held' : row.outcome === 'Refused' || row.outcome === 'Failed'
-                        ? 'blocked' : row.outcome === 'Expired' ? 'expired' : 'neutral'}>{row.outcome}</StatusPill>
-                    <span className="text-xs text-bone-dim">{decisionTime(row.at)}</span>
-                    <span className="text-xs font-medium text-ring">Details ⌄</span>
-                  </summary>
-                  <dl className="mt-4 grid gap-3 rounded-xl bg-surface-muted/60 p-4 text-sm sm:grid-cols-2">
-                    {[
-                      ['Caller source', row.source], ['Access', row.access], ['Rule', row.rule],
-                      ['Reason', row.reason], ['Configuration hash', row.configHash],
-                    ].map(([label, value]) => (
-                      <div key={label} className="min-w-0">
-                        <dt className="text-xs text-bone-dim">{label}</dt>
-                        <dd className="break-words">{value || 'Unknown'}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                </details>
-                {row.review && <Link href={row.review} className="mt-2 inline-block text-sm font-medium text-ring hover:underline">Review request →</Link>}
-              </li>
-            ))}
-            {!matches.length && <li className="py-5 text-sm text-bone-dim">
-              {filters.review && !activity.pending ? 'No open holds in these entries.' : 'No matching decisions in this window.'}
-            </li>}
-          </ul>
+          <section className="panel px-4 sm:px-5" aria-label="Decisions">
+            {matches.length ? <DecisionList rows={matches} /> : (
+              <p className="py-5 text-sm text-bone-dim">
+                {filters.review && !activity.pending ? 'No open holds in these entries.' : 'No matching decisions in this window.'}
+              </p>
+            )}
+          </section>
         </>
       )}
     </div>

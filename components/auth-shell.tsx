@@ -1,49 +1,43 @@
 import type { ReactNode } from 'react'
+import Link from 'next/link'
+import { AgentPortLogo } from '@/components/brand/agentport-logo'
 
-/**
- * The one centered column every auth screen shares: brand mark, title,
- * card, footer link. A merchant meets this product here; it should feel
- * deliberate, not default.
- */
+export function AuthFrame({ children }: { children: ReactNode }) {
+  return (
+    <main className="auth-frame grid min-h-dvh bg-white lg:grid-cols-[minmax(0,1fr)_minmax(480px,1fr)]">
+      <div className="auth-art hidden lg:block" aria-hidden="true" />
+      <div className="flex min-w-0 flex-col px-6 sm:px-12">
+        <header className="flex items-center justify-between gap-4 py-6 sm:py-8">
+          <Link href="/home" aria-label="AgentPort home"><AgentPortLogo size={38} /></Link>
+          <Link href="/home" className="text-sm font-medium text-bone-dim hover:text-ring">Back to site</Link>
+        </header>
+        {children}
+      </div>
+    </main>
+  )
+}
+
 export function AuthShell({
-  eyebrow,
-  title,
-  lede,
-  children,
-  footer,
+  title, lede, children, footer,
 }: {
-  eyebrow: string
   title: string
   lede?: string
   children: ReactNode
   footer?: ReactNode
 }) {
   return (
-    <div className="mx-auto flex w-full max-w-md flex-col items-stretch gap-6 py-10">
-      <div className="flex flex-col items-center gap-3 text-center">
-        <span className="flex h-12 w-12 items-center justify-center rounded-[18px] border border-accent/40 bg-accent/10 font-display text-xl font-semibold tracking-[-0.05em] text-bone">
-          A
-        </span>
-        <div>
-          <p className="label">{eyebrow}</p>
-          <h1 className="mt-2 font-display text-[34px] font-semibold leading-[1.08] tracking-[-0.05em] text-bone">
-            {title}
-          </h1>
-          {lede ? <p className="prose-bone mt-2 text-[14px]">{lede}</p> : null}
-        </div>
-      </div>
-      <div className="auth-card">{children}</div>
-      {footer ? <div className="text-center text-[13px] text-bone-dim">{footer}</div> : null}
+    <div className="mx-auto flex w-full max-w-[400px] flex-1 flex-col justify-center pb-16 pt-8 sm:pb-24">
+      <h1 className="text-[32px] font-semibold leading-tight tracking-[-0.045em] sm:text-[38px]">{title}</h1>
+      {lede && <p className="mt-3 text-[15px] leading-relaxed text-bone-dim">{lede}</p>}
+      <div className="mt-8 space-y-5">{children}</div>
+      {footer && <div className="mt-7 border-t border-ink-line pt-5 text-sm text-bone-dim">{footer}</div>}
     </div>
   )
 }
 
-export function FieldError({ children }: { children: ReactNode }) {
+export function FieldError({ children, id }: { children: ReactNode; id?: string }) {
   return (
-    <p
-      className="rounded-[18px] border border-error/40 bg-error/[0.08] px-4 py-3 text-[13px] leading-relaxed text-bone"
-      role="alert"
-    >
+    <p id={id} role="alert" className="rounded-lg border border-error/20 bg-error/[0.05] px-4 py-3 text-sm text-error">
       {children}
     </p>
   )

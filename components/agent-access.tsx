@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { documentId } from '@/lib/storage-source'
 import { Select } from '@/components/ui/select'
 
 type Capability = { name: string; kind: string; method: string; path: string; requiresApproval: boolean }
@@ -79,7 +80,7 @@ export function AgentAccess() {
           <div><p className="label">Expires in</p>
             <Select ariaLabel="Credential lifetime" value={days} onChange={setDays}
               options={['1','7','30'].map(value => ({ value, label: value === '1' ? '1 day' : value + ' days' }))} /></div>
-          {selected && <p className="break-words text-bone-dim">{selected.method} {selected.path} · {selected.kind} · {selected.requiresApproval ? 'Approval required' : 'No per-route approval'}</p>}
+          {selected && <p className="break-words text-bone-dim">{documentId(selected.path) ? 'Public document' : `${selected.method} ${selected.path} · ${selected.kind}`} · {selected.requiresApproval ? 'Approval required' : 'No per-route approval'}</p>}
           <button type="button" className="btn btn-primary sm:col-span-2" disabled={!selected || !label.trim() || busy}
             onClick={() => void change()}>Issue agent credential</button>
         </div>}

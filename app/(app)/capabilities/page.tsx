@@ -90,7 +90,7 @@ export default async function CapabilitiesPage({ searchParams }: { searchParams?
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Discover"
+        eyebrow="Agent access"
         title="Capabilities"
         description="Add a page agents can read or an action they can request. Review your draft before publishing."
       />

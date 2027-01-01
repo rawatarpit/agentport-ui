@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { AuthShell } from '@/components/auth-shell'
+import { AuthFrame, AuthShell } from '@/components/auth-shell'
 import { CreateWorkspace, WorkspacePicker, type WorkspaceChoice } from '@/components/workspace-picker'
 import { sanitizeNextPath } from '@/lib/redirect'
 import { resolveRequestTenant } from '@/lib/tenant-server'
@@ -24,19 +24,13 @@ export default async function SelectWorkspacePage({
 
   if (tenant.memberships.length === 0) {
     return (
-      <main className="mx-auto w-full max-w-5xl px-5">
-        <AuthShell
-          eyebrow="Agent Port · workspace"
-          title="No business yet"
-          lede="This login is not a member of any business, so there is no workspace to open."
-          footer={<Link className="text-bone underline underline-offset-4" href="/login">Back to sign in</Link>}
-        >
+      <AuthFrame>
+        <AuthShell title="Create a workspace" lede="Start by entering your business name."
+          footer={<Link className="auth-link" href="/login">Back to sign in</Link>}>
           <CreateWorkspace />
-          <p className="text-[13px] leading-relaxed text-bone-dim">
-            If you expected an invitation, ask the business owner to add this account.
-          </p>
+          <p className="text-sm text-bone-dim">If you expected an invitation, ask the business owner to add this account.</p>
         </AuthShell>
-      </main>
+      </AuthFrame>
     )
   }
 
@@ -67,16 +61,12 @@ export default async function SelectWorkspacePage({
     tenant.active.status === 'denied' && tenant.active.code === 'invalid_selection'
       ? 'Your previous workspace is no longer one of your memberships. Choose again.'
       : tenant.active.status === 'selection_required'
-        ? 'Your login belongs to more than one business. Choose the one this console should act for.'
+        ? 'Your account has access to multiple businesses.'
         : null
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-5">
-      <AuthShell
-        eyebrow="Agent Port · workspace"
-        title="Choose a business"
-        lede="The console acts on one business at a time. This choice is checked against your memberships on every request."
-      >
+    <AuthFrame>
+      <AuthShell title="Choose a workspace" lede="Select the business you want to manage.">
         <WorkspacePicker
           workspaces={workspaces}
           activeTenantId={tenant.active.status === 'active' ? tenant.active.tenantId : null}
@@ -84,6 +74,6 @@ export default async function SelectWorkspacePage({
           nextPath={nextPath}
         />
       </AuthShell>
-    </main>
+    </AuthFrame>
   )
 }

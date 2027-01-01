@@ -53,6 +53,13 @@ async function openCompletedHostedReport(page: import('@playwright/test').Page):
 
 test('01 prospect requests access', async ({ page }) => {
   await page.goto('/login?next=%2Fsetup')
+  const password = page.getByLabel('Password', { exact: true })
+  await expect(password).toHaveAttribute('type', 'password')
+  await page.getByRole('button', { name: 'Show password' }).click()
+  await expect(password).toHaveAttribute('type', 'text')
+  await page.getByRole('button', { name: 'Hide password' }).click()
+  await expect(password).toHaveAttribute('type', 'password')
+  await expect(page.getByRole('link', { name: 'Forgot password?' })).toHaveAttribute('href', '/reset-password?next=%2Fsetup')
   await page.getByRole('link', { name: 'Request access' }).click()
   await expect(page.getByRole('heading', { name: 'Request access' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Email our team' })).toHaveAttribute('href', /^mailto:arpit@relayforge\.in\?/)

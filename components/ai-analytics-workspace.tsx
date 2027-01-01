@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
+import { DecisionList } from '@/components/decision-list'
 import { useRouter } from 'next/navigation'
 import { ACTIVITY_LIMIT, summarizeWeeks, sumNullableCounts, type ActivityRow } from '@/lib/analytics-counts'
 import { decisionTime, LEDGER_WINDOW, type OverviewActivity } from '@/lib/overview-activity'
@@ -52,12 +53,13 @@ function WeeklyActivity({ counts }: { counts: ActivityRow[] }) {
   const ranked = [...byCapability].map(([name, values]) => ({ name, count: sumNullableCounts(values) }))
     .sort((a, b) => (b.count ?? -1) - (a.count ?? -1))
   const incomplete = ranked.some(item => item.count === null)
+  const largest = ranked[0]?.count
 
   return (
     <section className="space-y-4" aria-label="Weekly activity">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="text-sm text-bone-dim">
-          <p>{weeks.length} recorded {weeks.length === 1 ? 'week' : 'weeks'} · {first.slice(0, 10)}{first !== last && ' – ' + last.slice(0, 10)}</p>
+          <p>{weeks.length} recorded {weeks.length === 1 ? 'week' : 'weeks'} · Weeks starting {first.slice(0, 10)}{first !== last && ' – ' + last.slice(0, 10)}</p>
           {counts.length === ACTIVITY_LIMIT && first === counts[counts.length - 1].window_start &&
             <p>Limited to {ACTIVITY_LIMIT} capability records. The earliest week may be partial.</p>}
         </div>
@@ -87,7 +89,7 @@ function WeeklyActivity({ counts }: { counts: ActivityRow[] }) {
               {Object.entries(metrics).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
             </select>
           </div>
-          <div className="mt-5 overflow-x-auto">
+          <div className="mt-5 overflow-x-auto" tabIndex={0} role="region" aria-label="Weekly totals">
             <div className="flex h-44 gap-2" style={{ minWidth: weeks.length * 62 }}>
               {weeks.map(week => (
                 <div key={week.week} className="flex min-w-0 flex-1 flex-col items-center gap-2">
@@ -105,9 +107,16 @@ function WeeklyActivity({ counts }: { counts: ActivityRow[] }) {
           <h2>{incomplete ? 'Requests by capability' : 'Most requested capabilities'}</h2>
           <ul className="mt-3 divide-y divide-ink-line">
             {ranked.slice(0, 5).map(item => (
-              <li key={item.name} className="flex items-center justify-between gap-3 py-3 text-sm">
-                <span className="break-all">{item.name}</span>
-                <strong className="tabular-nums">{display(item.count)}</strong>
+              <li key={item.name} className="py-3 text-sm">
+                <div className="flex items-center justify-between gap-3">
+                  <Link className="break-all hover:text-ring hover:underline" href={'/activity?q=' + encodeURIComponent(item.name)}>{item.name}</Link>
+                  <strong className="tabular-nums">{display(item.count)}</strong>
+                </div>
+                {item.count !== null && largest != null && largest > 0 && (
+                  <div aria-hidden="true" className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#edf1fa]">
+                    <div className="h-full rounded-full bg-[#7f9ee8]" style={{ width: 100 * item.count / largest + '%' }} />
+                  </div>
+                )}
               </li>
             ))}
           </ul>
@@ -179,7 +188,7 @@ export function AIAnalyticsWorkspace({ tenantId, canManage, activity, lastPush, 
     <div className="overview-workspace">
       <header className="overview-hero">
         <h1>Overview</h1>
-        {applied.state === 'live' && <Link href="/go-live#publish" className="btn btn-sm">Review changes</Link>}
+        {canManage && applied.state === 'live' && <Link href="/go-live#publish" className="btn btn-sm">Review changes</Link>}
       </header>
       {pending > 0 ? (
         <section className="overview-attention overview-review">
@@ -218,25 +227,16 @@ export function AIAnalyticsWorkspace({ tenantId, canManage, activity, lastPush, 
           <p className="mt-1 text-sm text-bone-dim">Totals will appear when the first weekly records arrive.</p>
         </section>
       )}
-      <VersionCheck tenantId={tenantId} applied={applied} lastPush={lastPush} />
       {activity?.rows.length ? (
         <section className="overview-panel">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2>Recent decisions</h2>
             <Link href="/activity" className="overview-link">View activity →</Link>
           </div>
-          <ul className="mt-3 divide-y divide-ink-line">
-            {activity.rows.slice(0, 5).map((row, index) => (
-              <li key={index} className="grid grid-cols-2 items-center gap-2 py-3 text-sm lg:grid-cols-[1.3fr_1fr_1fr_auto]">
-                <strong className="break-words font-medium">{row.capability}</strong>
-                <span className="break-words text-bone-dim">{row.caller}</span>
-                {row.review ? <Link className="overview-link" href={row.review}>Review hold →</Link> : <span>{row.outcome}</span>}
-                <span className="text-xs text-bone-dim">{decisionTime(row.at)}</span>
-              </li>
-            ))}
-          </ul>
+          <div className="mt-2"><DecisionList rows={activity.rows.slice(0, 5)} /></div>
         </section>
       ) : activity && <p className="text-sm text-bone-dim">Approval status is unknown until the first decisions arrive.</p>}
+      <VersionCheck tenantId={tenantId} applied={applied} lastPush={lastPush} />
     </div>
   )
 }

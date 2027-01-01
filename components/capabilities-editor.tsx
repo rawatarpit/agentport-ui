@@ -9,6 +9,7 @@ import type { DataClass } from '@/lib/contracts'
 import { ConfigReviewPanel, type ConfigReview } from '@/components/config-review'
 import { capabilityPathFromInput, suggestCapabilityName } from '@/lib/capability-name'
 import { supportsBody, type BodySchema } from '@/lib/capability-body'
+import { documentId } from '@/lib/storage-source'
 import { CapabilityRequest } from '@/components/capability-request'
 import { BackendToken, WorkspaceTokens } from '@/components/backend-token'
 import { AgentAccess } from '@/components/agent-access'
@@ -620,6 +621,7 @@ export function CapabilitiesEditor({
             {visibleRoutes.length === 0 && <li className="py-4 text-sm text-bone-dim">No matching capabilities.</li>}
             {visibleRoutes.map((e) => {
               const key = `${e.method} ${e.path}`
+              const isDocument = Boolean(documentId(e.path))
               const canAutoIssue = e.kind === 'read' && e.dataClass === 'public' && !e.backendTokenId
               return (
                 <li key={key} className="py-3">
@@ -627,7 +629,7 @@ export function CapabilitiesEditor({
                     <div className="min-w-0">
                       <p className="font-mono text-[12px] text-bone">{e.name}</p>
                       <p className="mt-0.5 font-mono text-[11px] text-bone-faint">
-                        {e.method} {e.path}
+                        {isDocument ? <Link className="underline" href="/storage">Public document</Link> : `${e.method} ${e.path}`}
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
@@ -635,75 +637,79 @@ export function CapabilitiesEditor({
                       <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-bone-faint">
                         {e.kind === 'read' || e.allowUnattended ? 'unattended' : 'held'}
                       </span>
-                      <button
+                      {canManage && <button
                         type="button"
                         className="btn btn-sm"
                         disabled={applying}
                         onClick={() => void removeCapability(key)}
                       >
                         Remove from draft
-                      </button>
+                      </button>}
                     </div>
                   </div>
-                  <details className="mt-3">
-                    <summary className="cursor-pointer text-sm font-medium">Request body and authorization{e.input ? ` · ${Object.keys(e.input.properties).length} fields` : ''}</summary>
-                    <CapabilityRequest method={e.method} path={e.path} input={e.input} backendTokenId={e.backendTokenId}
-                      onChange={input => updateExtra(key, { input })} disabled={!canManage || applying || saving}
-                      autoIssue={e.autoIssue} requiresApproval={e.kind === 'write' && !e.allowUnattended} />
-                    {canManage && <BackendToken route={e} base={websiteUrl} disabled={applying || saving || !loaded || loadError}
-                      bindings={bindings} onConnect={binding => setBindings(current => [binding, ...(current ?? [])])}
-                      onSelect={backendTokenId => updateExtra(key, { backendTokenId })} />}
-                  </details>
-                  <div className="mt-3 flex flex-wrap items-end gap-4">
-                    <label className="flex flex-col gap-1 text-[11px] text-bone-faint">
-                      <span className="label">Data class</span>
-                      <Select
-                        className="min-w-36"
-                        value={e.dataClass}
-                        onChange={(value) => updateExtra(key, { dataClass: value as DataClass })}
-                        ariaLabel={`Data class for ${e.name}`}
-                        options={DATA_CLASSES.map((value) => ({ value, label: value }))}
-                      />
-                      <span className="max-w-72 text-[11px] leading-snug text-bone-faint">
-                        {DATA_CLASS_HELP[e.dataClass]}
-                      </span>
-                    </label>
-                    {e.kind === 'write' ? (
-                      <label className="flex max-w-72 items-start gap-2 text-[12px] text-bone-dim">
-                        <input
-                          type="checkbox"
-                          className="mt-0.5"
-                          checked={e.orderAmountExempt}
-                          disabled={applying}
-                          onChange={(event) => updateExtra(key, { orderAmountExempt: event.target.checked })}
-                          aria-label={`Non-order write ${e.name}`}
-                        />
-                        <span>
-                          This is not an order
-                          <span className="block text-[11px] text-bone-faint">
-                            An order amount is not required. This route stays held for approval; supplied figures still face order limits.
+                  {!isDocument && (
+                    <>
+                      <details className="mt-3">
+                        <summary className="cursor-pointer text-sm font-medium">Request body and authorization{e.input ? ` · ${Object.keys(e.input.properties).length} fields` : ''}</summary>
+                        <CapabilityRequest method={e.method} path={e.path} input={e.input} backendTokenId={e.backendTokenId}
+                          onChange={input => updateExtra(key, { input })} disabled={!canManage || applying || saving}
+                          autoIssue={e.autoIssue} requiresApproval={e.kind === 'write' && !e.allowUnattended} />
+                        {canManage && <BackendToken route={e} base={websiteUrl} disabled={applying || saving || !loaded || loadError}
+                          bindings={bindings} onConnect={binding => setBindings(current => [binding, ...(current ?? [])])}
+                          onSelect={backendTokenId => updateExtra(key, { backendTokenId })} />}
+                      </details>
+                      <div className="mt-3 flex flex-wrap items-end gap-4">
+                        <label className="flex flex-col gap-1 text-[11px] text-bone-faint">
+                          <span className="label">Data class</span>
+                          <Select
+                            className="min-w-36"
+                            value={e.dataClass}
+                            onChange={(value) => updateExtra(key, { dataClass: value as DataClass })}
+                            ariaLabel={`Data class for ${e.name}`}
+                            options={DATA_CLASSES.map((value) => ({ value, label: value }))}
+                          />
+                          <span className="max-w-72 text-[11px] leading-snug text-bone-faint">
+                            {DATA_CLASS_HELP[e.dataClass]}
                           </span>
-                        </span>
-                      </label>
-                    ) : null}
-                    <label className="flex max-w-72 items-start gap-2 text-[12px] text-bone-dim">
-                      <input
-                        type="checkbox"
-                        className="mt-0.5"
-                        checked={e.autoIssue}
-                        disabled={!canAutoIssue}
-                        onChange={(event) => updateExtra(key, { autoIssue: event.target.checked })}
-                        aria-label={`Auto-issue ${e.name}`}
-                      />
-                      <span>
-                        Auto-issue this read
-                        <span className="block text-[11px] text-bone-faint">
-                          Only public reads can be auto-issued. Writes and private reads require a
-                          human grant.
-                        </span>
-                      </span>
-                    </label>
-                  </div>
+                        </label>
+                        {e.kind === 'write' ? (
+                          <label className="flex max-w-72 items-start gap-2 text-[12px] text-bone-dim">
+                            <input
+                              type="checkbox"
+                              className="mt-0.5"
+                              checked={e.orderAmountExempt}
+                              disabled={applying}
+                              onChange={(event) => updateExtra(key, { orderAmountExempt: event.target.checked })}
+                              aria-label={`Non-order write ${e.name}`}
+                            />
+                            <span>
+                              This is not an order
+                              <span className="block text-[11px] text-bone-faint">
+                                An order amount is not required. This route stays held for approval; supplied figures still face order limits.
+                              </span>
+                            </span>
+                          </label>
+                        ) : null}
+                        <label className="flex max-w-72 items-start gap-2 text-[12px] text-bone-dim">
+                          <input
+                            type="checkbox"
+                            className="mt-0.5"
+                            checked={e.autoIssue}
+                            disabled={!canAutoIssue}
+                            onChange={(event) => updateExtra(key, { autoIssue: event.target.checked })}
+                            aria-label={`Auto-issue ${e.name}`}
+                          />
+                          <span>
+                            Auto-issue this read
+                            <span className="block text-[11px] text-bone-faint">
+                              Only public reads can be auto-issued. Writes and private reads require a
+                              human grant.
+                            </span>
+                          </span>
+                        </label>
+                      </div>
+                    </>
+                  )}
                 </li>
               )
             })}
@@ -737,7 +743,7 @@ export function CapabilitiesEditor({
                   <div className="min-w-0">
                     <p className="font-mono text-[12px] text-bone">{e.name}</p>
                     <p className="mt-0.5 font-mono text-[11px] text-bone-faint">
-                      {e.method} {e.path}
+                      {documentId(e.path) ? <Link href="/storage" className="underline">Public document</Link> : `${e.method} ${e.path}`}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
@@ -771,7 +777,7 @@ export function CapabilitiesEditor({
                 <div className="min-w-0">
                   <p className="font-mono text-[12px] text-bone-faint">{e.name}</p>
                   <p className="mt-0.5 font-mono text-[11px] text-bone-faint">
-                    {e.method} {e.path}
+                    {documentId(e.path) ? <Link href="/storage" className="underline">Public document</Link> : `${e.method} ${e.path}`}
                   </p>
                 </div>
                 <Badge tone="idle">{e.kind}</Badge>

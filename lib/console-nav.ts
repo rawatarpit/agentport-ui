@@ -35,13 +35,13 @@ export const CONSOLE_NAV: ConsoleNavGroup[] = [
   {
     id: 'access',
     label: 'Agent access',
-    shortcuts: ['/capabilities', '/rules', '/policies', '/business', '/storage', '/map'],
+    shortcuts: ['/capabilities', '/rules', '/policies', '/storage', '/business', '/map', '/permissions', '/identity'],
     items: [
       { href: '/capabilities', label: 'Capabilities', hint: 'Manage capabilities and agent credentials' },
       { href: '/rules', label: 'Rules', hint: 'Draft allow, hold and refuse rules' },
       { href: '/policies', label: 'Limits & stop', hint: 'Applied limits and emergency stop' },
-      { href: '/business', label: 'Business information', hint: 'Edit public descriptions and links' },
       { href: '/storage', label: 'Documents', hint: 'Publish public documents from Supabase Storage or S3' },
+      { href: '/business', label: 'Business information', hint: 'Edit public descriptions and links' },
       { href: '/map', label: 'Map routes', hint: 'Find candidate operations' },
       { href: '/permissions', label: 'Permissions', hint: 'Read and write inventory' },
       { href: '/identity', label: 'User sessions', hint: 'Verifier and delegated scopes' },
@@ -77,6 +77,7 @@ const workspaceGroups: ConsoleNavGroup[] = [
   {
     id: 'research',
     label: 'Research',
+    shortcuts: ['/insights', '/insights/opportunities', '/insights/readiness', '/insights/saved'],
     items: [
       { href: '/insights', label: 'Research', hint: 'Studies and reports' },
       { href: '/insights/opportunities', label: 'Opportunities', hint: 'Ranked interpretations' },

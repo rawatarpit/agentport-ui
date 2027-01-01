@@ -76,20 +76,30 @@ export default async function GoLivePage() {
   return (
     <div className="space-y-8">
       <PageHeader
-        eyebrow="Go live"
+        eyebrow="Changes"
         title={
           state.liveArtifactUnknown
-            ? 'Check the applied config'
+            ? 'Check configuration status'
             : state.published
-              ? 'Review the applied config'
-              : 'Put your agent to work'
+              ? 'Review and publish changes'
+              : 'Launch your site'
         }
-        description="Seven steps, one order. A draft stays a draft until you Apply it, and an Applied config stays a claim until the governor serves it. Nothing on this page enforces anything itself."
+        description="Review your draft, apply it and check which version the worker serves."
       />
 
-      <EnforcingPanel draftLabel={draftLabel} />
+      {state.nextStep && (
+        <section className="overview-attention">
+          <div>
+            <strong>{state.liveArtifactUnknown ? 'Configuration status unknown' : state.nextStep.title}</strong>
+            <span>{state.liveArtifactUnknown ? 'Check the applied version before continuing.' : 'Next step for this workspace'}</span>
+          </div>
+          <a className="btn btn-primary" href={state.liveArtifactUnknown ? '#publish' : '#' + state.nextStep.id}>
+            {state.liveArtifactUnknown ? 'Check status' : state.nextStep.actionLabel}
+          </a>
+        </section>
+      )}
 
-      <div className="grid gap-8 lg:grid-cols-[280px_1fr]">
+      <div className="grid gap-8 lg:grid-cols-[260px_minmax(0,1fr)]">
         <StepRail steps={state.steps} />
 
         <div className="space-y-8">
@@ -285,6 +295,7 @@ export default async function GoLivePage() {
               </p>
             </div>
             <DiscoveryCheck canonicalUrl={canonicalUrl} invokeUrl={invokeUrl} />
+            <div className="mt-4"><EnforcingPanel draftLabel={draftLabel} /></div>
           </section>
         </div>
       </div>

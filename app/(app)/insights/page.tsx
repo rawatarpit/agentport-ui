@@ -32,13 +32,9 @@ export default async function InsightsPage() {
     <div className="space-y-6">
       <PageHeader
         eyebrow="Intelligence"
-        title="Your research starting point"
-        description="Profile facts you submitted, opportunities interpreted from them, and a public-surface scan."
+        title="Research"
+        description="Run a study, explore opportunities or check your website’s readiness."
       />
-
-      <IntelligenceStateStrip state={readFailed ? 'unavailable' : 'unresearched'} />
-      <EngineStatusPanel state={engineProofState(engine)} />
-      <ExperienceBoundary />
 
       <Section
         title="Governed research studies"
@@ -117,30 +113,9 @@ export default async function InsightsPage() {
         </div>
       </Section>
 
-      <section className="grid gap-3 sm:grid-cols-3">
-        <Link href="/insights/opportunities" className="panel p-5 transition-colors hover:bg-ink-soft/60">
-          <p className="label">Interpretation</p>
-          <p className="mt-2 font-display text-[17px] font-semibold text-bone">Opportunities</p>
-          <p className="mt-1 text-[12px] leading-relaxed text-bone-dim">
-            Ranked hypotheses from the profile above. Not sourced demand evidence.
-          </p>
-        </Link>
-        <Link href="/insights/readiness" className="panel p-5 transition-colors hover:bg-ink-soft/60">
-          <p className="label">Public surface</p>
-          <p className="mt-2 font-display text-[17px] font-semibold text-bone">Readiness scan</p>
-          <p className="mt-1 text-[12px] leading-relaxed text-bone-dim">
-            Observed files and page signals. Not proof of live capability.
-          </p>
-        </Link>
-        <Link href="/insights/saved" className="panel p-5 transition-colors hover:bg-ink-soft/60">
-          <p className="label">Durable snapshots</p>
-          <p className="mt-2 font-display text-[17px] font-semibold text-bone">Saved reports</p>
-          <p className="mt-1 text-[12px] leading-relaxed text-bone-dim">
-            Tenant-scoped snapshots of your research profile. Reopen the original, refresh a sourced snapshot, or delete.
-          </p>
-        </Link>
-      </section>
-
+      <IntelligenceStateStrip state={readFailed ? 'unavailable' : 'unresearched'} />
+      <EngineStatusPanel state={engineProofState(engine)} />
+      <ExperienceBoundary />
       <OperateLinks />
     </div>
   )

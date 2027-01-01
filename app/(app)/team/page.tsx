@@ -87,8 +87,8 @@ export default function TeamPage() {
     <div className="space-y-6">
       <PageHeader
         eyebrow="Team"
-        title="Who else can do this"
-        description="Owners manage everything; admins can invite people; viewers can only look. Nobody can give themselves a bigger role, and the last owner cannot be removed — those refusals are shown plainly, not hidden behind disabled buttons."
+        title="Manage members"
+        description="Owners manage the workspace. Admins can invite members. Viewers have read-only access."
       />
 
       <div className="panel p-5">

@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { AuthShell } from '@/components/auth-shell'
@@ -10,6 +11,7 @@ const subject = encodeURIComponent('AgentPort access request')
 const body = encodeURIComponent('Business name: \nWebsite: \nHow we plan to use AgentPort: ')
 
 export default function RequestAccessPage() {
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle')
   const searchParams = useSearchParams() as URLSearchParams
   const requestedNext = searchParams.get('next')
 
@@ -32,20 +34,30 @@ export default function RequestAccessPage() {
   const safeRequestedNext = sanitizeNextPath(requestedNext, fallback)
   const loginHref = safeRequestedNext === '/' ? '/login' : `/login?next=${encodeURIComponent(safeRequestedNext)}`
 
+  async function copyAddress() {
+    try {
+      await navigator.clipboard.writeText(contactEmail)
+      setCopyState('copied')
+    } catch {
+      setCopyState('failed')
+    }
+  }
+
   return (
-    <AuthShell
-      eyebrow="AgentPort"
-      title="Request access"
-      lede="Our team reviews each request and will email you about setting up your account."
-      footer={
-        <>Already have access? <Link className="text-bone underline underline-offset-4" href={loginHref}>Sign in</Link></>
-      }
-    >
-      <p className="prose-bone text-[14px]">
-        Email <span className="font-medium text-bone">{contactEmail}</span> with your business name,
-        website and how you plan to use AgentPort.
-      </p>
-      <a className="btn btn-primary w-full py-2.5" href={`mailto:${contactEmail}?subject=${subject}&body=${body}`}>
+    <AuthShell title="Request access"
+      lede="Tell us about your business and how you plan to use AgentPort. Our team will reply by email."
+      footer={<>Already have access? <Link className="auth-link" href={loginHref}>Sign in</Link></>}>
+      <div className="rounded-xl border border-ink-line bg-ink p-4 text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <span className="font-medium">{contactEmail}</span>
+          <button type="button" className="auth-link" onClick={copyAddress}>Copy email</button>
+        </div>
+        <p className="mt-2 text-bone-dim">Include your business name, website and intended use.</p>
+        {copyState !== 'idle' && <p className="mt-2" role="status">
+          {copyState === 'copied' ? 'Email address copied.' : 'Select the email address above to copy it.'}
+        </p>}
+      </div>
+      <a className="btn btn-primary w-full" href={`mailto:${contactEmail}?subject=${subject}&body=${body}`}>
         Email our team
       </a>
     </AuthShell>

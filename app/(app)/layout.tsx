@@ -34,7 +34,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       </a>
       <div className="console-frame mx-auto flex min-h-screen max-w-[1500px] flex-col md:flex-row">
         <Sidebar />
-        <div className="flex min-w-0 flex-1 flex-col px-5 sm:px-8">
+        <div className="flex min-w-0 flex-1 flex-col px-4 sm:px-7 lg:px-9">
           <Topbar
             email={tenant.email}
             businessName={shell.businessName}
@@ -42,7 +42,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             role={tenant.active.membership.role}
             siteUrl={shell.siteUrl}
           />
-          <main id="main" tabIndex={-1} className="console-main flex-1 py-6 focus:outline-none sm:py-7 lg:px-2 xl:px-4">
+          <main id="main" tabIndex={-1} className="console-main flex-1 py-6 focus:outline-none sm:py-7">
             <Breadcrumbs />
             {children}
           </main>

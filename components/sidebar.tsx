@@ -34,9 +34,9 @@ export function Sidebar() {
           <Link key={group.id} href={landing.href} title={landing.hint}
             onClick={() => menu.current?.close()}
             aria-current={group === current ? (path === landing.href ? 'page' : 'location') : undefined}
-            className={`flex items-center gap-3 rounded-[10px] px-3 py-3 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${group === current
-              ? 'bg-[#eaf0ff] text-[#2449bf]'
-              : 'text-bone-dim hover:bg-surface-muted hover:text-bone'}`}>
+            className={`flex items-center gap-3 rounded-[10px] px-3 py-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${group === current
+              ? 'bg-[#eaf0ff] font-semibold text-[#2449bf]'
+              : 'font-medium text-bone-dim hover:bg-surface-muted hover:text-bone'}`}>
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75"
               strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d={icons[group.id]} />
@@ -50,7 +50,7 @@ export function Sidebar() {
 
   return (
     <>
-      <aside className="console-sidebar sticky top-0 hidden h-screen w-[214px] shrink-0 flex-col gap-6 border-r border-ink-line px-4 md:flex">
+      <aside className="console-sidebar sticky top-0 hidden h-screen w-[224px] shrink-0 flex-col gap-5 border-r border-ink-line px-4 md:flex">
         <Link href="/" className="flex h-[72px] items-center gap-1.5 px-2 text-[20px] font-semibold tracking-[-0.045em]">
           <AgentPortLogo size={34} markOnly aria-hidden="true" />AgentPort
         </Link>

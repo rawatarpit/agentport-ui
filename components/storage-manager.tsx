@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { documentRoute, publicObjectUrl, type PublicDocument } from '@/lib/storage-source'
 
 type Library = {
@@ -15,6 +15,7 @@ type Library = {
 export function StorageManager({ startOpen }: { startOpen: boolean }) {
   const [library, setLibrary] = useState<Library | null>(null)
   const [open, setOpen] = useState(startOpen)
+  const linkField = useRef<HTMLTextAreaElement>(null)
   const [links, setLinks] = useState('')
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
@@ -74,9 +75,10 @@ export function StorageManager({ startOpen }: { startOpen: boolean }) {
     void change()
   }
 
+  const hasDraft = Boolean(library?.draft?.length)
   return <div className="space-y-5">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <p className="text-sm text-bone-dim">Your files stay in your storage. Anyone can request published public documents.</p>
+      <p className="text-sm text-bone-dim">Your files stay in your bucket. Anyone can read published documents through the worker.</p>
       {library?.sources.length ? (
         <button className="btn btn-primary" type="button" disabled={busy} onClick={() => setOpen(!open)}>
           {open ? 'Close' : '+ Add documents'}
@@ -86,22 +88,22 @@ export function StorageManager({ startOpen }: { startOpen: boolean }) {
     {(open || !library?.sources.length) && <form className="panel space-y-4 p-5" onSubmit={submit}>
       <label className="block space-y-2 text-sm font-medium">
         Public document links
-        <textarea className="input min-h-28" value={links} onChange={event => setLinks(event.target.value)}
-          placeholder="Paste a public Supabase Storage or Amazon S3 link" required disabled={busy} maxLength={5200} />
+        <textarea ref={linkField} className="input min-h-28 scroll-mt-28" value={links} onChange={event => setLinks(event.target.value)}
+          placeholder="Paste a public link from your own Supabase project or S3 bucket" required disabled={busy} maxLength={5200} />
       </label>
-      <p className="text-sm text-bone-dim">One link per line, up to 10 at a time. Use Markdown, text, JSON or CSV files up to 256 KiB each.</p>
+      <p className="text-sm text-bone-dim">Paste up to 10 public links, one per line. Use Markdown, text, JSON or CSV files up to 256 KiB each.</p>
       <button type="submit" disabled={busy || !library || !links.trim()} className="btn btn-primary">
         {busy ? 'Checking…' : 'Verify & add to draft'}
       </button>
     </form>}
     {error && <p className="text-rust" role="alert">{error}</p>}
     {message && <p role="status" className="text-sm">{message}</p>}
-    {library && <div className="flex flex-wrap items-center gap-3">
-      <Link href="/go-live#publish" className="btn">Review & publish</Link>
+    {library && (hasDraft || library.applied?.length) ? <div className="flex flex-wrap items-center gap-3">
+      {hasDraft && <Link href="/go-live#publish" className="btn">Review & publish</Link>}
       {library.publicIndex && library.applied?.length ? (
         <a href={library.publicIndex} target="_blank" rel="noopener noreferrer" className="link text-sm">Open worker index ↗</a>
       ) : null}
-    </div>}
+    </div> : null}
     {library?.sources.map(item => {
       const object = publicObjectUrl(item)
       const applied = library.applied?.includes(item.id)
@@ -112,8 +114,18 @@ export function StorageManager({ startOpen }: { startOpen: boolean }) {
           <h2 className="break-all text-base font-semibold">{item.object_path}</h2>
           <span className="text-sm text-bone-dim">{applied ? 'Applied' : draft ? 'Draft' : library.applied && library.draft ? 'Registered' : 'Status unknown'}</span>
         </div>
-        <p className="text-sm text-bone-dim">{item.provider === 'supabase' ? 'Supabase Storage' : 'Amazon S3'} · {item.bucket}</p>
+        <p className="break-words text-sm text-bone-dim">{item.provider === 'supabase' ? 'Supabase project' : 'Amazon S3'} · {item.location} · {item.bucket}</p>
         <div className="flex flex-wrap items-center gap-3 text-sm">
+          {object && !draft && !applied && library.draft && library.applied && (
+            <button type="button" className="link" disabled={busy} onClick={() => {
+              setOpen(true)
+              setLinks(current => {
+                const existing = current.trim().split(/\r?\n/).filter(Boolean)
+                return [...new Set([...existing, object.url])].join('\n')
+              })
+              requestAnimationFrame(() => linkField.current?.focus())
+            }}>Use link</button>
+          )}
           {object && <a className="link" href={object.url} target="_blank" rel="noopener noreferrer">Open source ↗</a>}
           {workerLink && <a className="link" href={workerLink} target="_blank" rel="noopener noreferrer">Read through worker ↗</a>}
           {disconnect === item.id ? <>

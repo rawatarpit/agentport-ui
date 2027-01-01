@@ -1,120 +1,114 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { useSearchParams } from 'next/navigation'
 import { newPasswordError, passwordUpdateError } from '@/lib/password-recovery'
 import { AuthShell, FieldError } from '@/components/auth-shell'
+import { PasswordField } from '@/components/password-field'
+import { sanitizeNextPath } from '@/lib/redirect'
 
-type Mode = 'checking' | 'request' | 'set'
+type Mode = 'checking' | 'request' | 'sent' | 'set' | 'updated'
 
-/** Password reset: request link, then set the new password after the recovery link. */
 export default function ResetPasswordPage() {
-  const [mode, setMode] = useState<Mode>('checking')
+  const params = useSearchParams()
+  const expired = params.get('error') === 'expired'
+  const next = sanitizeNextPath(params.get('next'), '/')
+  const loginHref = next === '/' ? '/login' : '/login?next=' + encodeURIComponent(next)
+  const [mode, setMode] = useState<Mode>(expired ? 'request' : 'checking')
   const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [confirmation, setConfirmation] = useState('')
   const [busy, setBusy] = useState(false)
-  const [err, setErr] = useState<string | null>(null)
-  const [sent, setSent] = useState(false)
-  const router = useRouter()
+  const [err, setErr] = useState<string | null>(expired ? 'This link has expired or was already used. Request a new one.' : null)
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search)
-    if (params.get('error')) setErr('That recovery link has expired or was already used. Request a new one below.')
-
-    void (async () => {
-      try {
-        const res = await fetch('/api/auth/session')
-        const body = (await res.json()) as { signedIn?: boolean }
+    if (expired) return
+    const controller = new AbortController()
+    fetch('/api/auth/session', { cache: 'no-store', signal: controller.signal })
+      .then(async response => {
+        if (!response.ok) throw new Error()
+        const body = await response.json()
         setMode(body.signedIn ? 'set' : 'request')
-      } catch {
-        setMode('request')
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setMode('request')
+      })
+    return () => controller.abort()
+  }, [expired])
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (busy) return
+    const form = new FormData(event.currentTarget)
+    const password = String(form.get('rp-password') ?? '')
+    const changing = mode === 'set'
+    if (changing) {
+      const validation = newPasswordError(password, String(form.get('rp-confirm') ?? ''))
+      if (validation) {
+        setErr(validation)
+        return
       }
-    })()
-  }, [])
-
-  const requestLink = async () => {
+    }
     setBusy(true)
     setErr(null)
     try {
-      const res = await fetch('/api/auth/reset', {
+      const response = await fetch(changing ? '/api/auth/password' : '/api/auth/reset', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ email: email.trim() }),
+        body: JSON.stringify(changing ? { password } : { email: email.trim() }),
       })
-      const body = (await res.json()) as { status: string; reason?: string }
-      if (body.status !== 'ok') throw new Error(body.reason ?? 'Request failed.')
-      setSent(true)
-    } catch (e) {
-      setErr(e instanceof Error ? e.message : 'Request failed.')
+      const body = await response.json()
+      if (!response.ok || body.status !== 'ok') {
+        if (changing && response.status === 401) setMode('request')
+        setErr(changing ? passwordUpdateError(body.reason ?? '') : body.reason ?? 'Could not send the link. Try again.')
+        return
+      }
+      setMode(changing ? 'updated' : 'sent')
+    } catch {
+      setErr('Could not reach AgentPort. Check your connection and try again.')
     } finally {
       setBusy(false)
     }
   }
 
-  const updatePassword = async () => {
-    const localError = newPasswordError(password, confirmation)
-    if (localError) {
-      setErr(localError)
-      return
-    }
-    setBusy(true)
-    setErr(null)
-    try {
-      const res = await fetch('/api/auth/password', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ password }),
-      })
-      const body = (await res.json()) as { status: string; reason?: string }
-      if (body.status !== 'ok') throw new Error(body.reason ?? 'Could not update the password. Try again.')
-      router.push('/home')
-      router.refresh()
-    } catch (e) {
-      setErr(passwordUpdateError(e instanceof Error ? e.message : ''))
-    } finally {
-      setBusy(false)
-    }
-  }
+  const title = {
+    checking: 'Reset password',
+    request: 'Reset password',
+    sent: 'Check your inbox',
+    set: 'Choose a new password',
+    updated: 'Password updated',
+  }[mode]
+  const lede = {
+    checking: 'Checking your session…',
+    request: 'Enter your email and we’ll send you a link to reset your password.',
+    sent: 'If an account exists for that email, a recovery link is on its way. Check your spam folder too.',
+    set: 'Use at least 8 characters.',
+    updated: 'You can now return to your workspace.',
+  }[mode]
 
   return (
-    <AuthShell
-      eyebrow="Agent Port · recovery"
-      title={mode === 'set' ? 'Set a new password' : 'Get back in'}
-      lede={mode === 'set' ? 'Your recovery link is valid once. Choose the password you will sign in with.' : sent ? undefined : 'One link, by email. It lands you back here to set a new password.'}
-      footer={<Link className="text-bone underline underline-offset-4" href="/login">Back to sign in</Link>}
-    >
-      {mode === 'checking' ? (
-        <p className="prose-bone text-[14px]">Checking your recovery link…</p>
-      ) : mode === 'set' ? (
-        <>
-          <div>
-            <label className="field-label" htmlFor="rp-password">New password</label>
-            <input id="rp-password" type="password" className="input" value={password} autoComplete="new-password" placeholder="At least 8 characters" onChange={(e) => setPassword(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') void updatePassword() }} />
-          </div>
-          <div>
-            <label className="field-label" htmlFor="rp-confirm">Confirm new password</label>
-            <input id="rp-confirm" type="password" className="input" value={confirmation} autoComplete="new-password" placeholder="Repeat it" onChange={(e) => setConfirmation(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') void updatePassword() }} />
-          </div>
-          <button type="button" className="btn btn-primary w-full py-2.5" disabled={busy || !password || !confirmation} onClick={updatePassword}>
-            {busy ? 'Updating…' : 'Set password'}
+    <AuthShell title={title} lede={lede}
+      footer={mode !== 'updated' && <Link className="auth-link" href={loginHref}>Back to sign in</Link>}>
+      {mode === 'sent' && <button type="button" className="auth-link" onClick={() => setMode('request')}>Try another email or resend</button>}
+      {mode === 'updated' && <Link href={next} className="btn btn-primary w-full">Continue to workspace</Link>}
+      {(mode === 'set' || mode === 'request') && (
+        <form key={mode} method="post" onSubmit={submit} aria-busy={busy} className="space-y-5">
+          {mode === 'set' ? (
+            <>
+              <PasswordField id="rp-password" label="New password" autoComplete="new-password" minLength={8} errorId={err ? 'reset-error' : undefined} />
+              <PasswordField id="rp-confirm" label="Confirm new password" autoComplete="new-password" minLength={8} errorId={err ? 'reset-error' : undefined} />
+            </>
+          ) : (
+            <div>
+              <label className="field-label" htmlFor="rp-email">Email</label>
+              <input id="rp-email" name="email" type="email" className="input" required autoComplete="email"
+                placeholder="you@company.com" value={email} onChange={event => setEmail(event.target.value)} />
+            </div>
+          )}
+          {err && <FieldError id="reset-error">{err}</FieldError>}
+          <button type="submit" className="btn btn-primary w-full" disabled={busy}>
+            {mode === 'set' ? (busy ? 'Updating…' : 'Save password') : (busy ? 'Sending…' : 'Send recovery link')}
           </button>
-          {err ? <FieldError>{err}</FieldError> : null}
-        </>
-      ) : sent ? (
-        <p className="prose-bone text-[14px]">If that address has an account, a recovery link is on its way.</p>
-      ) : (
-        <>
-          <div>
-            <label className="field-label" htmlFor="rp-email">Email</label>
-            <input id="rp-email" className="input" value={email} inputMode="email" autoComplete="email" placeholder="you@yourshop.in" onChange={(e) => setEmail(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') void requestLink() }} />
-          </div>
-          <button type="button" className="btn btn-primary w-full py-2.5" disabled={busy || !email} onClick={requestLink}>
-            {busy ? 'Sending…' : 'Send recovery link'}
-          </button>
-          {err ? <FieldError>{err}</FieldError> : null}
-        </>
+        </form>
       )}
     </AuthShell>
   )

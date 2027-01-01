@@ -71,7 +71,7 @@ export default async function ProofPage() {
       <PageHeader
         eyebrow="Workspace"
         title="Evidence"
-        description="Applied config, served manifest, runtime push and recorded decisions are separate facts. This page reads them; it does not decide, approve, publish or execute anything."
+        description="Compare the applied version with what the worker serves, then inspect the latest reports and decisions."
       />
 
       <Callout tone="info" title="Read before you act">
@@ -79,17 +79,6 @@ export default async function ProofPage() {
         an execution. Each panel below names the row or request that supports its claim; absence is unknown, never a
         healthy zero.
       </Callout>
-
-      <SectionIndex
-        title="Follow the proof"
-        description="Four separate checks, in the order they must be read."
-        items={[
-          { href: '#applied-config', label: 'Applied config', hint: 'What was activated in the database' },
-          { href: '#served-manifest', label: 'Served manifest', hint: 'What the governor answers right now' },
-          { href: '#live-push', label: 'Live push', hint: 'What the runtime last reported' },
-          { href: '#recorded-decisions', label: 'Recorded decisions', hint: 'What the ledger actually holds' },
-        ]}
-      />
 
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <div className="panel-strong p-5 shadow-card transition-colors duration-200 ease-quint">
@@ -111,8 +100,8 @@ export default async function ProofPage() {
         </div>
         <div className="panel-strong p-5 shadow-card transition-colors duration-200 ease-quint">
           <p className="label">Served manifest</p>
-          <p className="mt-2 font-display text-[22px] font-semibold leading-tight tracking-[-0.035em] text-bone">unchecked until you ask</p>
-          <p className="mt-1 text-[12px] leading-relaxed text-bone-faint">Only a live fetch answers this.</p>
+          <p className="mt-2 font-display text-[22px] font-semibold leading-tight tracking-[-0.035em] text-bone">Unchecked</p>
+          <p className="mt-1 text-[12px] leading-relaxed text-bone-faint">Check the served manifest below.</p>
         </div>
         <div className="panel-strong p-5 shadow-card transition-colors duration-200 ease-quint">
           <p className="label">Live push</p>
@@ -131,6 +120,16 @@ export default async function ProofPage() {
           <p className="mt-1 text-[12px] leading-relaxed text-bone-faint">Latest 200 ledger rows. Held is not executed.</p>
         </div>
       </section>
+
+      <SectionIndex
+        title="Jump to a check"
+        items={[
+          { href: '#applied-config', label: 'Applied config', hint: 'What was activated in the database' },
+          { href: '#served-manifest', label: 'Served manifest', hint: 'What the governor answers right now' },
+          { href: '#live-push', label: 'Live push', hint: 'What the runtime last reported' },
+          { href: '#recorded-decisions', label: 'Recorded decisions', hint: 'What the ledger actually holds' },
+        ]}
+      />
 
       <section id="applied-config" className="scroll-mt-24 panel-strong space-y-4 p-5 shadow-card transition-colors duration-200 ease-quint sm:p-6">
         <div className="flex flex-wrap items-baseline justify-between gap-2">

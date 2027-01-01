@@ -23,6 +23,7 @@ const PUBLIC = [
   '/fonts',
   '/brands',
   '/agentport-logo.svg',
+  '/auth-gateway.webp',
 ]
 
 export async function middleware(req: NextRequest) {
